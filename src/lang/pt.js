@@ -56,6 +56,7 @@ export default {
   map_outside: 'Você está fora da área do mapa, mas os achados contam!',
   map_nofinds: 'Nenhum achado ainda. Toque em 📸 no próximo passeio!',
 
+  set_reset: 'Recomeçar (apagar meus achados)', set_reset_p: n => `Isso apaga todos os seus ${n} achados e fotos. Sua parceria mantém os dela. Não dá para desfazer.`, set_reset_yes: 'Apagar meus achados', set_reset_done: 'Seus achados foram apagados',
   find_looking: "Perguntando à floresta… 🔍",
   find_looking_p: "O Pl@ntNet está olhando sua foto.",
   find_try: "📸 Tentar outra foto",

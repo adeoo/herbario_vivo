@@ -198,6 +198,13 @@ await step('Adel signs back in and sees Carol’s finds', async () => {
   assert.ok(await page.locator('.tile.holo').count() >= 1, 'Adel sees the Dupla card'); await shot('adel-album');
 });
 
+await step('start over deletes only my finds', async () => {
+  await page.goto(URL_ + '#/week'); await page.waitForSelector('#reset');
+  const before = await page.evaluate(() => JSON.parse(localStorage.hv_local_db_v1).finds.length);
+  await tap('#reset'); await page.waitForSelector('#mbox [data-k="0"]'); await shot('reset-confirm'); await tap('#mbox [data-k="0"]'); await page.waitForTimeout(800);
+  const after = await page.evaluate(() => { const d = JSON.parse(localStorage.hv_local_db_v1); return d.finds.length; });
+  if (!(after < before && after > 0)) throw new Error(`finds before ${before}, after ${after}`);
+});
 await browser.close(); server.kill();
 console.log(problems.length ? `\n${problems.length} PROBLEM(S):\n- ` + problems.join('\n- ') : `\nAll good. Screenshots in ${OUT}/`);
 process.exit(problems.length ? 1 : 0);

@@ -34,6 +34,7 @@ export function render(main) {
         <button class="btn sm" id="tut">🎓 ${t('set_tutorial')}</button>
         <button class="btn sm" id="about">ℹ️ ${t('set_about')}</button>
         <button class="btn sm" id="out">🚪 ${t('set_signout')}</button>
+        <button class="btn sm" id="reset">🗑️ ${t('set_reset')}</button>
       </div>
       <p class="muted center" style="margin-top:8px">${esc(S.user?.email || '')} · v${window.HV?.CONFIG.version || ''}</p>
     </div>`;
@@ -48,6 +49,14 @@ export function render(main) {
   main.querySelector('#inst').onclick = () => info(`<h2>📲</h2><p>${ios ? t('install_ios') : t('install_android')}</p>`);
   main.querySelector('#tut').onclick = () => renderTutorial(document.getElementById('app'), () => route(), { skipPartner: true });
   main.querySelector('#about').onclick = () => info(`<h2>🌿 Herbário Vivo</h2><p>${t('about_p')}</p>`);
+  main.querySelector('#reset').onclick = async () => {
+    const mine = S.finds.filter(f => f.user_id === S.user?.id);
+    if (!(await confirmBox(`<h2>🗑️ ${t('set_reset')}</h2><p>${t('set_reset_p', mine.length)}</p>`, t('set_reset_yes')))) return;
+    try {
+      for (const f of mine) await S.api.deleteFind(f.id);
+      await refresh(['finds', 'pair']); saveCache(); toast('✔ ' + t('set_reset_done')); route();
+    } catch (e) { toast(errText(e)); }
+  };
   main.querySelector('#out').onclick = async () => {
     const demo = S.api.kind === 'local';
     await S.api.signOut();

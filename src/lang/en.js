@@ -63,6 +63,7 @@ export default {
   map_nofinds: 'No finds yet. Tap 📸 on your next walk!',
 
   // find flow
+  set_reset: 'Start over (delete my finds)', set_reset_p: n => `This deletes all ${n} of your finds and their photos. Your partner keeps theirs. This can’t be undone.`, set_reset_yes: 'Delete my finds', set_reset_done: 'Your finds were deleted',
   find_looking: "Asking the forest… 🔍",
   find_looking_p: "Pl@ntNet is looking at your photo.",
   find_try: "📸 Try another photo",
