@@ -118,6 +118,16 @@ await step('evolution: 4 more jabuticabas at different trees -> Bloom', async ()
 await step('same tree twice does not count', async () => { await find('jabuticaba'); assert.match(await page.textContent('.reveal'), /same tree|mesma árvore/i); });
 await step('card detail page', async () => { await page.goto(URL_ + '#/album/jabuticaba'); await page.waitForSelector('.bigcard'); await shot('card-detail'); await page.evaluate(() => scrollTo(0, 9999)); await shot('card-detail-bottom'); await noOverflow(); });
 await step('album', async () => { await page.goto(URL_ + '#/album'); await page.waitForSelector('.grid3'); await shot('album'); });
+await step('plant ID: not native, card not born yet, and a real card', async () => {
+  const photo = async (fake, wait) => { await page.evaluate(f => (window.__hvFakeId = f), fake); await page.locator('.tabs a.find').click(); await page.waitForSelector('#cam', { state: 'attached' }); await page.setInputFiles('#cam', 'tests/e2e/leaf.png'); await page.waitForSelector(wait, { timeout: 15000 }); };
+  await photo({ results: [{ name: 'Ficus benjamina', score: 0.82, common: 'Weeping fig' }], native: { native: false } }, '.verdict.alien'); await shot('id-alien');
+  await photo({ results: [{ name: 'Tibouchina mutabilis', score: 0.7, common: 'Manacá-da-serra' }], native: { native: true, inSP: true } }, '.verdict.native'); await shot('id-native');
+  await photo({ results: [{ name: 'Ficus benjamina', score: 0.05, common: null }], native: null }, '.verdict.unsure'); await shot('id-unsure');
+  await photo({ results: [{ name: 'Syagrus romanzoffiana', score: 0.91, common: 'Queen palm' }], native: { native: true } }, '#note, .reveal');
+  if (await page.locator('#note').count()) await tap('#go');
+  await page.waitForSelector('.reveal h2'); await shot('id-card');
+  await page.evaluate(() => (window.__hvFakeId = null));
+});
 await step('map with finds', async () => { await page.goto(URL_ + '#/map'); await page.waitForSelector('.pin'); await page.waitForTimeout(3000); await shot('map-finds'); await tap('#zin'); await tap('#loc'); await page.waitForTimeout(3000); await shot('map-zoom'); });
 await step('week stats', async () => { await page.goto(URL_ + '#/week'); await page.waitForSelector('.chart'); await shot('week'); await page.evaluate(() => scrollTo(0, 9999)); await shot('week-settings'); await noOverflow(); });
 

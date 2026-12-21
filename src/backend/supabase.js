@@ -31,6 +31,17 @@ export function createSupabaseBackend() {
       user = data.user;
       return { needsConfirm: false };
     },
+    // Photo -> Pl@ntNet + native check, done by the "identify" server function
+    // (supabase/functions/identify) so the Pl@ntNet key stays secret.
+    async identify(image, lang) {
+      const { data, error } = await sb.functions.invoke('identify', { body: { image, lang } });
+      if (error) {
+        let code = 'id_down';
+        try { const b = await error.context.json(); code = b.error === 'quota' ? 'id_quota' : b.error === 'no_key' ? 'id_nokey' : 'id_down'; } catch { if (!navigator.onLine) code = 'offline'; }
+        const e = new Error(code); e.code = code; throw e;
+      }
+      return data;
+    },
     async signIn(email, password) {
       const data = ok(await sb.auth.signInWithPassword({ email, password }));
       user = data.user; return user;

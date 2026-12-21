@@ -289,3 +289,12 @@ body.in-game main { padding-bottom: 0; }
 .maplibregl-marker.mk.pin { z-index: 3; }
 .maplibregl-marker.mk.clue-mk, .maplibregl-marker.mk.here-mk { z-index: 4; }
 .mapwrap.real .mapctl, .mapwrap.real .mapnote { z-index: 5; }
+
+/* ---------- plant ID result ---------- */
+.id-photo { width: 150px; height: 150px; object-fit: cover; border: var(--b); border-radius: 22px; box-shadow: var(--sh); display: block; margin: 0 auto 12px; }
+.id-photo.scanning { animation: idpulse 1.4s ease-in-out infinite; }
+@keyframes idpulse { 50% { transform: scale(1.04) rotate(-1.5deg); } }
+.id-wrap { position: relative; width: 150px; margin: 0 auto; }
+.id-badge { position: absolute; right: -14px; bottom: 0; font-size: 34px; background: #fff; border: var(--b); border-radius: 50%; width: 54px; height: 54px; display: grid; place-items: center; }
+.verdict.alien .id-photo { filter: grayscale(.6); }
+.verdict.native .id-photo { filter: sepia(.25) saturate(1.2); }

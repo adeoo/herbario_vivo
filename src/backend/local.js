@@ -17,6 +17,8 @@ export function createLocalBackend() {
 
   return {
     kind: 'local',
+    // Demo has no plant ID (you pick from the list). Tests can fake an answer with window.__hvFakeId.
+    get identify() { return window.__hvFakeId ? async () => { await new Promise(r => setTimeout(r, 300)); return window.__hvFakeId; } : undefined; },
     async init() { user = db.session ? db.users.find(u => u.id === db.session) || null : null; return user; },
     onAuth(cb) { listeners.push(cb); },
     get user() { return user; },

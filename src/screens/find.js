@@ -1,5 +1,6 @@
 // Find flow: photo -> location -> which plant? -> (clue) -> reveal.
-import { t, L } from '../i18n.js';
+import { t, L, getLang } from '../i18n.js';
+import { verdict } from '../core/verdict.js';
 import { PLANTS, plantById, EVOLUTION } from '../data/plants.js';
 import { zoneFor } from '../data/zones.js';
 import { buildCollection } from '../core/collection.js';
@@ -11,7 +12,7 @@ import { plantImg } from '../art/index.js';
 import { esc, toast, errText, confetti } from '../ui/dom.js';
 
 export function render(main) {
-  const f = { thumb: null, lat: null, lng: null, acc: null, gps: 'idle', plant: null, note: '' };
+  const f = { thumb: null, idImg: null, lat: null, lng: null, acc: null, gps: 'idle', plant: null, note: '', confidence: null, idName: null };
   let gpsPromise = null;
 
   const getGps = () => {
@@ -39,12 +40,44 @@ export function render(main) {
       const file = e.target.files?.[0];
       if (!file) return;
       getGps();
-      try { f.thumb = await makeThumb(file); } catch { f.thumb = null; }
-      // Every find needs a real photo (later the app checks it is really that plant).
+      try { f.thumb = await makeThumb(file); f.idImg = await makeThumb(file, 1280, 0.88); } catch { f.thumb = null; }
+      // Every find needs a real photo. Online, Pl@ntNet says which plant it is.
       if (!f.thumb) return toast(t('find_photo_bad'));
-      stepPick();
+      S.api.identify ? stepIdentify() : stepPick();
     };
     main.querySelector('#takebtn').onclick = () => getGps();
+  };
+
+  const stepIdentify = async () => {
+    main.innerHTML = `${header(t('find_title'))}<div class="loading-screen" style="min-height:50svh">
+      <img src="${f.thumb}" alt="" class="id-photo scanning"><div class="spinner"></div><p class="b">${t('find_looking')}</p><p class="muted">${t('find_looking_p')}</p></div>`;
+    let v;
+    try { v = verdict(await S.api.identify(f.idImg, getLang())); }
+    catch (e) {
+      main.innerHTML = `${header(t('find_title'))}<div class="find-step"><div class="box pink center"><p class="b">${esc(errText(e))}</p>
+        <button class="btn y" id="retry" style="margin-top:12px">${t('retry')}</button></div><button class="btn" id="again" style="margin-top:12px">${t('find_try')}</button></div>`;
+      main.querySelector('#retry').onclick = stepIdentify;
+      main.querySelector('#again').onclick = () => render(main);
+      return;
+    }
+    if (v.kind === 'card') { f.plant = v.id; f.confidence = v.score; f.idName = v.name; return stepNote(); }
+    const nm = v.common ? `${v.common} (<i>${esc(v.name)}</i>)` : `<i>${esc(v.name || '')}</i>`;
+    const plain = v.common || v.name;
+    const [title, text, art] = {
+      alien: [t('find_alien_t'), esc(t('find_alien_p', plain)), '🚫'],
+      native: [t('find_native_t'), esc(t('find_native_p', plain, v.inSP)), '🌱'],
+      unsure: [t('find_unsure_t'), t('find_unsure_p') + (v.name ? `<br><span class="muted">${esc(t('find_maybe', plain, Math.round(v.score * 100)))}</span>` : ''), '🤔'],
+      notplant: [t('find_notplant_t'), t('find_notplant_p'), '🍃'],
+      check_failed: [t('find_checkfail_t'), t('find_checkfail_p'), '📡']
+    }[v.kind];
+    main.innerHTML = `${header(t('find_title'))}<div class="reveal verdict ${v.kind}">
+      <div class="id-wrap"><img src="${f.thumb}" alt="" class="id-photo"><span class="id-badge">${art}</span></div>
+      <h2>${title}</h2>${v.kind === 'native' || v.kind === 'alien' ? `<p class="b">${nm}</p>` : ''}
+      <p style="margin:8px 0 4px">${text}</p>
+      ${v.kind === 'unsure' || v.kind === 'notplant' ? `<p class="muted">💡 ${t('find_tip')}</p>` : ''}
+      <div class="stack" style="margin-top:16px">${v.kind === 'check_failed' ? `<button class="btn y" id="retry">${t('retry')}</button>` : ''}<button class="btn ${v.kind === 'check_failed' ? '' : 'y'}" id="more">${t('find_try')}</button></div></div>`;
+    main.querySelector('#more').onclick = () => render(main);
+    main.querySelector('#retry')?.addEventListener('click', stepIdentify);
   };
 
   const stepPick = async () => {
@@ -76,7 +109,7 @@ export function render(main) {
     await Promise.race([gpsPromise || Promise.resolve(), new Promise(r => setTimeout(r, 12000))]);
     const before = S.col[f.plant] ? { ...S.col[f.plant] } : null;
     try {
-      await S.api.recordFind({ plant_id: f.plant, lat: f.lat, lng: f.lng, zone: zoneFor(f.lat, f.lng), confidence: null, note: f.note, thumb: f.thumb });
+      await S.api.recordFind({ plant_id: f.plant, lat: f.lat, lng: f.lng, zone: zoneFor(f.lat, f.lng), confidence: f.confidence, note: f.note, thumb: f.thumb });
       await refresh(['finds', 'pair']);
       saveCache();
     } catch (e) {
@@ -105,7 +138,7 @@ export function render(main) {
       const goal = after.stage === 'broto' ? EVOLUTION.florida.finds : EVOLUTION.ancestral.finds;
       sub = after.stage === 'ancestral' ? t('card_full') : t('find_again_p', after.count, goal);
     }
-    main.innerHTML = `${header(t('find_title'))}<div class="reveal"><h2>${title}</h2><p class="b" style="margin:6px 0 14px">${esc(sub)}</p>${bigCard(f.plant)}${buttons()}</div>`;
+    main.innerHTML = `${header(t('find_title'))}<div class="reveal"><h2>${title}</h2><p class="b" style="margin:6px 0 14px">${esc(sub)}</p>${bigCard(f.plant)}${f.idName ? `<p class="muted" style="margin-top:18px">🔍 ${esc(t('find_found_as', f.idName, Math.round(f.confidence * 100)))}</p>` : ''}${buttons()}</div>`;
     if (party) confetti();
     bindButtons();
   };
@@ -119,7 +152,7 @@ export function render(main) {
 const zoneLabel = id => (id === 'fora' ? t('map_outside') : (id || '').replace(/-/g, ' ').replace(/\b\w/g, m => m.toUpperCase()));
 
 // Shrink the photo to a small JPEG (about 20-40 KB) to save data and storage.
-export function makeThumb(file, max = 360) {
+export function makeThumb(file, max = 360, quality = 0.72) {
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
@@ -129,7 +162,7 @@ export function makeThumb(file, max = 360) {
       c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
-      res(c.toDataURL('image/jpeg', 0.72));
+      res(c.toDataURL('image/jpeg', quality));
     };
     img.onerror = e => { URL.revokeObjectURL(url); rej(e); };
     img.src = url;
