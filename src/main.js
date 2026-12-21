@@ -3,6 +3,7 @@
 //  Screens live in src/screens/. Each one exports render(main, arg).
 //  Routes: #/map  #/album  #/album/<plantId>  #/find  #/clareira  #/week
 // ============================================================
+import { icon } from './ui/icons.js';
 import { CONFIG } from './config.js';
 import { t, setLang, getLang } from './i18n.js';
 import { S, refresh, saveCache, loadCache, initial, myName, partnerName } from './state.js';
@@ -20,7 +21,7 @@ import * as Week from './screens/week.js';
 
 const app = document.getElementById('app');
 const ROUTES = { map: MapScreen, album: Album, find: Find, clareira: Clareira, week: Week };
-const TABS = [['map', '🗺️'], ['album', '📖'], ['find', '📷'], ['clareira', '🌱'], ['week', '📊']];
+const TABS = [['map', 'map-trifold'], ['album', 'book-open-text'], ['find', 'camera'], ['clareira', 'plant'], ['week', 'chart-bar']];
 
 const params = new URLSearchParams(location.search);
 export const isDemo = () => params.has('demo') || localStorage.getItem('hv_mode') === 'demo';
@@ -66,8 +67,8 @@ export function header(title, sub = t('app_sub'), extra = '') {
 
 function banners() {
   let h = '';
-  if (S.api.kind === 'local') h += `<div class="banner demo">🧪 ${t('demo_banner')}<button class="link" id="leave-demo" style="min-height:0;padding:0 4px">${t('set_signout')}</button></div>`;
-  for (const inv of S.pairState.incoming || []) h += `<div class="banner" data-inv="${esc(inv.pair.id)}">💌 ${esc(t('pt_incoming', inv.from?.name || '?'))}<button class="btn p sm" style="width:auto;min-height:38px" data-accept="${esc(inv.pair.id)}">${t('pt_accept')}</button></div>`;
+  if (S.api.kind === 'local') h += `<div class="banner demo">${icon('flask')} ${t('demo_banner')}<button class="link" id="leave-demo" style="min-height:0;padding:0 4px">${t('set_signout')}</button></div>`;
+  for (const inv of S.pairState.incoming || []) h += `<div class="banner" data-inv="${esc(inv.pair.id)}">${icon('envelope-simple')} ${esc(t('pt_incoming', inv.from?.name || '?'))}<button class="btn p sm" style="width:auto;min-height:38px" data-accept="${esc(inv.pair.id)}">${t('pt_accept')}</button></div>`;
   return h;
 }
 
@@ -80,8 +81,8 @@ export async function route() {
   document.body.classList.remove('in-game');
   const active = ROUTES[name] ? name : 'map';
   app.innerHTML = `${banners()}<main id="main"></main><nav class="tabs" aria-label="tabs">${TABS.map(([k, i]) => k === 'find'
-    ? `<a href="#/find" class="find ${active === k ? 'on' : ''}" aria-label="${t('tab_find')}"><span class="cam">${i}</span><span>${t('tab_find')}</span></a>`
-    : `<a href="#/${k}" class="${active === k ? 'on' : ''}"><span class="i">${i}</span><span>${t('tab_' + k)}</span></a>`).join('')}</nav>`;
+    ? `<a href="#/find" class="find ${active === k ? 'on' : ''}" aria-label="${t('tab_find')}"><span class="cam">${icon(i)}</span><span>${t('tab_find')}</span></a>`
+    : `<a href="#/${k}" class="${active === k ? 'on' : ''}"><span class="i">${icon(i)}</span><span>${t('tab_' + k)}</span></a>`).join('')}</nav>`;
   const main = document.getElementById('main');
   // tapping the tab you are already on restarts that screen (e.g. a new find)
   app.querySelectorAll('.tabs a').forEach(a => a.addEventListener('click', e => { if (a.getAttribute('href') === location.hash) { e.preventDefault(); route(); } }));
@@ -95,7 +96,7 @@ function bindBanners() {
   if (ld) ld.onclick = async () => { await S.api.signOut(); setDemo(false); };
   document.querySelectorAll('[data-accept]').forEach(b => (b.onclick = async () => {
     b.disabled = true;
-    try { await S.api.accept(b.dataset.accept); await refresh(); saveCache(); toast('💞 ' + t('pt_paired', partnerName())); route(); }
+    try { await S.api.accept(b.dataset.accept); await refresh(); saveCache(); toast(t('pt_paired', partnerName())); route(); }
     catch (e) { toast(errText(e)); b.disabled = false; }
   }));
 }

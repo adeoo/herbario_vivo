@@ -1,4 +1,5 @@
 // Welcome + sign up / sign in.
+import { icon } from '../ui/icons.js';
 import { t, getLang, setLang } from '../i18n.js';
 import { S } from '../state.js';
 import { esc, errText } from '../ui/dom.js';
@@ -48,7 +49,7 @@ export function renderAuth(root, onDone) {
       try {
         if (mode === 'signup') {
           const r = await S.api.signUp(email, pw, name);
-          if (r.needsConfirm) { root.querySelector('#f').innerHTML = `<p class="b center" style="font-size:18px">📬 ${esc(t('auth_confirm', email))}</p>`; return; }
+          if (r.needsConfirm) { root.querySelector('#f').innerHTML = `<p class="b center" style="font-size:18px">${icon('envelope-simple')} ${esc(t('auth_confirm', email))}</p>`; return; }
           await S.api.updateProfile({ name, lang: getLang() }).catch(() => {});
         } else await S.api.signIn(email, pw);
         await onDone();

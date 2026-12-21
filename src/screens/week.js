@@ -1,4 +1,5 @@
 // Week: weekly stats, streak, partner, settings.
+import { icon } from '../ui/icons.js';
 import { t, getLang, setLang } from '../i18n.js';
 import { weeklyStats } from '../core/collection.js';
 import { S, refresh, saveCache, partnerName, myName } from '../state.js';
@@ -22,39 +23,45 @@ export function render(main) {
     <div class="box yel"><b>${esc(t('wk_streak', ws.streak))}</b><p class="muted">${t('wk_streak_p')}</p></div>
     <div class="box"><b>${esc(t('wk_compost', compost))}</b><br><b>${esc(t('wk_clareira', totalStars))}</b></div>
 
-    <div class="section-t">💞 ${t('partner')}</div>
+    <div class="section-t">${icon('users')} ${t('partner')}</div>
     <div class="box pink" id="pbox">${partnerBox()}</div>
 
-    <div class="section-t">⚙️ ${t('wk_settings')}</div>
+    <div class="section-t">${t('wk_settings')}</div>
     <div class="box">
       <label class="field"><span>${t('set_name')}</span><div class="row"><input id="nm" value="${esc(myName())}" maxlength="30"><button class="btn sm y" id="nmsave" style="width:auto">${t('save')}</button></div></label>
       <div class="field"><span>${t('set_lang')}</span><div class="seg"><button data-lang="en" class="${getLang() === 'en' ? 'on' : ''}">English</button><button data-lang="pt" class="${getLang() === 'pt' ? 'on' : ''}">Português</button></div></div>
       <div class="stack" style="margin-top:12px">
-        <button class="btn sm" id="inst">📲 ${t('set_install')}</button>
-        <button class="btn sm" id="tut">🎓 ${t('set_tutorial')}</button>
-        <button class="btn sm" id="about">ℹ️ ${t('set_about')}</button>
-        <button class="btn sm" id="out">🚪 ${t('set_signout')}</button>
-        <button class="btn sm" id="reset">🗑️ ${t('set_reset')}</button>
+        <button class="btn sm" id="inst">${icon('device-mobile')} ${t('set_install')}</button>
+        <button class="btn sm" id="tut">${icon('graduation-cap')} ${t('set_tutorial')}</button>
+        <button class="btn sm" id="about">${icon('info')} ${t('set_about')}</button>
+        <button class="btn sm" id="out">${icon('sign-out')} ${t('set_signout')}</button>
       </div>
       <p class="muted center" style="margin-top:8px">${esc(S.user?.email || '')} · v${window.HV?.CONFIG.version || ''}</p>
+    </div>
+    <div class="danger-zone">
+      <h3>${t('set_danger')}</h3>
+      <div class="stack">
+        ${S.pairState.pair ? `<button class="btn sm danger" id="leave">${icon('heart-break')} ${t('pt_leave')}</button>` : ''}
+        <button class="btn sm danger" id="reset">${icon('trash')} ${t('set_reset')}</button>
+      </div>
     </div>`;
 
   bindPartner(main);
   main.querySelector('#nmsave').onclick = async () => {
     const name = main.querySelector('#nm').value.trim();
     if (!name) return;
-    try { await S.api.updateProfile({ name }); S.profile.name = name; saveCache(); toast('✔'); route(); } catch (e) { toast(errText(e)); }
+    try { await S.api.updateProfile({ name }); S.profile.name = name; saveCache(); toast(t('saved')); route(); } catch (e) { toast(errText(e)); }
   };
   main.querySelectorAll('[data-lang]').forEach(b => (b.onclick = () => { setLang(b.dataset.lang); S.api.updateProfile({ lang: b.dataset.lang }).catch(() => {}); route(); }));
-  main.querySelector('#inst').onclick = () => info(`<h2>📲</h2><p>${ios ? t('install_ios') : t('install_android')}</p>`);
+  main.querySelector('#inst').onclick = () => info(`<h2>${t('set_install')}</h2><p>${ios ? t('install_ios') : t('install_android')}</p>`);
   main.querySelector('#tut').onclick = () => renderTutorial(document.getElementById('app'), () => route(), { skipPartner: true });
-  main.querySelector('#about').onclick = () => info(`<h2>🌿 Herbário Vivo</h2><p>${t('about_p')}</p>`);
+  main.querySelector('#about').onclick = () => info(`<h2>Herbário Vivo</h2><p>${t('about_p')}</p>`);
   main.querySelector('#reset').onclick = async () => {
     const mine = S.finds.filter(f => f.user_id === S.user?.id);
-    if (!(await confirmBox(`<h2>🗑️ ${t('set_reset')}</h2><p>${t('set_reset_p', mine.length)}</p>`, t('set_reset_yes')))) return;
+    if (!(await confirmBox(`<h2>${t('set_reset')}</h2><p>${t('set_reset_p', mine.length)}</p>`, t('set_reset_yes')))) return;
     try {
       for (const f of mine) await S.api.deleteFind(f.id);
-      await refresh(['finds', 'pair']); saveCache(); toast('✔ ' + t('set_reset_done')); route();
+      await refresh(['finds', 'pair']); saveCache(); toast(t('set_reset_done')); route();
     } catch (e) { toast(errText(e)); }
   };
   main.querySelector('#out').onclick = async () => {
@@ -72,7 +79,7 @@ function bestStars() {
 }
 
 function partnerBox() {
-  if (S.pairState.pair) return `<p class="b">💞 ${esc(t('pt_paired', partnerName()))}</p><p class="muted">${esc(S.pairState.partner?.email || '')}</p><button class="link" id="leave">${t('pt_leave')}</button>`;
+  if (S.pairState.pair) return `<p class="b">${icon('heart')} ${esc(t('pt_paired', partnerName()))}</p><p class="muted">${esc(S.pairState.partner?.email || '')}</p>`;
   return `<h3>${t('pt_title')}</h3>${partnerForm({ compact: false })}`;
 }
 
@@ -80,9 +87,9 @@ function bindPartner(main) {
   const box = main.querySelector('#pbox');
   const again = () => { box.innerHTML = partnerBox(); bindPartner(main); };
   bindPartnerForm(box, async () => { saveCache(); if (S.pairState.pair) route(); else again(); });
-  const lv = box.querySelector('#leave');
+  const lv = main.querySelector('#leave');
   if (lv) lv.onclick = async () => {
-    if (!(await confirmBox(`<h2>💔</h2><p>${t('pt_leave_q')}</p>`, t('pt_leave')))) return;
+    if (!(await confirmBox(`<h2>${t('pt_leave')}</h2><p>${t('pt_leave_q')}</p>`, t('pt_leave')))) return;
     try { await S.api.leave(); await refresh(); saveCache(); route(); } catch (e) { toast(errText(e)); }
   };
 }

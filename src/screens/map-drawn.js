@@ -1,11 +1,12 @@
 // Fallback drawn map (used when the phone cannot show the real map).
 // Cartoon map of São Paulo: bairros with fog, parks, find pins and clues.
 // Battery-light: no live tracking; GPS only when you tap "Where am I?".
+import { icon } from '../ui/icons.js';
 import { t, L } from '../i18n.js';
 import { ZONES, PARKS, project, MAP_W, MAP_H, zoneFor, OUTSIDE } from '../data/zones.js';
-import { plantById, ROLE_ICON } from '../data/plants.js';
+import { plantById } from '../data/plants.js';
 import { revealedZones, progress } from '../core/collection.js';
-import { S, me, partnerName } from '../state.js';
+import { S, me, partnerName, myName, initial } from '../state.js';
 import { header } from '../main.js';
 import { esc, openModal, closeModal, toast, fmtDate } from '../ui/dom.js';
 import { tile, zoneName } from '../ui/card.js';
@@ -46,7 +47,7 @@ export function render(main) {
     return `<g class="zone" data-zone="${z.id}">
       <circle cx="${x}" cy="${y}" r="22" fill="${open ? (flor ? '#ffd1e6' : '#9fdc8a') : near ? '#d9ecc9' : '#e9efe4'}" stroke="#2b2b2b" stroke-width="2.5" ${open ? '' : 'stroke-dasharray="5 4"'}/>
       ${open ? '' : near ? '' : `<g opacity=".95"><circle cx="${x - 9}" cy="${y + 2}" r="9" fill="#fff"/><circle cx="${x + 2}" cy="${y - 4}" r="11" fill="#fff"/><circle cx="${x + 11}" cy="${y + 3}" r="8" fill="#fff"/><rect x="${x - 17}" y="${y + 2}" width="35" height="9" rx="4.5" fill="#fff"/></g>`}
-      ${flor ? `<text x="${x + 18}" y="${y - 16}" font-size="16">🌸</text>` : ''}
+      ${flor ? `<circle cx="${x + 18}" cy="${y - 20}" r="6" fill="#ff8fab" stroke="#2b2b2b" stroke-width="2"/>` : ''}
 </g>`;
   }).join('');
   const labelSvg = ZONES.map(z => { const { x, y } = project(z.lat, z.lng); const open = rev.has(z.id);
@@ -62,8 +63,8 @@ export function render(main) {
     const both = p.users.size > 1;
     const mine = p.users.has(me());
     const col = both ? '#ffc93c' : mine ? '#8fd3ff' : '#ff8fab';
-    const icon = p.plant === 'other' ? '🍂' : ROLE_ICON[plantById[p.plant]?.role] || '🌱';
-    return `<g class="pin" data-pin="${k}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><path d="M0 0 C-4 -8 -11 -12 -11 -20 A11 11 0 1 1 11 -20 C11 -12 4 -8 0 0Z" fill="${col}" stroke="#2b2b2b" stroke-width="2.2"/>${p.together ? '<circle cx="9" cy="-28" r="5" fill="#ff8fab" stroke="#2b2b2b" stroke-width="1.5"/>' : ''}<text x="0" y="-15" text-anchor="middle" font-size="11">${icon}</text></g>`;
+    const letter = both ? '2' : initial(mine ? myName() : partnerName() || '?');
+    return `<g class="pin" data-pin="${k}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><path d="M0 0 C-4 -8 -11 -12 -11 -20 A11 11 0 1 1 11 -20 C11 -12 4 -8 0 0Z" fill="${col}" stroke="#2b2b2b" stroke-width="2.2"/>${p.together ? '<circle cx="9" cy="-28" r="5" fill="#ff8fab" stroke="#2b2b2b" stroke-width="1.5"/>' : ''}<text x="0" y="-15" text-anchor="middle" font-size="11" font-weight="800">${letter}</text></g>`;
   }).join('');
 
   const clueSvg = clues.map(c => {
@@ -74,7 +75,7 @@ export function render(main) {
   const hereSvg = here ? (() => { const { x, y } = project(here.lat, here.lng); return `<g transform="translate(${x} ${y})"><circle r="14" fill="#8fd3ff55"/><circle r="6" fill="#3d8bff" stroke="#fff" stroke-width="2.5"/></g>`; })() : '';
 
   main.className = '';
-  main.innerHTML = `${header('Herbário Vivo', t('app_sub'), `<span class="pill">🌿 ${pr.have}/${pr.total}</span>`)}
+  main.innerHTML = `${header('Herbário Vivo', t('app_sub'), `<span class="pill">${icon('leaf')} ${pr.have}/${pr.total}</span>`)}
     <div class="mapwrap" id="mw">
       <svg class="map" id="map" viewBox="0 0 ${MAP_W} ${MAP_H}" role="img" aria-label="${t('map_title')}">
         <defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#9fd19f"/></pattern></defs>
@@ -85,12 +86,12 @@ export function render(main) {
         <path d="${curve(PINHEIROS)}" fill="none" stroke="#2b2b2b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="${curve(PINHEIROS)}" fill="none" stroke="#8fd3ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
         ${zoneSvg}${parkSvg}${labelSvg}${clueSvg}${pinSvg}${hereSvg}
       </svg>
-      <div class="mapctl"><button class="iconbtn" id="zin" aria-label="zoom in">＋</button><button class="iconbtn" id="zout" aria-label="zoom out">－</button><button class="iconbtn" id="loc" aria-label="${t('map_locate')}">📍</button></div>
+      <div class="mapctl"><button class="iconbtn" id="zin" aria-label="${t('map_zoom_in')}">${icon('plus')}</button><button class="iconbtn" id="zout" aria-label="${t('map_zoom_out')}">${icon('minus')}</button><button class="iconbtn" id="loc" aria-label="${t('map_locate')}">${icon('gps-fix')}</button></div>
       <div class="mapnote"><span class="pill">${t('map_gps_note')}</span></div>
     </div>
     <div class="legend"><span><i style="background:#8fd3ff"></i>${t('map_legend_me')}</span><span><i style="background:#ff8fab"></i>${esc(partnerName() || t('map_legend_partner'))}</span><span><i style="background:#ffc93c"></i>${t('map_legend_both')}</span><span><i style="background:#ffe9f0;border-color:#ff5d9e;border-style:dashed"></i>${t('map_legend_clue')}</span></div>
-    <div class="box" style="margin-top:12px"><b>🗺️ ${esc(t('map_bairros', explored, ZONES.length))}</b><p class="muted">${finds.length ? t('map_fog') : t('map_nofinds')}</p></div>
-    ${!S.pairState.pair ? `<a class="box pink" href="#/week" style="display:block;text-decoration:none;color:inherit;margin-top:12px"><b>💞 ${t('pt_invite_btn')}</b><p class="muted">${t('pt_solo_note')}</p></a>` : ''}`;
+    <div class="box" style="margin-top:12px"><b>${esc(t('map_bairros', explored, ZONES.length))}</b><p class="muted">${finds.length ? t('map_fog') : t('map_nofinds')}</p></div>
+    ${!S.pairState.pair ? `<a class="box pink" href="#/week" style="display:block;text-decoration:none;color:inherit;margin-top:12px"><b>${icon('heart')} ${t('pt_invite_btn')}</b><p class="muted">${t('pt_solo_note')}</p></a>` : ''}`;
 
   const svgEl = main.querySelector('#map');
   setupPanZoom(svgEl, main.querySelector('#mw'));
@@ -100,7 +101,7 @@ export function render(main) {
 
   main.querySelectorAll('[data-pin]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); showPin(pins[+el.dataset.pin]); }));
   main.querySelectorAll('[data-clue]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); showClue(S.col[el.dataset.clue]); }));
-  main.querySelectorAll('[data-park]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); toast('🌳 ' + PARKS.find(p => p.id === el.dataset.park).name + ' · ' + t('map_park')); }));
+  main.querySelectorAll('[data-park]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); toast(PARKS.find(p => p.id === el.dataset.park).name + ' · ' + t('map_park')); }));
   main.querySelectorAll('[data-zone]').forEach(el => el.addEventListener('click', () => {
     const z = el.dataset.zone, n = species[z]?.size || 0;
     toast(`${ZONES.find(x => x.id === z).name}: ${n} ${getLang() === 'pt' ? 'espécie(s)' : 'species'}`);
@@ -108,10 +109,10 @@ export function render(main) {
 }
 
 export function showPin(p) {
-  if (p.plant === 'other') return toast('🍂 ' + t('compost'));
+  if (p.plant === 'other') return toast(t('compost'));
   const last = p.list[p.list.length - 1];
   openModal(`<div style="max-width:150px;margin:0 auto" class="grid1">${tile(p.plant)}</div>
-    <p class="b" style="margin-top:10px">${esc(fmtDate(last.created_at, getLang()))} · ${esc(zoneName(last.zone))}${p.together ? ' · 💞' : ''}</p>
+    <p class="b" style="margin-top:10px">${esc(fmtDate(last.created_at, getLang()))} · ${esc(zoneName(last.zone))}${p.together ? ' · ' + icon('heart', { label: 'Dupla' }) : ''}</p>
     ${last.note ? `<p>“${esc(last.note)}”</p>` : ''}
     <div class="btns"><a class="btn y" href="#/album/${p.plant}" id="go">${t('find_to_album')}</a><button class="btn" id="cl">${t('close')}</button></div>`, { onClose: () => {} });
   document.getElementById('cl').onclick = closeModal;
@@ -120,10 +121,10 @@ export function showPin(p) {
 
 export function showClue(c) {
   const p = plantById[c.id];
-  openModal(`<h2>💌 ${esc(t('map_clue', partnerName() || t('partner')))}</h2>
+  openModal(`<h2>${icon('envelope-simple')} ${esc(t('map_clue', partnerName() || t('partner')))}</h2>
     <div style="width:130px;height:130px;margin:8px auto;filter:blur(3px) grayscale(.3)">${tileArt(c.id)}</div>
     ${c.clue.note ? `<p style="font-size:18px">“${esc(c.clue.note)}”</p>` : ''}
-    <p class="muted">📍 ${esc(zoneName(c.clue.zone))} · ${esc(fmtDate(c.clue.at, getLang()))} · ${'★'.repeat(p.rarity)}</p>
+    <p class="muted">${icon('map-pin')} ${esc(zoneName(c.clue.zone))} · ${esc(fmtDate(c.clue.at, getLang()))} · ${icon('star', { cls: 'on' }).repeat(p.rarity)}</p>
     <div class="btns"><a class="btn p" href="#/find" id="go">${t('map_clue_go')}</a><button class="btn" id="cl">${t('close')}</button></div>`, { onClose: () => {} });
   document.getElementById('cl').onclick = closeModal;
   document.getElementById('go').onclick = closeModal;

@@ -1,0 +1,72 @@
+# Herbário Vivo: UI and change rules
+
+Agreed with Adel on 21 Dec 2026. Every change to the app, by a person or an AI, follows these rules.
+
+These rules come from the standards most app teams follow: Apple's Human Interface Guidelines, Google's Material Design 3, the WCAG 2.2 accessibility rules (level AA) and Nielsen's 10 usability heuristics. 
+
+## 1. Change control (the most important rule)
+1. A fix changes only what is needed to fix the problem. Do not add new buttons, screens, settings, messages or features along with it.
+2. If a fix seems to need something new, propose it to Adel first (with a picture), and build it only after he says yes.
+3. Nothing gets removed or moved without Adel's yes.
+4. Every change says what changed on screen, with a before and after screenshot.
+
+## 0. Decide with references
+1. Before any UI decision (colour, layout, component, wording, flow), look at references first: the standards above, and well-known apps or games that solve the same problem. Say which references you used.
+2. Never invent a new pattern when a standard one exists.
+
+## 2. Icons and emojis
+1. No emojis anywhere in the app's interface: buttons, tabs, titles, labels, notifications, banners, empty states and error messages.
+2. All icons come from Phosphor Icons, duotone style (phosphoricons.com), through `icon('name')` in `src/ui/icons.js`. To add one, put its name in `tools/build-icons.js` and run `node tools/build-icons.js`. No other icon library, no emojis, no hand-made icons unless Adel draws them.
+3. Icon sizes: 24 px in buttons and lists, 28 px in the bottom tabs.
+4. Icons in the bottom tabs always have a text label under them. An icon alone is allowed only for very well-known actions (close, back, zoom), and it always has an accessible name.
+5. Illustrations (plant art, cards, map trees) are artwork, not icons. They keep the cartoon style.
+
+## 3. Layout and navigation
+1. The bottom bar has a maximum of 5 tabs (Material and Apple limit). It stays the same on every main screen.
+2. Each screen has one main action at most, shown as the one yellow (primary) button.
+3. Other actions use secondary (white) or text buttons. Never two yellow buttons on one screen.
+4. Spacing uses steps of 4 and 8 px (8, 12, 16, 24, 32). Colours, corner radius, borders and shadows come only from the shared values at the top of `styles.css`. No one-off inline styles.
+5. Reuse the existing pieces (button, box, card, tile, modal, toast) before making a new one.
+
+## 4. Buttons and touch
+1. Every tappable thing is at least 44 by 44 px (Apple), ideally 48 px (Material).
+2. Buttons use a verb that says what happens: "Take photo", "Save", "Delete finds". Avoid "OK" when a verb fits.
+3. Destructive actions (delete, sign out, leave partner) are red text or outline, sit at the bottom of Settings, and always ask to confirm. The confirm box names exactly what will be lost and uses the same verb on its button.
+
+## 5. Text
+1. Sentence case ("Take a photo", not "Take A Photo").
+2. Plain, friendly words. At most one exclamation mark per screen.
+3. Every text exists in English and Portuguese, in the language files. No text written inside screen code.
+4. Notifications (toasts) are one short line, at most about 60 characters, and disappear after about 4 seconds.
+5. Error messages say what happened and what to do next, with no codes or technical words.
+
+## 6. Feedback and notifications
+1. Use a toast only to confirm something the player just did, or for a short error.
+2. Use a full screen or a card for results that matter (new card, plant ID result).
+3. Use a confirm box only before something that cannot be undone.
+4. Never show more than one toast at a time. Never notify for things the player didn't do.
+
+## 7. Accessibility (WCAG 2.2 AA)
+1. Text contrast is at least 4.5 to 1, and icons and borders at least 3 to 1.
+2. Body text is at least 16 px. Small text is never under 12 px.
+3. Never use colour alone to show meaning. Add an icon or word too (for example on map pins: you, partner, both).
+4. Animations respect the phone's "reduce motion" setting.
+5. Every image and icon-only button has a text description for screen readers.
+
+## 8. Settings stay small
+1. Settings holds only: name, language, partner, install help, tutorial, about, sign out, and the destructive actions at the bottom.
+2. A new setting needs Adel's yes (rule 1.2).
+
+## 9. Before publishing any UI change
+1. Check it on iPhone, Android and small-phone sizes, in English and Portuguese (the automatic tests do this).
+2. Compare the screenshots against these rules.
+3. All tests pass.
+
+## 10. Colours (roles, Material 3 style)
+All colours are variables at the top of `styles.css`. Use the role, not a raw colour.
+- `--primary` leaf green: the one main action per screen (`.btn.y`) and the camera button.
+- `--tonal` light brown: selected chips, highlighted tiles, game cards.
+- `--danger` red: destructive actions only (`.btn.danger`, inside `.danger-zone`).
+- Blue = you, pink = your partner, gold = both. Always paired with a letter or icon.
+- `--ink` dark outlines and text, `--cream` background.
+Picked from earthy "cozy nature" palettes and Material 3's colour roles (primary for the main call to action, tonal for selection).

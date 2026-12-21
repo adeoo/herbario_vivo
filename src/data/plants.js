@@ -90,16 +90,17 @@ export const PLANTS = [
 ];
 
 export const SETS = [
-  { id: 'pioneiras', icon: '☀️', name: { pt: 'Pioneiras', en: 'Pioneers' } },
-  { id: 'ipes-de-sp', icon: '🌼', name: { pt: 'Ipês de SP', en: 'Ipês of SP' } },
-  { id: 'gigantes-da-mata', icon: '🌳', name: { pt: 'Gigantes da Mata', en: 'Forest Giants' } },
-  { id: 'frutas-nativas', icon: '🍒', name: { pt: 'Frutas nativas', en: 'Native fruits' } },
-  { id: 'palmeiras', icon: '🌴', name: { pt: 'Palmeiras', en: 'Palms' } },
-  { id: 'moradoras-do-alto', icon: '🌺', name: { pt: 'Moradoras do alto', en: 'Life up high' } }
+  { id: 'pioneiras', icon: 'sun', name: { pt: 'Pioneiras', en: 'Pioneers' } },
+  { id: 'ipes-de-sp', icon: 'flower', name: { pt: 'Ipês de SP', en: 'Ipês of SP' } },
+  { id: 'gigantes-da-mata', icon: 'tree', name: { pt: 'Gigantes da Mata', en: 'Forest Giants' } },
+  { id: 'frutas-nativas', icon: 'cherries', name: { pt: 'Frutas nativas', en: 'Native fruits' } },
+  { id: 'palmeiras', icon: 'tree-palm', name: { pt: 'Palmeiras', en: 'Palms' } },
+  { id: 'moradoras-do-alto', icon: 'flower-lotus', name: { pt: 'Moradoras do alto', en: 'Life up high' } }
 ];
 
 export const ROLES = ['pioneira', 'grande', 'frutifera', 'epifita', 'palmeira'];
-export const ROLE_ICON = { pioneira: '☀️', grande: '🌳', frutifera: '🍒', epifita: '🌺', palmeira: '🌴' };
+// Icon names from src/ui/icons.js (Phosphor)
+export const ROLE_ICON = { pioneira: 'sun', grande: 'tree', frutifera: 'cherries', epifita: 'flower-lotus', palmeira: 'tree-palm' };
 
 // Evolution thresholds (finds = different trees/places, counted for the pair)
 export const EVOLUTION = {

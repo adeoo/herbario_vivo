@@ -137,7 +137,7 @@ await step('Clareira tutorial, played to the end', async () => {
   for (let guard = 0; guard < 200; guard++) {
     if (await page.locator('#mbox [data-k]').count()) {
       const txt = await page.textContent('#mbox');
-      if (/Clearing saved|Clareira salva|didn’t make it|não resistiu/.test(txt)) { await shot('clareira-tut-end'); assert.match(txt, /⭐⭐⭐/); await modalBtn(1); break; }
+      if (/Clearing saved|Clareira salva|didn’t make it|não resistiu/.test(txt)) { await shot('clareira-tut-end'); assert.equal(await page.locator('#mbox .stars .ic.on').count(), 3, '3 stars'); await modalBtn(1); break; }
       await modalBtn(0); continue;
     }
     if (await page.locator('#cnext').count()) { if (guard === 3) await shot('clareira-tut'); await tap('#cnext'); continue; }

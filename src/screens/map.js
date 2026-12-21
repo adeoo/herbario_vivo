@@ -1,12 +1,13 @@
 // Real street map of São Paulo in our cartoon style (MapLibre + OpenStreetMap).
 // On top: cloudy bairros that clear up, green hotspots, find pins and clues.
-// Battery-light: the map only redraws when you move it; GPS only when you tap 📍.
+// Battery-light: the map only redraws when you move it; GPS only when you tap the locate button.
 // If the phone cannot show it (old phone, no WebGL, no internet), the drawn map is used.
+import { icon } from '../ui/icons.js';
 import { t } from '../i18n.js';
 import { ZONES, PARKS, zoneFor, OUTSIDE, distKm } from '../data/zones.js';
 import { plantById, ROLE_ICON } from '../data/plants.js';
 import { revealedZones, progress } from '../core/collection.js';
-import { S, me, partnerName } from '../state.js';
+import { S, me, partnerName, myName, initial } from '../state.js';
 import { header } from '../main.js';
 import { esc, toast } from '../ui/dom.js';
 import { getLang } from '../i18n.js';
@@ -18,7 +19,9 @@ const START = { center: [-46.655, -23.565], zoom: 11.3 };
 const LIMITS = [[-47.2, -24.1], [-46.0, -23.1]]; // greater São Paulo
 let view = null;          // remembered centre + zoom
 let here = null;          // last "where am I"
-let failed = false;       // real map did not work on this phone: use the drawn one
+let failed = false;
+// the GPS note shows on the first visit only (no permanent notices on the map)
+const gpsNoteSeen = () => { const seen = localStorage.getItem('hv_gps_note'); localStorage.setItem('hv_gps_note', '1'); return !!seen; };       // real map did not work on this phone: use the drawn one
 
 let libPromise = null;
 function loadLib() {
@@ -45,15 +48,15 @@ export function render(main) {
   const pr = progress(S.col);
 
   main.className = '';
-  main.innerHTML = `${header('Herbário Vivo', t('app_sub'), `<span class="pill">🌿 ${pr.have}/${pr.total}</span>`)}
+  main.innerHTML = `${header('Herbário Vivo', t('app_sub'), `<span class="pill">${icon('leaf')} ${pr.have}/${pr.total}</span>`)}
     <div class="mapwrap real" id="mw"><div id="gl" class="gl"></div>
       <div class="maploading" id="mload"><div class="spinner"></div></div>
-      <div class="mapctl"><button class="iconbtn" id="zin" aria-label="zoom in">＋</button><button class="iconbtn" id="zout" aria-label="zoom out">－</button><button class="iconbtn" id="loc" aria-label="${t('map_locate')}">📍</button></div>
-      <div class="mapnote"><span class="pill">${t('map_gps_note')}</span></div>
+      <div class="mapctl"><button class="iconbtn" id="zin" aria-label="${t('map_zoom_in')}">${icon('plus')}</button><button class="iconbtn" id="zout" aria-label="${t('map_zoom_out')}">${icon('minus')}</button><button class="iconbtn" id="loc" aria-label="${t('map_locate')}">${icon('gps-fix')}</button></div>
+      ${gpsNoteSeen() ? '' : `<div class="mapnote"><span class="pill">${icon('info')} ${t('map_gps_note')}</span></div>`}
     </div>
     <div class="legend"><span><i style="background:#8fd3ff"></i>${t('map_legend_me')}</span><span><i style="background:#ff8fab"></i>${esc(partnerName() || t('map_legend_partner'))}</span><span><i style="background:#ffc93c"></i>${t('map_legend_both')}</span><span><i style="background:#ffe9f0;border-color:#ff5d9e;border-style:dashed"></i>${t('map_legend_clue')}</span></div>
-    <div class="box" style="margin-top:12px"><b>🗺️ ${esc(t('map_bairros', explored, ZONES.length))}</b><p class="muted">${finds.length ? t('map_fog') : t('map_nofinds')}</p></div>
-    ${!S.pairState.pair ? `<a class="box pink" href="#/week" style="display:block;text-decoration:none;color:inherit;margin-top:12px"><b>💞 ${t('pt_invite_btn')}</b><p class="muted">${t('pt_solo_note')}</p></a>` : ''}`;
+    <div class="box" style="margin-top:12px"><b>${esc(t('map_bairros', explored, ZONES.length))}</b><p class="muted">${finds.length ? t('map_fog') : t('map_nofinds')}</p></div>
+    ${!S.pairState.pair ? `<a class="box pink" href="#/week" style="display:block;text-decoration:none;color:inherit;margin-top:12px"><b>${icon('heart')} ${t('pt_invite_btn')}</b><p class="muted">${t('pt_solo_note')}</p></a>` : ''}`;
 
   const box = main.querySelector('#gl');
   const fallback = () => { if (failed) return; failed = true; if (main.isConnected && main.querySelector('#gl')) Drawn.render(main); };
@@ -107,12 +110,12 @@ function addOverlays(ml, map, finds, rev, species) {
     const flor = (species[z.id]?.size || 0) >= 5;
     const n = species[z.id]?.size || 0;
     const html = open
-      ? `<span class="zbadge open">${flor ? '🌸' : '🌿'} ${esc(z.name)}</span>`
+      ? `<span class="zbadge open">${icon(flor ? 'flower' : 'leaf')} ${esc(z.name)}</span>`
       : `<span class="cloud ${near ? 'near' : ''}">${cloudSvg}</span><span class="zbadge">${esc(z.name)}</span>`;
     add(ml, map, el(html, 'zone' + (open ? ' open' : ''), () => toast(`${z.name}: ${n} ${getLang() === 'pt' ? 'espécie(s)' : 'species'}`)), z.lng, z.lat);
   }
   // green hotspots
-  for (const p of PARKS) add(ml, map, el(treeSvg, 'park', () => toast('🌳 ' + p.name + ' · ' + t('map_park'))), p.lng, p.lat, 'bottom');
+  for (const p of PARKS) add(ml, map, el(treeSvg, 'park', () => toast(p.name + ' · ' + t('map_park'))), p.lng, p.lat, 'bottom');
 
   // find pins (same plant within ~40 m share a pin)
   const pins = [];
@@ -123,15 +126,17 @@ function addOverlays(ml, map, finds, rev, species) {
     else pins.push({ lat: f.lat, lng: f.lng, plant: f.plant_id, users: new Set([f.user_id]), list: [f], together: f.together });
   }
   pins.forEach(p => {
-    const col = p.users.size > 1 ? '#ffc93c' : p.users.has(me()) ? '#8fd3ff' : '#ff8fab';
-    const icon = p.plant === 'other' ? '🍂' : ROLE_ICON[plantById[p.plant]?.role] || '🌱';
-    const svg = `<svg width="34" height="44" viewBox="-13 -35 26 37"><path d="M0 0 C-4 -8 -11 -12 -11 -20 A11 11 0 1 1 11 -20 C11 -12 4 -8 0 0Z" fill="${col}" stroke="#2b2b2b" stroke-width="2.2"/>${p.together ? '<circle cx="9" cy="-28" r="5" fill="#ff8fab" stroke="#2b2b2b" stroke-width="1.5"/>' : ''}<text x="0" y="-15" text-anchor="middle" font-size="11">${icon}</text></svg>`;
-    add(ml, map, el(svg, 'pin', () => showPin(p)), p.lng, p.lat, 'bottom');
+    // who found it is shown by colour AND a letter/heart (never colour alone)
+    const who = p.users.size > 1 ? 'both' : p.users.has(me()) ? 'me' : 'pa';
+    const badge = who === 'both' ? icon('heart') : esc(initial(who === 'me' ? myName() : partnerName() || '?'));
+    const role = p.plant === 'other' ? 'leaf' : ROLE_ICON[plantById[p.plant]?.role] || 'plant';
+    const html = `<span class="pinb ${who}">${icon(role)}</span><span class="pinwho ${who}">${badge}</span>`;
+    add(ml, map, el(html, 'pin', () => showPin(p)), p.lng, p.lat, 'bottom');
   });
 
   // clues: seeds my partner found that I still need
   Object.values(S.col).filter(c => c.state === 'semente' && c.waitingFor === 'me' && c.clue?.lat != null).forEach(c => {
-    add(ml, map, el('<span class="clue">?</span>', 'clue-mk', () => showClue(c)), c.clue.lng, c.clue.lat);
+    add(ml, map, el(`<span class="clue">${icon('question', { label: t('map_legend_clue') })}</span>`, 'clue-mk', () => showClue(c)), c.clue.lng, c.clue.lat);
   });
 }
 
