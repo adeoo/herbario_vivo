@@ -22,9 +22,9 @@ const server = spawn(process.execPath, ['tools/serve.js', String(PORT)], { stdio
 await new Promise(r => setTimeout(r, 600));
 const URL_ = `http://localhost:${PORT}/?demo`;
 
-const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'], ...(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {}) });
 const IBIRA = { latitude: -23.5874, longitude: -46.6576 };
-const ctx = await browser.newContext({ ...DEVICES[device], isMobile: true, hasTouch: true, geolocation: IBIRA, permissions: ['geolocation'], locale: lang === 'pt' ? 'pt-BR' : 'en-GB' });
+const ctx = await browser.newContext({ ...DEVICES[device], isMobile: true, hasTouch: true, ignoreHTTPSErrors: true, geolocation: IBIRA, permissions: ['geolocation'], locale: lang === 'pt' ? 'pt-BR' : 'en-GB' });
 const page = await ctx.newPage();
 const problems = [];
 page.on('pageerror', e => problems.push('page error: ' + e.message));
@@ -79,7 +79,7 @@ await step('tutorial slides', async () => {
 });
 await step('invite rejects own email', async () => { await page.fill('#pemail', 'adel@example.com'); await tap('#psend'); await page.waitForFunction(() => document.querySelector('#perr').textContent.length > 3); });
 await step('invite Carol', async () => { await page.fill('#pemail', 'Carol@Example.com '); await tap('#psend'); await page.waitForSelector('#later'); await tap('#later'); await page.waitForSelector('.tabs'); });
-await step('map (empty)', async () => { await page.waitForSelector('svg.map'); await shot('map-empty'); await noOverflow(); });
+await step('map (empty)', async () => { await page.waitForSelector('.mapwrap'); await page.waitForTimeout(4000); await shot('map-empty'); await noOverflow(); });
 await step('Adel finds a jabuticaba with a photo -> seed', async () => {
   await find('jabuticaba', { note: 'By the lake, next to the blue bench' });
   assert.match(await page.textContent('.reveal h2'), /seed|semente/i); await shot('find-seed'); await noOverflow();
@@ -102,8 +102,8 @@ await step('Carol finds jabuticaba at the same spot -> Dupla', async () => {
   assert.match(await page.textContent('.reveal h2'), /dupla/i); await shot('find-dupla');
 });
 await step('Carol sees Adel’s pitanga clue on the map', async () => {
-  await page.goto(URL_ + '#/map'); await page.waitForSelector('[data-clue]'); await shot('map-clue');
-  await page.locator('[data-clue]').first().dispatchEvent('click'); await page.waitForSelector('#mbox h2'); await shot('clue-open'); await tap('#cl');
+  await page.goto(URL_ + '#/map'); await page.waitForSelector('.clue-mk, [data-clue]'); await page.waitForTimeout(3000); await shot('map-clue');
+  await page.locator('.clue-mk, [data-clue]').first().dispatchEvent('click'); await page.waitForSelector('#mbox h2'); await shot('clue-open'); await tap('#cl');
 });
 await step('Carol finds pitanga far away (separate walk) -> Eco card', async () => {
   await ctx.setGeolocation({ latitude: -23.5667, longitude: -46.6930 });
@@ -118,7 +118,7 @@ await step('evolution: 4 more jabuticabas at different trees -> Bloom', async ()
 await step('same tree twice does not count', async () => { await find('jabuticaba'); assert.match(await page.textContent('.reveal'), /same tree|mesma árvore/i); });
 await step('card detail page', async () => { await page.goto(URL_ + '#/album/jabuticaba'); await page.waitForSelector('.bigcard'); await shot('card-detail'); await page.evaluate(() => scrollTo(0, 9999)); await shot('card-detail-bottom'); await noOverflow(); });
 await step('album', async () => { await page.goto(URL_ + '#/album'); await page.waitForSelector('.grid3'); await shot('album'); });
-await step('map with finds', async () => { await page.goto(URL_ + '#/map'); await page.waitForSelector('.pin'); await shot('map-finds'); await tap('#zin'); await tap('#loc'); await page.waitForTimeout(600); await shot('map-zoom'); });
+await step('map with finds', async () => { await page.goto(URL_ + '#/map'); await page.waitForSelector('.pin'); await page.waitForTimeout(3000); await shot('map-finds'); await tap('#zin'); await tap('#loc'); await page.waitForTimeout(3000); await shot('map-zoom'); });
 await step('week stats', async () => { await page.goto(URL_ + '#/week'); await page.waitForSelector('.chart'); await shot('week'); await page.evaluate(() => scrollTo(0, 9999)); await shot('week-settings'); await noOverflow(); });
 
 await step('Clareira menu', async () => { await page.goto(URL_ + '#/clareira'); await page.waitForSelector('.cl-menu'); await shot('clareira-menu'); });

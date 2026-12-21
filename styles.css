@@ -267,3 +267,25 @@ main.full { padding: 0; }
 body.in-game .tabs { display: none; }
 body.in-game main { padding-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- real street map ---------- */
+.mapwrap.real { background: #f4f1df; }
+.mapwrap .gl { position: absolute; inset: 0; }
+.maploading { position: absolute; inset: 0; display: grid; place-items: center; background: #f4f1df; }
+.mk { cursor: pointer; display: flex; flex-direction: column; align-items: center; font-family: 'Baloo 2', system-ui, sans-serif; }
+.mk.zone .cloud { line-height: 0; filter: drop-shadow(0 2px 0 #0002); }
+.mk.zone .cloud.near svg path { fill: #eef7e6; }
+.zbadge { margin-top: -6px; background: #fffdf2; border: 2px solid #2b2b2b; border-radius: 999px; padding: 0 8px; font-weight: 800; font-size: 12px; color: #7a7a7a; white-space: nowrap; box-shadow: 0 2px 0 #2b2b2b; }
+.zbadge.open { margin: 0; background: #b8ecb0; color: #22512c; }
+.gl.far .mk.zone:not(.open) .zbadge { display: none; }
+.gl.far .mk.zone .cloud svg { width: 38px; height: 23px; }
+.mk.park svg { filter: drop-shadow(0 1px 0 #fff8); }
+.mk .clue { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #ffe9f0; border: 2.5px dashed #ff5d9e; color: #ff5d9e; font-weight: 800; font-size: 18px; }
+.mk .here { display: block; width: 16px; height: 16px; border-radius: 50%; background: #3d8bff; border: 3px solid #fff; box-shadow: 0 0 0 8px #8fd3ff66; }
+.mapwrap .maplibregl-ctrl-attrib { font-size: 9px; }
+.mapwrap .mapnote { bottom: 30px; }
+.maplibregl-marker.mk.zone { z-index: 1; }
+.maplibregl-marker.mk.park { z-index: 2; }
+.maplibregl-marker.mk.pin { z-index: 3; }
+.maplibregl-marker.mk.clue-mk, .maplibregl-marker.mk.here-mk { z-index: 4; }
+.mapwrap.real .mapctl, .mapwrap.real .mapnote { z-index: 5; }

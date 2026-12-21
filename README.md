@@ -18,6 +18,7 @@ Plain HTML, CSS and JavaScript. No build step: every file in this folder is what
 | `art/plants/` | Painted pictures + `manifest.json` | swap art: overwrite a file with the same name |
 | `src/data/clareira.js` | Puzzle scenarios (board, threats, star goals) | add a scenario |
 | `src/data/zones.js` | Map: bairros and parks | add a bairro or park |
+| `src/map/style.js` | Colours and what the real street map shows (OpenStreetMap via OpenFreeMap, drawn by MapLibre) | change map colours, show/hide streets or labels |
 | `src/lang/en.js`, `src/lang/pt.js` | Every word on screen | fix a text, add a language |
 | `src/game/engine.js` | Puzzle rules | change a rule |
 | `src/game/ai.js` | Bot partner + balance simulator | tune the bot |
