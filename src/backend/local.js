@@ -72,6 +72,7 @@ export function createLocalBackend() {
       return db.finds.filter(f => f.user_id === user.id || (p && f.pair_id === p.id)).map(f => ({ ...f }));
     },
     async recordFind(f) {
+      if (!f.thumb) throw Object.assign(new Error('photo required'), { code: 'photo_required' });
       const p = myPair();
       const row = { id: uid(), user_id: user.id, pair_id: p?.id || null, plant_id: f.plant_id, lat: f.lat ?? null, lng: f.lng ?? null, zone: f.zone ?? null, confidence: f.confidence ?? null, together: false, note: (f.note || '').slice(0, 200) || null, thumb: f.thumb || null, created_at: f.created_at || new Date().toISOString() };
       if (p && row.lat != null) {

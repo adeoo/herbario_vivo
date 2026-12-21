@@ -94,6 +94,7 @@ function friendlyError(e) {
   else if (m.includes('password')) err.code = 'weak_password';
   else if (m.includes('yourself')) err.code = 'self_invite';
   else if (m.includes('already paired')) err.code = 'already_paired';
+  else if (m.includes('photo required')) err.code = 'photo_required';
   else if (m.includes('fetch') || m.includes('network')) err.code = 'offline';
   return err;
 }

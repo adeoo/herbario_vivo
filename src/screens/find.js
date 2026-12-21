@@ -34,17 +34,17 @@ export function render(main) {
       <input id="cam" type="file" accept="image/*" capture="environment" hidden>
       <p class="center b" style="margin:10px 0">💡 ${t('find_take_p')}</p>
       <label class="btn y" for="cam" id="takebtn">📸 ${t('find_take')}</label>
-      <button class="link" id="nophoto" style="width:100%">${t('find_nophoto')}</button>
       <p class="muted center">${t('map_gps_note')}</p></div>`;
     main.querySelector('#cam').onchange = async e => {
       const file = e.target.files?.[0];
       if (!file) return;
       getGps();
       try { f.thumb = await makeThumb(file); } catch { f.thumb = null; }
+      // Every find needs a real photo (later the app checks it is really that plant).
+      if (!f.thumb) return toast(t('find_photo_bad'));
       stepPick();
     };
     main.querySelector('#takebtn').onclick = () => getGps();
-    main.querySelector('#nophoto').onclick = () => { getGps(); stepPick(); };
   };
 
   const stepPick = async () => {
@@ -71,6 +71,7 @@ export function render(main) {
   };
 
   const save = async () => {
+    if (!f.thumb) return stepPhoto();
     main.innerHTML = `${header(t('find_title'))}<div class="loading-screen" style="min-height:50svh"><div class="spinner"></div><p class="b">${f.gps === 'busy' ? t('find_gps') : t('find_saving')}</p></div>`;
     await Promise.race([gpsPromise || Promise.resolve(), new Promise(r => setTimeout(r, 12000))]);
     const before = S.col[f.plant] ? { ...S.col[f.plant] } : null;

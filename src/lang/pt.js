@@ -58,7 +58,7 @@ export default {
 
   find_title: 'Novo achado',
   find_take: 'Tirar foto', find_take_p: 'Chegue perto de uma folha, flor ou do tronco.',
-  find_nophoto: 'Continuar sem foto',
+  find_photo_bad: 'Essa foto não funcionou. Tente de novo.', err_photo_required: 'Toda descoberta precisa de uma foto.',
   find_gps: 'Pegando sua localização…', find_gps_off: 'Sem localização (conta, mas não limpa o mapa)',
   find_which: 'Qual planta é?',
   find_which_p: 'Compare com as dicas. A identificação automática (Pl@ntNet) chega numa próxima versão.',

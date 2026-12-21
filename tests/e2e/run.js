@@ -57,10 +57,9 @@ async function signin(email) {
   await page.fill('[name=email]', email); await page.fill('[name=password]', 'secret123');
   await tap('#go'); await page.waitForSelector('.tabs');
 }
-async function find(plant, { photo = false, note = '' } = {}) {
+async function find(plant, { note = '' } = {}) {
   await page.locator('.tabs a.find').click(); await page.waitForSelector('#cam', { state: 'attached' });
-  if (photo) await page.setInputFiles('#cam', 'tests/e2e/leaf.png');
-  else await tap('#nophoto');
+  await page.setInputFiles('#cam', 'tests/e2e/leaf.png');
   await page.waitForSelector(`[data-pick="${plant}"]`);
   await tap(`[data-pick="${plant}"]`);
   if (await page.locator('#note').count()) { await page.fill('#note', note); await tap('#go'); }
@@ -82,11 +81,11 @@ await step('invite rejects own email', async () => { await page.fill('#pemail', 
 await step('invite Carol', async () => { await page.fill('#pemail', 'Carol@Example.com '); await tap('#psend'); await page.waitForSelector('#later'); await tap('#later'); await page.waitForSelector('.tabs'); });
 await step('map (empty)', async () => { await page.waitForSelector('svg.map'); await shot('map-empty'); await noOverflow(); });
 await step('Adel finds a jabuticaba with a photo -> seed', async () => {
-  await find('jabuticaba', { photo: true, note: 'By the lake, next to the blue bench' });
+  await find('jabuticaba', { note: 'By the lake, next to the blue bench' });
   assert.match(await page.textContent('.reveal h2'), /seed|semente/i); await shot('find-seed'); await noOverflow();
 });
 await step('Adel finds a pitanga -> seed', async () => { await find('pitanga'); });
-await step('not-native find gives compost', async () => { await page.locator('.tabs a.find').click(); await tap('#nophoto'); await tap('[data-pick="other"]'); await page.waitForSelector('.reveal'); });
+await step('not-native find gives compost', async () => { await page.locator('.tabs a.find').click(); await page.setInputFiles('#cam', 'tests/e2e/leaf.png'); await tap('[data-pick="other"]'); await page.waitForSelector('.reveal'); });
 await step('album shows 2 seeds', async () => {
   await page.goto(URL_ + '#/album'); await page.waitForSelector('.grid3');
   assert.equal(await page.locator('.tile.semente').count(), 2); await shot('album-seeds');

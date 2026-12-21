@@ -65,7 +65,7 @@ export default {
   // find flow
   find_title: 'New find',
   find_take: 'Take a photo', find_take_p: 'Get close to a leaf, flower or the bark.',
-  find_nophoto: 'Continue without photo',
+  find_photo_bad: 'That photo did not work. Please try again.', err_photo_required: 'A photo is needed for every find.',
   find_gps: 'Getting your location…', find_gps_off: 'No location (it still counts, but won’t clear the map)',
   find_which: 'Which plant is it?',
   find_which_p: 'Compare with the hints. Automatic ID (Pl@ntNet) comes in a later version.',
