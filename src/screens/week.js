@@ -1,0 +1,79 @@
+// Week: weekly stats, streak, partner, settings.
+import { t, getLang, setLang } from '../i18n.js';
+import { weeklyStats } from '../core/collection.js';
+import { S, refresh, saveCache, partnerName, myName } from '../state.js';
+import { header, route, setDemo } from '../main.js';
+import { partnerForm, bindPartnerForm, renderTutorial } from './tutorial.js';
+import { esc, confirmBox, toast, errText, info } from '../ui/dom.js';
+
+export function render(main) {
+  const real = S.finds.filter(f => f.plant_id !== 'other');
+  const ws = weeklyStats(real);
+  const compost = S.finds.filter(f => f.plant_id === 'other').length;
+  const totalStars = bestStars();
+  const max = Math.max(1, ...ws.keys.map(k => ws.per[k].total));
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  main.innerHTML = `${header(t('week_title'))}
+    <div class="stats3"><div class="stat"><b>${ws.thisWeek.total}</b><span>${t('wk_new')}</span></div><div class="stat"><b>${ws.thisWeek.together}</b><span>${t('wk_together')}</span></div><div class="stat"><b>${ws.thisWeek.apart}</b><span>${t('wk_apart')}</span></div></div>
+    <div class="box" style="margin-top:12px"><h3>${t('wk_chart')}</h3>
+      <div class="chart" aria-label="${t('wk_chart')}">${ws.keys.map((k, i) => { const w = ws.per[k]; const h = (100 * w.total) / max; const now = i === ws.keys.length - 1;
+        return `<div class="col ${now ? 'now' : ''}"><div class="stk" style="height:${Math.max(3, h)}%">${w.together ? `<div class="t" style="flex:${w.together}"></div>` : ''}${w.apart ? `<div class="a" style="flex:${w.apart}"></div>` : ''}</div><span>${now ? t('wk_this') : 'W' + k.slice(-2)}</span></div>`; }).join('')}</div>
+      <div class="legend" style="padding:6px 0 0"><span><i style="background:var(--pink)"></i>${t('wk_together')}</span><span><i style="background:var(--sky)"></i>${t('wk_apart')}</span></div></div>
+    <div class="box yel"><b>${esc(t('wk_streak', ws.streak))}</b><p class="muted">${t('wk_streak_p')}</p></div>
+    <div class="box"><b>${esc(t('wk_compost', compost))}</b><br><b>${esc(t('wk_clareira', totalStars))}</b></div>
+
+    <div class="section-t">💞 ${t('partner')}</div>
+    <div class="box pink" id="pbox">${partnerBox()}</div>
+
+    <div class="section-t">⚙️ ${t('wk_settings')}</div>
+    <div class="box">
+      <label class="field"><span>${t('set_name')}</span><div class="row"><input id="nm" value="${esc(myName())}" maxlength="30"><button class="btn sm y" id="nmsave" style="width:auto">${t('save')}</button></div></label>
+      <div class="field"><span>${t('set_lang')}</span><div class="seg"><button data-lang="en" class="${getLang() === 'en' ? 'on' : ''}">English</button><button data-lang="pt" class="${getLang() === 'pt' ? 'on' : ''}">Português</button></div></div>
+      <div class="stack" style="margin-top:12px">
+        <button class="btn sm" id="inst">📲 ${t('set_install')}</button>
+        <button class="btn sm" id="tut">🎓 ${t('set_tutorial')}</button>
+        <button class="btn sm" id="about">ℹ️ ${t('set_about')}</button>
+        <button class="btn sm" id="out">🚪 ${t('set_signout')}</button>
+      </div>
+      <p class="muted center" style="margin-top:8px">${esc(S.user?.email || '')} · v${window.HV?.CONFIG.version || ''}</p>
+    </div>`;
+
+  bindPartner(main);
+  main.querySelector('#nmsave').onclick = async () => {
+    const name = main.querySelector('#nm').value.trim();
+    if (!name) return;
+    try { await S.api.updateProfile({ name }); S.profile.name = name; saveCache(); toast('✔'); route(); } catch (e) { toast(errText(e)); }
+  };
+  main.querySelectorAll('[data-lang]').forEach(b => (b.onclick = () => { setLang(b.dataset.lang); S.api.updateProfile({ lang: b.dataset.lang }).catch(() => {}); route(); }));
+  main.querySelector('#inst').onclick = () => info(`<h2>📲</h2><p>${ios ? t('install_ios') : t('install_android')}</p>`);
+  main.querySelector('#tut').onclick = () => renderTutorial(document.getElementById('app'), () => route(), { skipPartner: true });
+  main.querySelector('#about').onclick = () => info(`<h2>🌿 Herbário Vivo</h2><p>${t('about_p')}</p>`);
+  main.querySelector('#out').onclick = async () => {
+    const demo = S.api.kind === 'local';
+    await S.api.signOut();
+    localStorage.removeItem('hv_cache_v1');
+    if (demo) setDemo(false); else location.reload();
+  };
+}
+
+function bestStars() {
+  const best = {};
+  for (const r of S.runs) best[r.scenario] = Math.max(best[r.scenario] || 0, r.stars);
+  return Object.values(best).reduce((a, b) => a + b, 0);
+}
+
+function partnerBox() {
+  if (S.pairState.pair) return `<p class="b">💞 ${esc(t('pt_paired', partnerName()))}</p><p class="muted">${esc(S.pairState.partner?.email || '')}</p><button class="link" id="leave">${t('pt_leave')}</button>`;
+  return `<h3>${t('pt_title')}</h3>${partnerForm({ compact: false })}`;
+}
+
+function bindPartner(main) {
+  const box = main.querySelector('#pbox');
+  const again = () => { box.innerHTML = partnerBox(); bindPartner(main); };
+  bindPartnerForm(box, async () => { saveCache(); if (S.pairState.pair) route(); else again(); });
+  const lv = box.querySelector('#leave');
+  if (lv) lv.onclick = async () => {
+    if (!(await confirmBox(`<h2>💔</h2><p>${t('pt_leave_q')}</p>`, t('pt_leave')))) return;
+    try { await S.api.leave(); await refresh(); saveCache(); route(); } catch (e) { toast(errText(e)); }
+  };
+}

@@ -1,0 +1,17 @@
+{
+  "name": "herbario-vivo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Co-op plant card game for São Paulo native plants (mobile web app)",
+  "scripts": {
+    "start": "node tools/serve.js",
+    "test": "node --test tests/unit/*.test.js",
+    "test:e2e": "node tests/e2e/run.js",
+    "sim": "node tools/sim.js"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "playwright-core": "1.66.1"
+  }
+}

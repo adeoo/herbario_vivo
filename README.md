@@ -1,0 +1,57 @@
+# Herbário Vivo 🌿
+
+A co-op card game for two: walk around São Paulo, photograph native plants, and grow a shared deck of cards. At home, play the **Clareira**, a co-op puzzle that uses your cards.
+
+Made for phones (Android Chrome, iPhone Safari). It can be added to the home screen like an app.
+
+- **Play:** https://adeoo.github.io/herbario_vivo/
+- **Try without an account:** https://adeoo.github.io/herbario_vivo/?demo (saved only on that phone)
+
+## How it's built (short version)
+
+Plain HTML, CSS and JavaScript. No build step: every file in this folder is what the browser loads. Accounts and saved progress live in a free [Supabase](https://supabase.com) project (`herbario-vivo`, São Paulo region).
+
+| Folder / file | What's inside | Change it when you want to… |
+|---|---|---|
+| `src/data/plants.js` | The plant cards: role in the puzzle, number of copies, rarity, album set | add or remove a plant |
+| `src/data/catalog.js` | Names, facts, hints, seasons (generated from the art folder) | — (edit the art folder's `data/<id>.json`, then run `node tools/import-art.js`) |
+| `art/plants/` | Painted pictures + `manifest.json` | swap art: overwrite a file with the same name |
+| `src/data/clareira.js` | Puzzle scenarios (board, threats, star goals) | add a scenario |
+| `src/data/zones.js` | Map: bairros and parks | add a bairro or park |
+| `src/lang/en.js`, `src/lang/pt.js` | Every word on screen | fix a text, add a language |
+| `src/game/engine.js` | Puzzle rules | change a rule |
+| `src/game/ai.js` | Bot partner + balance simulator | tune the bot |
+| `src/core/collection.js` | Seeds, Eco/Dupla cards, evolution, weekly stats | change how cards are earned |
+| `src/screens/` | One file per screen | change a screen |
+| `styles.css` | All colours and shapes (variables at the top) | restyle |
+| `supabase/schema.sql` | Database tables and security rules | change what is saved |
+
+## Rules in one breath
+
+- A plant becomes a **card** only when **both** partners have found it. Until then it's a **seed** ("waiting for Carol").
+- **Dupla** (found together: same spot within 10 minutes and ~60 m): shiny card + a saved memory of the day.
+- **Eco** (found on separate walks): the first finder's clue shows on the partner's map, and the find uncovers nearby bairros.
+- Neither is better: they give different perks.
+- **Evolution:** Sprout → Bloom at 5 finds → Ancestral at 15 finds in 3 bairros. The same tree twice doesn't count.
+
+## Checking changes
+
+```bash
+npm install            # once
+npm test               # rule tests (puzzle, cards, balance)
+npm run sim            # bots play every scenario 1000 times and print star rates
+npm start              # open http://localhost:8080/?demo
+npm run test:e2e       # full playtest in Chrome as Adel + Carol, screenshots in test-results/
+node tests/e2e/run.js --device=android --lang=pt
+```
+
+**Balance targets** (bots, 3-star rate): easy ≈ 45–65%, medium ≈ 20–30%, hard ≈ 4–12%. People plan better than the bot, so real players do better. After changing a scenario or a card's copies, run `npm run sim` and `npm test`.
+
+## Releasing
+
+Push to `master`: GitHub Pages publishes it in about a minute. Bump `VERSION` in `sw.js` (and `version` in `src/config.js`) so phones fetch the new files; the app shows "A new version is ready".
+
+## Later
+
+- Automatic plant ID with Pl@ntNet (free key, kept in a Supabase Edge Function) — see `src/services/identify.js`.
+- Two-phone live Clareira, solo players and any-partner play, more plants and cities.

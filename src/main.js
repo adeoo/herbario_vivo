@@ -1,0 +1,133 @@
+// ============================================================
+//  App start + navigation.
+//  Screens live in src/screens/. Each one exports render(main, arg).
+//  Routes: #/map  #/album  #/album/<plantId>  #/find  #/clareira  #/week
+// ============================================================
+import { CONFIG } from './config.js';
+import { t, setLang, getLang } from './i18n.js';
+import { S, refresh, saveCache, loadCache, initial, myName, partnerName } from './state.js';
+import { createSupabaseBackend } from './backend/supabase.js';
+import { createLocalBackend } from './backend/local.js';
+import { loadArtManifest } from './art/index.js';
+import { esc, toast, errText } from './ui/dom.js';
+import { renderAuth } from './screens/auth.js';
+import { renderTutorial } from './screens/tutorial.js';
+import * as MapScreen from './screens/map.js';
+import * as Album from './screens/album.js';
+import * as Find from './screens/find.js';
+import * as Clareira from './screens/clareira.js';
+import * as Week from './screens/week.js';
+
+const app = document.getElementById('app');
+const ROUTES = { map: MapScreen, album: Album, find: Find, clareira: Clareira, week: Week };
+const TABS = [['map', '🗺️'], ['album', '📖'], ['find', '📷'], ['clareira', '🌱'], ['week', '📊']];
+
+const params = new URLSearchParams(location.search);
+export const isDemo = () => params.has('demo') || localStorage.getItem('hv_mode') === 'demo';
+
+export function setDemo(on) {
+  if (on) localStorage.setItem('hv_mode', 'demo'); else localStorage.removeItem('hv_mode');
+  location.hash = '';
+  location.reload();
+}
+
+async function boot() {
+  setLang(getLang());
+  app.innerHTML = `<div class="loading-screen"><div class="spinner"></div><p class="b">${t('loading')}</p></div>`;
+  await loadArtManifest();
+  const useLocal = isDemo() || !window.supabase;
+  S.api = useLocal ? createLocalBackend() : createSupabaseBackend();
+  try { S.user = await S.api.init(); } catch (e) { console.error(e); S.user = null; }
+  if (!S.user) return renderAuth(app, onSignedIn);
+  await onSignedIn();
+}
+
+export async function onSignedIn() {
+  S.user = S.api.user;
+  try {
+    await refresh(['profile', 'pair', 'finds', 'runs']);
+    saveCache();
+  } catch (e) {
+    console.error(e);
+    if (!loadCache()) { app.innerHTML = `<div class="loading-screen"><p class="b">${esc(errText(e))}</p><button class="btn y sm" style="width:auto" onclick="location.reload()">${t('retry')}</button></div>`; return; }
+    toast(t('offline_note'));
+  }
+  if (S.profile?.lang && S.profile.lang !== getLang() && !localStorage.getItem('hv_lang')) setLang(S.profile.lang);
+  if (!S.profile?.tutorial_done) return renderTutorial(app, async () => { await S.api.updateProfile({ tutorial_done: true }).catch(() => {}); S.profile.tutorial_done = true; location.hash = '#/map'; route(); });
+  if (!location.hash) location.hash = '#/map';
+  route();
+}
+
+export function header(title, sub = t('app_sub'), extra = '') {
+  const pn = partnerName();
+  return `<header class="top"><div class="ttl"><h1>${esc(title)}</h1><small>${esc(sub)}</small></div>${extra}
+    <a href="#/week" class="avs" aria-label="${esc(myName())}${pn ? ' & ' + esc(pn) : ''}"><span class="av me">${esc(initial(myName()))}</span><span class="av ${pn ? 'pa' : 'q'}">${pn ? esc(initial(pn)) : '+'}</span></a></header>`;
+}
+
+function banners() {
+  let h = '';
+  if (S.api.kind === 'local') h += `<div class="banner demo">🧪 ${t('demo_banner')}<button class="link" id="leave-demo" style="min-height:0;padding:0 4px">${t('set_signout')}</button></div>`;
+  for (const inv of S.pairState.incoming || []) h += `<div class="banner" data-inv="${esc(inv.pair.id)}">💌 ${esc(t('pt_incoming', inv.from?.name || '?'))}<button class="btn p sm" style="width:auto;min-height:38px" data-accept="${esc(inv.pair.id)}">${t('pt_accept')}</button></div>`;
+  return h;
+}
+
+let current = null;
+export async function route() {
+  const [name, arg] = (location.hash.replace(/^#\/?/, '') || 'map').split('/');
+  const scr = ROUTES[name] || MapScreen;
+  if (current?.cleanup) { try { current.cleanup(); } catch { /* ignore */ } }
+  document.querySelectorAll('.confetti,.toast').forEach(x => x.remove());
+  document.body.classList.remove('in-game');
+  const active = ROUTES[name] ? name : 'map';
+  app.innerHTML = `${banners()}<main id="main"></main><nav class="tabs" aria-label="tabs">${TABS.map(([k, i]) => k === 'find'
+    ? `<a href="#/find" class="find ${active === k ? 'on' : ''}" aria-label="${t('tab_find')}"><span class="cam">${i}</span><span>${t('tab_find')}</span></a>`
+    : `<a href="#/${k}" class="${active === k ? 'on' : ''}"><span class="i">${i}</span><span>${t('tab_' + k)}</span></a>`).join('')}</nav>`;
+  const main = document.getElementById('main');
+  // tapping the tab you are already on restarts that screen (e.g. a new find)
+  app.querySelectorAll('.tabs a').forEach(a => a.addEventListener('click', e => { if (a.getAttribute('href') === location.hash) { e.preventDefault(); route(); } }));
+  bindBanners();
+  current = { cleanup: await scr.render(main, arg) };
+  window.scrollTo(0, 0);
+}
+
+function bindBanners() {
+  const ld = document.getElementById('leave-demo');
+  if (ld) ld.onclick = async () => { await S.api.signOut(); setDemo(false); };
+  document.querySelectorAll('[data-accept]').forEach(b => (b.onclick = async () => {
+    b.disabled = true;
+    try { await S.api.accept(b.dataset.accept); await refresh(); saveCache(); toast('💞 ' + t('pt_paired', partnerName())); route(); }
+    catch (e) { toast(errText(e)); b.disabled = false; }
+  }));
+}
+
+window.addEventListener('hashchange', () => { if (S.user && S.profile?.tutorial_done) route(); });
+window.addEventListener('online', () => S.user && refresh().then(saveCache).catch(() => {}));
+// Refresh partner data when the app comes back to the front (cheap, no polling).
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || !S.user || !S.loaded) return;
+  const before = S.finds.length + ':' + (S.pairState.pair?.id || '') + ':' + (S.pairState.incoming || []).length;
+  try { await refresh(); saveCache(); } catch { return; }
+  const after = S.finds.length + ':' + (S.pairState.pair?.id || '') + ':' + (S.pairState.incoming || []).length;
+  if (before !== after && !document.querySelector('.game')) route();
+});
+
+// Service worker: offline app shell + "new version" prompt
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      w?.addEventListener('statechange', () => {
+        if (w.state === 'installed' && navigator.serviceWorker.controller) {
+          const el = document.createElement('div');
+          el.className = 'toast';
+          el.innerHTML = `${t('update_ready')} <button class="link" style="color:#ffc93c;min-height:0">${t('update_btn')}</button>`;
+          el.querySelector('button').onclick = () => { w.postMessage('skip'); location.reload(); };
+          document.body.appendChild(el);
+        }
+      });
+    });
+  }).catch(() => {});
+}
+
+window.HV = { S, CONFIG, route }; // handy for debugging in the browser console
+boot();
