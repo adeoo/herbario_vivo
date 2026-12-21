@@ -15,6 +15,7 @@ export default {
   auth_demo: 'Experimentar sem conta (demo)',
   demo_banner: 'Modo demo: salvo só neste celular',
   err_bad_login: 'E-mail ou senha não conferem.', err_exists: 'Esse e-mail já tem conta. Tente entrar.',
+  err_bad_email: 'Confira o e-mail.', err_bad_name: 'Digite seu nome.',
   err_weak_password: 'A senha precisa de pelo menos 6 caracteres.', err_not_confirmed: 'Abra primeiro o link de confirmação no seu e-mail.',
   err_offline: 'Sem internet agora. Tente daqui a pouco.', err_generic: 'Algo deu errado. Tente de novo.',
   err_self_invite: 'Esse é o seu próprio e-mail 🙂', err_already_paired: 'Você já tem uma parceria.', err_invite_not_found: 'Esse convite não está mais disponível.',

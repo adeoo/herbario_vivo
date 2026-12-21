@@ -18,10 +18,18 @@ export function createSupabaseBackend() {
     onAuth(cb) { sb.auth.onAuthStateChange((_e, s) => { user = s?.user || null; cb(user); }); },
     get user() { return user; },
 
+    // Accounts are created by the "signup" server function (supabase/functions/signup),
+    // already confirmed, so players never have to open a confirmation email.
     async signUp(email, password, name) {
-      const data = ok(await sb.auth.signUp({ email, password, options: { data: { name }, emailRedirectTo: location.origin + location.pathname } }));
-      user = data.session?.user || null;
-      return { needsConfirm: !data.session };
+      const { error } = await sb.functions.invoke('signup', { body: { email, password, name } });
+      if (error) {
+        let code = 'generic';
+        try { code = (await error.context.json()).error || code; } catch { if (!navigator.onLine) code = 'offline'; }
+        const e = new Error(code); e.code = code; throw e;
+      }
+      const data = ok(await sb.auth.signInWithPassword({ email, password }));
+      user = data.user;
+      return { needsConfirm: false };
     },
     async signIn(email, password) {
       const data = ok(await sb.auth.signInWithPassword({ email, password }));
