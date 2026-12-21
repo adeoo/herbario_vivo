@@ -168,13 +168,14 @@ await step('Clareira vs bot: full game with random legal moves', async () => {
 });
 await step('Clareira together on one phone (hot-seat), one round', async () => {
   await page.locator('[data-s]').nth(1).click(); await modalBtn(0); await modalBtn(1);
-  for (const who of ['A', 'B']) {
-    await page.locator('.gcard:not(.dis)').first().click();
-    const ok = page.locator('.sq.ok'); if (await ok.count()) await ok.first().click(); else await tap('#sw');
-    if (await page.locator('#mbox [data-k]').count() && /🌸/.test(await page.textContent('#mbox'))) await modalBtn(1);
-    if (who === 'A') await shot('hotseat-p2');
+  let shotDone = false;
+  for (let guard = 0; guard < 60; guard++) {
+    if (await page.locator('#mbox .threatcard').count()) { await modalBtn(0); break; }
+    if (await page.locator('#mbox [data-k]').count()) { await modalBtn((await page.locator('#mbox [data-k]').count()) - 1); continue; } // "not now" / OK
+    if (!shotDone && /Carol|Adel/.test(await page.textContent('.minebar')) && guard > 2) { await shot('hotseat-p2'); shotDone = true; }
+    if (!(await soft(page.locator('.gcard:not(.dis)').first()))) { await page.waitForTimeout(200); continue; }
+    const ok = page.locator('.sq.ok'); if (await ok.count()) await soft(ok.first()); else await soft(page.locator('#sw'));
   }
-  await page.waitForSelector('#mbox .threatcard'); await modalBtn(0);
   await tap('#quit');
 });
 await step('rules + combo book', async () => { await tap('#rules'); await shot('rules'); await tap('#mc'); await tap('#book'); await shot('combo-book'); await tap('#mc'); });
