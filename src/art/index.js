@@ -38,6 +38,9 @@ export function treeImg(id, stage = 'florida') {
   return file ? `<img src="${treeSrc(file + '.webp')}" alt="" draggable="false">` : plantImg(id, stage);
 }
 
+// A plant growing on another tree: only its leaves and flower, without the ground.
+export const airImg = id => `<img src="${treeSrc(trees[id + '-florida'] + '-crown.webp')}" alt="" draggable="false">`;
+
 // Small green tree that marks a park on the map.
 export const parkTree = () => (trees.park ? `<img src="${treeSrc(trees.park + '.webp')}" alt="" draggable="false">` : '');
 
@@ -47,17 +50,18 @@ export const parkTree = () => (trees.park ? `<img src="${treeSrc(trees.park + '.
 export function treeLive(id, stage, n, { animal = null, still = false } = {}) {
   const file = trees[`${id}-${stage}`];
   if (!file) return plantImg(id, stage) + (animal?.html || '');
-  const pic = (part, cls = '') => `<img class="${cls}" src="${treeSrc(file + part + '.webp')}" alt="" draggable="false">`;
-  const top = animal?.spot === 'top', wrap = inner => `<span class="toy ${file}" style="--t:${3.6 + (n % 5) * 0.4}s;--d:${-((n * 1.7) % 8)}s">${inner}</span>`;
-  // temporary pictures have no moving layers yet, and a very big forest keeps its trees still
-  if (still || file.startsWith('tmp-')) return animal ? wrap(pic('') + animal.html + (top ? pic('', 'front') : '')) : treeImg(id, stage);
+  const spot = trees.spots?.[file] || {}, pic = (part, cls = '') => `<img class="${cls}" src="${treeSrc(file + part + '.webp')}" alt="" draggable="false">`;
+  const top = animal?.spot === 'top', wrap = inner => `<span class="toy ${file}" style="--t:${3.6 + (n % 5) * 0.4}s;--d:${-((n * 1.7) % 8)}s${spot.pivot ? `;--pivot:${spot.pivot}%;--px:${spot.perch[0]}%;--perch:${spot.perch[1]}%` : ''}">${inner}</span>`;
+  if (still) return animal ? wrap(pic('') + animal.html + (top ? pic('', 'front') : '')) : treeImg(id, stage);
   const crown = `<span class="crown">${pic('-crown')}${top ? animal.html + pic('-crown', 'front') : ''}</span>`;
-  return wrap(pic('-base') + (animal && !top ? animal.html : '') + crown + (stage === 'ancestral' ? '<i></i><i></i><i></i>' : ''));
+  // spot.pivot: the crown layer includes the upper trunk, so an animal holding the trunk goes in front of it
+  const hug = animal && !top ? animal.html : '';
+  return wrap(pic('-base') + (spot.pivot ? crown + hug : hug + crown) + (stage === 'ancestral' ? '<i></i><i></i><i></i>' : ''));
 }
 
 // Full painted card picture with background (big cards). Falls back to the plant alone.
 export function plantScene(id, stage = 'florida') {
   const file = manifest[`${id}-${stage}-scene`];
   if (file) return `<img class="scene" src="${src(file)}" alt="" draggable="false">`;
-  return plantImg(id, stage);
+  return plantImg(id);   // not painted yet: the plant's own little tree, at every level
 }
