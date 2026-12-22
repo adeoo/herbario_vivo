@@ -19,7 +19,7 @@ fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive:
 const PORT = 8000 + Math.floor(Math.random() * 1900);
 const server = file || url ? null : spawn(process.execPath, ['tools/serve.js', String(PORT)], { stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 600));
-const URL_ = url || (file ? 'file://' + path.resolve(file) : `http://localhost:${PORT}/`);
+const URL_ = url || (file ? 'file://' + path.resolve(file) : `http://localhost:${PORT}/?demo`);
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'], ...(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {}) });
 const ctx = await browser.newContext({ ...DEVICES[device], isMobile: true, hasTouch: true, ignoreHTTPSErrors: true, geolocation: { latitude: -23.5614, longitude: -46.6566 }, permissions: ['geolocation'], locale: lang === 'pt' ? 'pt-BR' : 'en-GB' });

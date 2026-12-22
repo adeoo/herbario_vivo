@@ -1,0 +1,44 @@
+// Online backend of the shared forest (supabase/shared-forest.sql).
+// Signs in with the same account as the live game and only READS who you are and who your partner is.
+// Everything it writes goes to the forest's own tables, so the live game never notices this version.
+import { createSupabaseBackend } from './supabase.js';
+
+const MINE = 'hv_foresttest_me_v1';   // name, language and tutorial of this version stay on this phone
+
+export function createForestBackend() {
+  const live = createSupabaseBackend(), sb = live.client, liveProfile = live.getProfile, photos = new Map();
+  const fail = code => { throw Object.assign(new Error(code), { code }); };
+  const call = async (fn, args) => {
+    const { data, error } = await sb.rpc(fn, args);
+    if (!error) return data;
+    const m = (error.message || '').toLowerCase();
+    fail(/fetch|network|load failed|abort/.test(m) || !navigator.onLine ? 'offline' : m.includes('too old') ? 'old_game' : m.includes('photo required') ? 'photo_required' : 'generic');
+  };
+  const mine = () => { try { return JSON.parse(localStorage.getItem(MINE + live.user.id)) || {}; } catch { return {}; } };
+  const own = {
+    identify: undefined,                 // in the test you pick the plant from the list
+    signUp: undefined,                   // accounts and partners are made in the live game
+    async invite() { fail('pair_live'); },
+    async accept() { fail('pair_live'); },
+    async leave() { fail('pair_live'); },
+    async getProfile() { const p = await liveProfile(); return { ...p, tutorial_done: false, ...mine() }; },
+    async updateProfile(patch) { localStorage.setItem(MINE + live.user.id, JSON.stringify({ ...mine(), ...patch })); },
+    async listRuns() { return []; },
+    async saveRun() {},
+
+    async listFinds() {
+      const list = await call('forest_finds_list', { p_known: [...photos.keys()] });
+      for (const f of list) { if (f.thumb) photos.set(f.id, f.thumb); f.thumb = photos.get(f.id) || null; }
+      return list;
+    },
+    // The find gets its id here, so trying again after a lost answer does not save it twice.
+    async recordFind(f) { f.id ||= crypto.randomUUID(); return call('forest_find_add', { p: f }); },
+    async deleteFind(id) { await call('forest_find_delete', { p_id: id }); },
+    async pretendFind({ plant, who, ...more }) { await own.recordFind({ ...more, plant_id: plant }); },
+
+    openForest: (id, version) => call('forest_open', { p_id: id, p_version: version }),
+    saveForest: o => call('forest_save', { p_id: o.id, p_version: o.version, p_state: o.state, p_device: o.device, p_seq: o.seq }),
+    restartForest: id => call('forest_restart', { p_id: id })
+  };
+  return Object.assign(live, own);
+}

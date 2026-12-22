@@ -9,7 +9,7 @@ Made for phones (Android Chrome, iPhone Safari). It can be added to the home scr
 
 ## Forest test version (this branch)
 
-This branch replaces the Clareira card game with a shared forest to plant in. It is a **test**: `forestTest: true` in `src/config.js` means it starts without an account, saves only on that phone, and never calls the live database or changes the live site.
+This branch replaces the Clareira card game with a shared forest to plant in. It is a **test** (`forestTest: true` in `src/config.js`) and never changes the live site or the live game's tables.
 
 - **Map** = diary: each real tree you found is a small tree standing where it was found.
 - **Seeds:** found by one = common; the same tree found by both = strong (grows at once); found together = twin (counts as fruit and flower tree). Twin seeds come only from finds together.
@@ -31,6 +31,12 @@ This branch replaces the Clareira card game with a shared forest to plant in. It
 
 All numbers are in `src/data/forest.js`. After changing one, run the simulation: a pair that walks twice a week should meet all 24 animals in about 10 to 12 months. Rules: `src/forest/engine.js`. Screen: `src/screens/forest.js`. Test tools (pretend walk, next day): `src/forest/testmode.js`. Pictures named `tmp-` in `art/trees/` are temporary.
 
+- **One forest, two phones** (`sharedForest: true`): both partners sign in with their live account and share the forest, basket, honey, cards, deck and day. "Try it without an account" keeps a separate forest on that phone only.
+  - *Database:* `supabase/shared-forest.sql`, applied as migration `shared_forest`. Two closed tables (`forests`, `forest_finds`) that only the `forest_...` functions can reach. The live game's tables are only read, to know who your partner is.
+  - *Changing the forest:* screens call `act('plant', ...)`, never the rules directly. A new kind of move is one line in `src/forest/moves.js`: name places (x, y), not tree numbers, and answer null when it is not possible.
+  - *Both at once, or no internet:* `src/forest/sync.js` keeps this phone's unsent moves and plays them on top of the newest forest.
+  - *Changing what a saved forest looks like:* raise `v` in `newForest` and convert older ones when they load. The database refuses saves from an older `v`.
+  - *Check it:* `npm test`, and `POSTGREST=/path/to/postgrest node tests/e2e/shared.js` (two phones on a practice database).
 - **Where it runs:** on its own test website (the Cloudflare Worker `herbario-vivo`, settings in `wrangler.jsonc`, rebuilt on every push to this branch). Never inside the live site.
 - **One-file copy:** `npm run onefile` writes `dist/forest-test.html`.
 

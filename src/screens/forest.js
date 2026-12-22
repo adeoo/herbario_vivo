@@ -8,7 +8,7 @@ import { plantById } from '../data/plants.js';
 import * as D from '../data/forest.js';
 import { FAMILY, FAMILY_ICON, BOOK, animalById } from '../data/forest.js';
 import * as E from '../forest/engine.js';
-import { loadForest, saveForest, askDay, isMorning, wakeUp, skipDay } from '../forest/store.js';
+import { loadForest, act, newSeed, askDay, isMorning, wakeUp, skipDay, look, isShared, partnersNews } from '../forest/store.js';
 import { treeImg, treeLive } from '../art/index.js';
 import { ANIMALS_ART, RIPPLE, SPOT, CURUPIRA } from '../art/animals.js';
 import { TW, TH, tilePos, tileAt, groundArt, cellArt, decorArt } from '../art/tiles.js';
@@ -58,7 +58,7 @@ export async function render(main) {
   };
   let groundSig = '';
   const drawGround = () => {
-    const ready = E.canOpen(f), sig = f.lands.length + ':' + ready;
+    const ready = E.canOpen(f), sig = f.lands.join() + ':' + ready;
     if (sig === groundSig) return;
     groundSig = sig;
     const next = E.nextLands(f);
@@ -159,12 +159,10 @@ export async function render(main) {
     main.querySelectorAll('[data-decor]').forEach(b => (b.onclick = () => { sel = sel?.decor === b.dataset.decor ? null : { decor: b.dataset.decor }; draw(); }));
     const shop = q('shop'); if (shop) shop.onclick = shopSheet;
   };
-  const draw = () => { drawGround(); drawCells(); drawThings(); drawStats(); drawWish(); drawTray(); drawn = true; };
+  const draw = () => { if (sel && !(sel.decor ? f.box[sel.decor] : f.bag[E.bagKey(sel.p, sel.k)])) sel = null; drawGround(); drawCells(); drawThings(); drawStats(); drawWish(); drawTray(); drawn = true; };
 
   // ---------- what happens after a change ----------
   const after = async (r, say) => {
-    if (sel && !(sel.decor ? f.box[sel.decor] : f.bag[E.bagKey(sel.p, sel.k)])) sel = null;
-    saveForest();
     draw();
     if (r?.letter || r?.chapters?.length || r?.week || r?.hint) await letter(r);
     if (r?.guest) await guestSheet(r.guest);
@@ -192,8 +190,10 @@ export async function render(main) {
       ${w?.reward ? `<p>${t('le_week_done')} <b>${esc(t('wi_reward', w.reward.honey, plantName(w.reward.p)))}</b></p>` : ''}
       ${w ? `<p>${t('le_week')}: <b>${t('wi_' + f.week.id)}</b></p>` : ''}`, [{ t: t('le_ok'), v: 1, cls: 'y' }]);
   };
+  const spot = tr => E.cellsOf(tr)[0];   // one tile of the tree
   const collect = homes => {
-    const got = E.collect(f, homes), n = Object.values(got.seeds).reduce((a, b) => a + b, 0);
+    const got = act('collect', homes.map(h => [h.a, f.trees.find(o => o.id === h.t)]).filter(g => g[1]).map(([a, tr]) => [a, ...spot(tr)]), newSeed()); if (!got) return draw();
+    const n = Object.values(got.seeds).reduce((a, b) => a + b, 0);
     after(null, n || got.honey ? t('fo_got', n, got.honey) : t('fo_full'));
   };
   // More gifts than you can take: the best ones are already chosen, and you may change them.
@@ -213,22 +213,22 @@ export async function render(main) {
     const { p, k } = sel, to = E.swapTo(f, p);
     openModal(`<h2>${esc(t('fo_swap_t', plantName(p)))}</h2><p>${t('fo_swap_p')}</p><div class="grid3 walkgrid"><button class="tile" data-to="honey"><div class="art">${icon('jar')}</div><b>${t('fo_swap_honey', D.SWAP_HONEY)}</b></button>${to.map(o => `<button class="tile" data-to="${o}"><div class="art">${treeImg(o)}</div><b>${esc(plantName(o))}</b></button>`).join('')}</div><div class="btns"><button class="btn" id="cl">${t('cancel')}</button></div>`, { onClose: () => {} });
     document.getElementById('cl').onclick = closeModal;
-    document.querySelectorAll('[data-to]').forEach(b => (b.onclick = () => { closeModal(); if (E.swap(f, p, k, b.dataset.to)) after(null, t('fo_swapped')); }));
+    document.querySelectorAll('[data-to]').forEach(b => (b.onclick = () => { closeModal(); if (act('swap', p, k, b.dataset.to)) after(null, t('fo_swapped')); }));
   };
   const shopSheet = () => {
     openModal(`<h2>${t('de_t')}</h2><p>${t('de_p')}</p><p class="b">${icon('airplane-tilt')} ${t('de_points', f.points)}</p><div class="grid3 walkgrid">${D.DECOR.map(o => `<button class="tile" data-buy="${o.id}" ${f.points < o.cost ? 'disabled' : ''}><div class="art">${decorArt(o.id)}</div><b>${t('de_' + o.id)}</b><small>${t('de_buy', o.cost)}</small></button>`).join('')}</div><div class="btns"><button class="btn" id="cl">${t('close')}</button></div>`, { onClose: () => {} });
     document.getElementById('cl').onclick = closeModal;
-    document.querySelectorAll('[data-buy]').forEach(b => (b.onclick = () => { if (!E.buyDecor(f, b.dataset.buy)) return; closeModal(); sel = { decor: b.dataset.buy }; after(null, t('de_bought')); }));
+    document.querySelectorAll('[data-buy]').forEach(b => (b.onclick = () => { if (!act('buyDecor', b.dataset.buy)) return; closeModal(); sel = { decor: b.dataset.buy }; after(null, t('de_bought')); }));
   };
 
   // ---------- taps ----------
   const tap = (cx, cy, target) => {
     const r = fw.getBoundingClientRect();
     const [x, y] = tileAt((cx - r.left - cam.x) / cam.s, (cy - r.top - cam.y) / cam.s);
-    if (sel?.decor) { if (!E.putDecor(f, sel.decor, x, y)) return toast(t('fo_bad')); return after(); }
+    if (sel?.decor) { if (!act('putDecor', sel.decor, x, y)) return toast(t('fo_bad')); return after(); }
     if (sel) {
       // an air plant goes on a tree: tapping anywhere on the tree's picture works too
-      if (FAMILY[sel.p] === 'air' && !E.treeAt(f, x, y)) { const el = target.closest?.('[data-t]'), tr = el && f.trees.find(o => o.id === +el.dataset.t); if (tr) return put(tr.x, tr.y); }
+      if (FAMILY[sel.p] === 'air' && !E.treeAt(f, x, y)) { const el = target.closest?.('[data-t]'), tr = el && f.trees.find(o => o.id === +el.dataset.t); if (tr) return put(...spot(tr)); }
       return put(x, y);
     }
     const g = target.closest?.('[data-giant]');
@@ -241,11 +241,11 @@ export async function render(main) {
     if (tr) return treeSheet(tr);
     const land = E.landOf(x, y);
     if (E.nextLands(f).includes(land)) return landSheet(land);
-    if (E.takeDecor(f, x, y)) return after(null, t('de_back'));
+    if (act('takeDecor', x, y)) return after(null, t('de_back'));
     if (E.isOpen(f, x, y)) { const ter = E.terrain(x, y); if (ter !== 'soil') toast(t('fo_' + ter)); }
   };
   const put = (x, y) => {
-    const r = E.plant(f, sel.p, sel.k, x, y);
+    const r = act('plant', sel.p, sel.k, x, y);
     if (!r) return toast(t('fo_bad'));
     after(r);
   };
@@ -253,7 +253,7 @@ export async function render(main) {
     const s = E.giantSpots(f).find(o => o.x === x && o.y === y && o.tri === tri); if (!s) return;
     const n = f.homes.filter(h => s.ids.includes(h.t)).length;
     if (!(await ask(`<h2>${t('fo_giant_t')}</h2><div class="sheetart">${treeImg(s.p, 'ancestral')}</div><p>${esc(t('fo_giant_p', plantName(s.p)))}</p>${n ? `<p>${icon('warning')} ${t('fo_giant_warn', n)}</p>` : ''}`, [{ t: t('fo_giant_yes'), v: 1, cls: 'y' }, { t: t('not_now'), v: 0 }]))) return;
-    const r = E.makeGiant(f, x, y, tri); if (r) { confetti(); after(r); }
+    const r = act('makeGiant', x, y, tri); if (r) { confetti(); after(r); }
   };
   const treeSheet = async tr => {
     const home = f.homes.find(h => h.t === tr.id), fam = familyOf(tr.p, tr.k), nm = treeName(tr), guest = f.guest?.t === tr.id ? f.guest.id : null, ants = tr.p === 'embauba' && tr.grown ? D.ANTS_DAYS - (f.day - (tr.d ?? -99)) : null;
@@ -266,16 +266,15 @@ export async function render(main) {
       <p>${!tr.grown ? t('fo_sprout') : home ? (E.isHome(home) ? `${icon('paw-print')} ${t('fo_lives', animalName(home.a))}. ${t('fo_gift')}: ${giftText(home.a)}` : `${icon('moon')} ${t('fo_trying', animalName(home.a), E.nightsLeft(home))}`) : t('fo_nobody')}</p>
       ${guest ? `<p>${icon('calendar-blank')} ${t('fo_visits', animalName(guest))}</p>` : ''}${ants != null && !tr.big ? `<p>${ants > 0 ? t('fo_ants_wait', ants) : t('fo_ants')}</p>` : ''}
       <p class="muted">${icon('shovel')} ${t('fo_dig_p')}${tr.air ? ' ' + t('fo_dig_air_p') : ''}</p>`, btns);
-    if (v === 'honey') after(E.useHoney(f, tr.id));
-    if (v === 'hurry') after(E.hurry(f, tr.id), t('fo_hurried'));
-    if (v === 'dig') after(E.digUp(f, tr.id), t('fo_dug'));
+    const at = spot(tr), r = v === 'honey' ? act('useHoney', ...at) : v === 'hurry' ? act('hurry', home.a, ...at) : v === 'dig' ? act('digUp', tr.p, ...at) : null;
+    if (r) after(r, { hurry: t('fo_hurried'), dig: t('fo_dug') }[v]);
   };
   const landSheet = async key => {
     const type = E.landType(key), ok = E.canOpen(f), price = E.landPrice(f), pay = !ok && f.honey >= price;
     const v = await ask(`<h2>${icon(LAND_ICON[type])} ${t('fo_land_' + type)}</h2><p>${t(`fo_land_${type}_p`)}</p><p class="muted">${ok ? t('fo_land_q') : t('fo_land_need', E.life(f), E.landGoal(f)) + (pay ? '' : ' ' + t('fo_land_or', price))}</p>`,
       ok ? [{ t: t('fo_land_open'), v: 1, cls: 'y' }, { t: t('not_now'), v: 0 }] : pay ? [{ t: `${icon('jar')} ${t('fo_land_pay', price, f.honey)}`, v: 1, cls: 'y' }, { t: t('not_now'), v: 0 }] : [{ t: t('close'), v: 0 }]);
     if (!v) return;
-    const r = E.openLand(f, key, true); if (!r) return;
+    const r = act('openLand', key, ok ? 0 : price); if (!r) return;
     confetti(); after(r);
     lookAt(...tilePos(...E.landCentre(key)));
   };
@@ -342,14 +341,21 @@ export async function render(main) {
 
   // ---------- days ----------
   const morning = r => { if (r) after(r, t('fo_morning', r.grew, Math.min(f.picks, E.offers(f).length))); };
+  // Ask for the partner's moves first: their phone may have woken the forest already.
+  const newDay = async () => {
+    if (isShared() && isMorning()) await look();
+    if (main.isConnected && !modalOpen()) morning(isMorning() ? wakeUp() : partnersNews());
+  };
+  const changed = () => { draw(); if (!modalOpen()) morning(partnersNews()); };
+  document.addEventListener('forest-changed', changed);
   const skip = () => { if (!modalOpen()) morning(skipDay()); };
-  const wake = async () => { if (document.visibilityState !== 'visible') return; await askDay(); if (main.isConnected && isMorning() && !modalOpen()) morning(wakeUp()); };   // the app was left open overnight
+  const wake = async () => { if (document.visibilityState !== 'visible') return; await askDay(); newDay(); };   // the app was left open overnight
   document.addEventListener('forest-next-day', skip); document.addEventListener('visibilitychange', wake);
-  cleanup = () => { document.removeEventListener('forest-next-day', skip); document.removeEventListener('visibilitychange', wake); cleanup = null; };
+  cleanup = () => { document.removeEventListener('forest-next-day', skip); document.removeEventListener('forest-changed', changed); document.removeEventListener('visibilitychange', wake); cleanup = null; };
 
   draw();
   cam ? clamp() : ((cam = { x: 0, y: 0, s: 1 }), middle());
-  if (isMorning()) morning(wakeUp());
+  newDay();
   return () => cleanup?.();
 }
 

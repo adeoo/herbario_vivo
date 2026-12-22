@@ -7,7 +7,7 @@ import { logoArt } from '../art/draw.js';
 import { plantImg } from '../art/index.js';
 
 export function renderAuth(root, onDone) {
-  let mode = 'signup';
+  let mode = S.api.signUp ? 'signup' : 'signin';
   const draw = () => {
     root.innerHTML = `<div class="welcome">
       <div class="row" style="justify-content:flex-end"><button class="iconbtn" id="lang">${t('lang_btn')}</button></div>
@@ -16,7 +16,7 @@ export function renderAuth(root, onDone) {
       <p class="pitch b" style="font-size:20px">${t('auth_hello')}</p>
       <p class="pitch">${t('auth_pitch')}</p>
       <div class="row" style="justify-content:center;height:90px">${['ipe-amarelo', 'jabuticaba', 'jeriva', 'pitanga'].map(p => `<div style="width:80px;height:80px">${plantImg(p)}</div>`).join('')}</div>
-      <div class="seg" role="tablist"><button data-m="signup" class="${mode === 'signup' ? 'on' : ''}" role="tab">${t('auth_signup')}</button><button data-m="signin" class="${mode === 'signin' ? 'on' : ''}" role="tab">${t('auth_signin')}</button></div>
+      ${S.api.signUp ? `<div class="seg" role="tablist"><button data-m="signup" class="${mode === 'signup' ? 'on' : ''}" role="tab">${t('auth_signup')}</button><button data-m="signin" class="${mode === 'signin' ? 'on' : ''}" role="tab">${t('auth_signin')}</button></div>` : `<p class="center b">${t('auth_same')}</p>`}
       <form id="f" class="box" novalidate>
         ${mode === 'signup' ? `<label class="field"><span>${t('f_name')}</span><input name="name" autocomplete="given-name" required maxlength="30"></label>` : ''}
         <label class="field"><span>${t('f_email')}</span><input name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" required></label>

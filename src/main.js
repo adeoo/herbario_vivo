@@ -8,9 +8,10 @@ import { CONFIG } from './config.js';
 import { t, setLang, getLang } from './i18n.js';
 import { S, refresh, saveCache, loadCache, initial, myName, partnerName, yourPartner } from './state.js';
 import { createSupabaseBackend } from './backend/supabase.js';
+import { createForestBackend } from './backend/forest.js';
 import { createLocalBackend } from './backend/local.js';
 import { loadArtManifest } from './art/index.js';
-import { esc, toast, errText } from './ui/dom.js';
+import { esc, toast, errText, modalOpen } from './ui/dom.js';
 import { renderAuth } from './screens/auth.js';
 import { renderTutorial } from './screens/tutorial.js';
 import * as MapScreen from './screens/map.js';
@@ -19,6 +20,7 @@ import * as Find from './screens/find.js';
 import * as Clareira from './screens/clareira.js';
 import * as Forest from './screens/forest.js';
 import { startTest, bindTestBar, testBar } from './forest/testmode.js';
+import { loadForest } from './forest/store.js';
 import * as Week from './screens/week.js';
 import * as Settings from './screens/settings.js';
 
@@ -39,9 +41,9 @@ async function boot() {
   setLang(getLang());
   app.innerHTML = `<div class="loading-screen"><div class="spinner"></div><p class="b">${t('loading')}</p></div>`;
   await loadArtManifest();
-  const useLocal = CONFIG.forestTest || isDemo() || !window.supabase;
-  S.api = useLocal ? createLocalBackend() : createSupabaseBackend();
-  try { S.user = await S.api.init(); if (CONFIG.forestTest) S.user = await startTest(); } catch (e) { console.error(e); S.user = null; }
+  const useLocal = (CONFIG.forestTest && !CONFIG.sharedForest) || location.protocol === 'file:' || isDemo() || !window.supabase;
+  S.api = useLocal ? createLocalBackend() : CONFIG.forestTest ? createForestBackend() : createSupabaseBackend();
+  try { S.user = await S.api.init(); if (CONFIG.forestTest && useLocal) S.user = await startTest(); } catch (e) { console.error(e); S.user = null; }
   if (!S.user) return renderAuth(app, onSignedIn);
   await onSignedIn();
 }
@@ -51,13 +53,14 @@ export async function onSignedIn() {
   try {
     await refresh(['profile', 'pair', 'finds', 'runs']);
     saveCache();
+    await loadForest();
   } catch (e) {
     console.error(e);
-    if (!loadCache()) { app.innerHTML = `<div class="loading-screen"><p class="b">${esc(errText(e))}</p><button class="btn y sm" style="width:auto" onclick="location.reload()">${t('retry')}</button></div>`; return; }
+    if (!loadCache() || !(await loadForest().then(() => true, () => false))) { app.innerHTML = `<div class="loading-screen"><p class="b">${esc(errText(e))}</p><button class="btn y sm" style="width:auto" onclick="location.reload()">${t('retry')}</button></div>`; return; }
     toast(t('offline_note'));
   }
   if (S.profile?.lang && S.profile.lang !== getLang() && !localStorage.getItem('hv_lang')) setLang(S.profile.lang);
-  if (!S.profile?.tutorial_done) return renderTutorial(app, async () => { await S.api.updateProfile({ tutorial_done: true }).catch(() => {}); S.profile.tutorial_done = true; location.hash = '#/forest'; route(); }, { skipPartner: CONFIG.forestTest });
+  if (!S.profile?.tutorial_done) return renderTutorial(app, async () => { await S.api.updateProfile({ tutorial_done: true }).catch(() => {}); S.profile.tutorial_done = true; saveCache(); location.hash = '#/forest'; route(); }, { skipPartner: CONFIG.forestTest });
   if (!location.hash) location.hash = CONFIG.forestTest ? '#/forest' : '#/map';
   route();
 }
@@ -75,6 +78,13 @@ function banners() {
   for (const inv of S.pairState.incoming || []) h += `<div class="banner" data-inv="${esc(inv.pair.id)}">${icon('envelope-simple')} ${esc(t('pt_incoming', inv.from?.name || '?'))}<button class="btn p sm" style="width:auto;min-height:38px" data-accept="${esc(inv.pair.id)}">${t('pt_accept')}</button></div>`;
   return h;
 }
+
+// The partner did something: show it. The forest screen redraws itself, the map is redrawn when you open it.
+document.addEventListener('forest-changed', async e => {
+  if (/^#\/(album|week)/.test(location.hash) && !modalOpen()) { const y = scrollY; await route(); scrollTo(0, y); }
+  if (e.detail.lost.length) toast(t('fo_lost'));
+});
+document.addEventListener('forest-trouble', e => toast(t(e.detail === 'offline' ? 'offline_note' : e.detail === 'old_game' ? 'update_ready' : 'err_generic')));
 
 let current = null;
 export async function route() {
