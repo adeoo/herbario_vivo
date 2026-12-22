@@ -118,7 +118,7 @@ await step('a real find with a photo gives seeds', async () => {
   await page.locator('.reveal a.btn.y').tap(); await page.waitForSelector('.tray'); assert.ok((await F()).bag['jeriva:c'] >= 3);
 });
 await step('week and "start the test over"', async () => {
-  await page.locator('.tabs a[href="#/week"]').tap(); await page.waitForSelector('#tereset'); await shot('week'); await noOverflow();
+  await page.locator('.tabs a[href="#/week"]').tap(); await page.waitForSelector('.stats3'); await shot('week'); await noOverflow(); await page.locator('#gear').tap(); await page.waitForSelector('#tereset'); await shot('settings'); await noOverflow();
   await page.locator('#tereset').tap(); await page.locator('#mbox [data-k]').first().tap(); await page.waitForSelector('.slides'); await page.locator('#skip').tap(); await page.waitForSelector('.seed'); assert.equal((await F()).trees.length, 0);
 });
 

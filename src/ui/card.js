@@ -17,7 +17,7 @@ export const KIND_CLASS = { c: 'broto', s: 'ancestral', t: 'florida' };
 
 export function tile(id) {
   const p = plantById[id], { kind } = plantInfo(id);
-  if (!kind) return `<a class="tile none" href="#/album/${id}" data-plant="${id}"><div class="art">${silhouette()}</div><b>???</b></a>`;
+  if (!kind) return `<a class="tile none" href="#/album/${id}" data-plant="${id}"><div class="art">${plantImg(id)}</div><b>???</b></a>`;
   return `<a class="tile ${KIND_CLASS[kind]} ${kind === 't' ? 'holo' : ''}" href="#/album/${id}" data-plant="${id}"><span class="tag">${t('fo_kind_' + kind)}</span><div class="art">${plantImg(id)}</div><b>${esc(p.short)}</b></a>`;
 }
 

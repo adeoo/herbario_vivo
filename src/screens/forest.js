@@ -4,7 +4,6 @@
 import { icon } from '../ui/icons.js';
 import { t, L } from '../i18n.js';
 import { S } from '../state.js';
-import { header } from '../main.js';
 import { plantById } from '../data/plants.js';
 import { FAMILY, FAMILY_ICON, LAND, BASKET, BOOK, animalById } from '../data/forest.js';
 import * as E from '../forest/engine.js';
@@ -30,9 +29,9 @@ export async function render(main) {
   await loadForest();
   const f = S.forest;
   main.className = 'forest';
-  main.innerHTML = `${header(t('fo_title'), t('fo_day', f.day))}
-    <div class="fstats"><div class="lifebox" id="lifebox"></div><span class="pill" id="honey"></span><button class="pill" id="book">${icon('paw-print')} ${t('fo_book')}</button></div>
+  main.innerHTML = `<h1 class="sr">${t('fo_title')}</h1>
     <div class="fworld" id="fw"><div class="fcam" id="fc"><div id="ground"></div><div id="cells"></div><div id="things"></div></div>
+      <div class="fstats"><div class="lifebox" id="lifebox"></div><span class="pill" id="honey"></span><button class="pill" id="book">${icon('paw-print')} ${t('fo_book')}</button></div>
       <div class="mapctl"><button class="iconbtn" id="fin" aria-label="${t('map_zoom_in')}">${icon('plus')}</button><button class="iconbtn" id="fout" aria-label="${t('map_zoom_out')}">${icon('minus')}</button><button class="iconbtn" id="fmid" aria-label="${t('fo_center')}">${icon('house')}</button></div>
       <button class="btn y sm collect" id="collect" hidden></button></div>
     <button class="wish" id="wish"></button>
@@ -46,7 +45,6 @@ export async function render(main) {
     q('lifebox').className = 'lifebox' + (open ? ' ready' : '');
     q('lifebox').innerHTML = `<span>${icon(open ? 'island' : 'leaf')} ${open ? t('fo_life_open') : t('fo_life', life, goal)}</span><div class="bar"><i style="width:${Math.min(100, (100 * life) / goal)}%"></i></div>`;
     q('honey').innerHTML = `${icon('jar', { label: t('fo_honey') })} ${f.honey}`;
-    main.querySelector('.top small').textContent = t('fo_day', f.day);
     const gifts = f.homes.filter(h => h.gift).length;
     q('collect').hidden = !gifts || !!sel;
     q('collect').innerHTML = `${icon('gift')} ${t('fo_collect', gifts)}`;
@@ -236,13 +234,13 @@ export async function render(main) {
   const zoomAt = (k, px = fw.clientWidth / 2, py = fw.clientHeight / 2) => { const s = Math.max(0.3, Math.min(2.2, cam.s * k)), r = s / cam.s; cam.x = px - (px - cam.x) * r; cam.y = py - (py - cam.y) * r; cam.s = s; clamp(); };
   // the first land in the middle, clear of the zoom buttons on the right
   const middle = () => {
-    lookAt(LAND / 2, LAND / 2 - 0.3, Math.min(1.3, (fw.clientWidth - 76) / (LAND * CW), fw.clientHeight / (LAND * CH * 1.12)));
+    lookAt(LAND / 2, LAND / 2 - 0.55, Math.min(1.3, (fw.clientWidth - 76) / (LAND * CW), fw.clientHeight / (LAND * CH * 1.12)));
     cam.x -= Math.max(0, 30 - (fw.clientWidth - 76 - LAND * CW * cam.s) / 2); clamp();
   };
 
   const pts = new Map(); let moved = 0, startTarget = null, dist = 0;
   fw.addEventListener('pointerdown', e => {
-    if (e.target.closest('.mapctl,.collect')) return;
+    if (e.target.closest('.mapctl,.collect,.fstats')) return;
     if (!pts.size) { moved = 0; startTarget = e.target; }
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { fw.setPointerCapture(e.pointerId); } catch { /* old browser */ }
@@ -287,7 +285,7 @@ function river(lx, ly) {
   let d = `M${pts[0]}`;
   for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]], m = (a[1] + b[1]) / 2; d += ` C${a[0]},${m} ${b[0]},${m} ${b}`; }
   const w = LAND * CW, h = LAND * CH;
-  return `<svg class="river" style="left:${lx * LAND * CW}px;top:${ly * LAND * CH}px" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${d}" fill="none" stroke="#2b2b2b" stroke-width="50"/><path d="${d}" fill="none" stroke="#8fd3ff" stroke-width="45"/><path d="${d}" fill="none" stroke="#c9ebff" stroke-width="4" stroke-dasharray="16 26" stroke-linecap="round"/></svg>`;
+  return `<svg class="river" style="left:${lx * LAND * CW}px;top:${ly * LAND * CH}px" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${d}" fill="none" stroke="#e3cf97" stroke-width="52"/><path d="${d}" fill="none" stroke="#7fd0d6" stroke-width="42"/><path d="${d}" fill="none" stroke="#c4eeee" stroke-width="4" stroke-dasharray="16 26" stroke-linecap="round"/></svg>`;
 }
-const cloudArt = `<svg class="cl" viewBox="0 0 300 200" aria-hidden="true"><path d="M60 170 a44 44 0 0 1 -6 -86 a56 56 0 0 1 100 -34 a50 50 0 0 1 84 34 a43 43 0 0 1 2 86 Z" fill="#fff" stroke="#2b2b2b" stroke-width="4"/></svg>`;
+const cloudArt = `<svg class="cl" viewBox="0 0 300 200" aria-hidden="true"><path d="M60 170 a44 44 0 0 1 -6 -86 a56 56 0 0 1 100 -34 a50 50 0 0 1 84 34 a43 43 0 0 1 2 86 Z" fill="#fff"/></svg>`;
 const airArt = `<svg viewBox="0 0 60 60" aria-hidden="true">${[-60, -35, 35, 60].map(a => `<path d="M30 52 Q${30 + a * 0.3} 34 ${30 + a * 0.42} 26" fill="none" stroke="#2b2b2b" stroke-width="8" stroke-linecap="round"/><path d="M30 52 Q${30 + a * 0.3} 34 ${30 + a * 0.42} 26" fill="none" stroke="#a9cdb4" stroke-width="5" stroke-linecap="round"/>`).join('')}<path d="M30 52 L21 28 L30 6 L39 28Z" fill="#ff5d9e" stroke="#2b2b2b" stroke-width="2.5" stroke-linejoin="round"/></svg>`;

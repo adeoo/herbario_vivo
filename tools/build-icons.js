@@ -10,7 +10,7 @@ const NAMES = [
   'graduation-cap', 'calendar-blank', 'robot', 'shield-check', 'paw-print', 'sparkle', 'device-mobile', 'question',
   'lightbulb', 'gps-fix', 'prohibit', 'potted-plant', 'arrow-counter-clockwise', 'gift', 'plus-circle', 'cloud-slash',
   'images', 'compass', 'puzzle-piece', 'scroll', 'seal-check', 'tree-evergreen',
-  'jar', 'shovel', 'footprints', 'basket', 'bird', 'waves', 'sun-horizon', 'hand-tap', 'island', 'arrow-fat-lines-up'
+  'jar', 'shovel', 'footprints', 'basket', 'bird', 'waves', 'sun-horizon', 'hand-tap', 'island', 'arrow-fat-lines-up', 'gear-six'
 ];
 const dir = 'node_modules/@phosphor-icons/core/assets/duotone';
 const out = {};

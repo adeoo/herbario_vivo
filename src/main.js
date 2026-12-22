@@ -1,7 +1,7 @@
 // ============================================================
 //  App start + navigation.
 //  Screens live in src/screens/. Each one exports render(main, arg).
-//  Routes: #/map  #/album  #/album/<plantId>  #/find  #/clareira  #/week
+//  Routes: #/map  #/album  #/album/<plantId>  #/find  #/clareira  #/week  #/settings
 // ============================================================
 import { icon } from './ui/icons.js';
 import { CONFIG } from './config.js';
@@ -20,9 +20,10 @@ import * as Clareira from './screens/clareira.js';
 import * as Forest from './screens/forest.js';
 import { startTest, bindTestBar, testBar } from './forest/testmode.js';
 import * as Week from './screens/week.js';
+import * as Settings from './screens/settings.js';
 
 const app = document.getElementById('app');
-const ROUTES = { map: MapScreen, album: Album, find: Find, forest: Forest, clareira: Clareira, week: Week };
+const ROUTES = { map: MapScreen, album: Album, find: Find, forest: Forest, clareira: Clareira, week: Week, settings: Settings };
 const TABS = [['map', 'map-trifold'], ['album', 'book-open-text'], ['find', 'camera'], ['forest', 'plant'], ['week', 'chart-bar']];
 
 const params = new URLSearchParams(location.search);
@@ -35,6 +36,8 @@ export function setDemo(on) {
 }
 
 async function boot() {
+  // Test version only: ?look=meadow|toy|blossom compares the colour styles in styles.css. Goes away once one is picked.
+  if (CONFIG.forestTest && params.get('look')) document.documentElement.dataset.look = params.get('look');
   setLang(getLang());
   app.innerHTML = `<div class="loading-screen"><div class="spinner"></div><p class="b">${t('loading')}</p></div>`;
   await loadArtManifest();
@@ -61,9 +64,9 @@ export async function onSignedIn() {
   route();
 }
 
-export function header(title, sub = t('app_sub'), extra = '') {
+export function header(title, sub = '', extra = '') {
   const pn = partnerName();
-  return `<header class="top"><div class="ttl"><h1>${esc(title)}</h1><small>${esc(sub)}</small></div>${extra}
+  return `<header class="top"><div class="ttl"><h1>${esc(title)}</h1>${sub ? `<small>${esc(sub)}</small>` : ''}</div>${extra}
     <a href="#/week" class="avs" aria-label="${esc(myName())}${pn ? ' & ' + esc(pn) : ''}"><span class="av me">${esc(initial(myName()))}</span><span class="av ${pn ? 'pa' : 'q'}">${pn ? esc(initial(pn)) : '+'}</span></a></header>`;
 }
 
@@ -83,7 +86,7 @@ export async function route() {
   document.querySelectorAll('.confetti,.toast').forEach(x => x.remove());
   document.body.classList.remove('in-game');
   document.body.classList.toggle('in-forest', name === 'forest');
-  const active = ROUTES[name] ? name : 'map';
+  const active = name === 'settings' ? 'week' : ROUTES[name] ? name : 'map';
   app.innerHTML = `${banners()}<main id="main"></main><nav class="tabs" aria-label="tabs">${TABS.map(([k, i]) => k === 'find'
     ? `<a href="#/find" class="find ${active === k ? 'on' : ''}" aria-label="${t('tab_find')}"><span class="cam">${icon(i)}</span><span>${t('tab_find')}</span></a>`
     : `<a href="#/${k}" class="${active === k ? 'on' : ''}"><span class="i">${icon(i)}</span><span>${t('tab_' + k)}</span></a>`).join('')}</nav>`;

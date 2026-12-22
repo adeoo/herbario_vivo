@@ -14,15 +14,13 @@ import { getLang } from '../i18n.js';
 import { mapStyle } from '../map/style.js';
 import * as Drawn from './map-drawn.js';
 import { showPin, todoBox } from './map-drawn.js';
-import { treeImg } from '../art/index.js';
+import { treeLive, parkTree } from '../art/index.js';
 
 const START = { center: [-46.655, -23.565], zoom: 11.3 };
 const LIMITS = [[-47.2, -24.1], [-46.0, -23.1]]; // greater São Paulo
 let view = null;          // remembered centre + zoom
 let here = null;          // last "where am I"
-let failed = false;
-// the GPS note shows on the first visit only (no permanent notices on the map)
-const gpsNoteSeen = () => { const seen = localStorage.getItem('hv_gps_note'); localStorage.setItem('hv_gps_note', '1'); return !!seen; };       // real map did not work on this phone: use the drawn one
+let failed = false;       // real map did not work on this phone: use the drawn one
 
 let libPromise = null;
 function loadLib() {
@@ -45,19 +43,15 @@ export function render(main) {
   const rev = revealedZones(finds);
   const species = {};
   finds.forEach(f => { if (f.zone && f.plant_id !== 'other') (species[f.zone] ||= new Set()).add(f.plant_id); });
-  const explored = ZONES.filter(z => rev.has(z.id)).length;
 
   main.className = '';
-  main.innerHTML = `${header('Herbário Vivo', t('app_sub'), `<span class="pill">${icon('leaf')} ${foundPlants().length}/${PLANTS.length}</span>`)}
+  main.innerHTML = `${header('Herbário Vivo', '', `<span class="pill">${icon('leaf')} ${foundPlants().length}/${PLANTS.length}</span>`)}
     <div class="mapwrap real" id="mw"><div id="gl" class="gl"></div>
       <div class="maploading" id="mload"><div class="spinner"></div></div>
       <div class="mapctl"><button class="iconbtn" id="zin" aria-label="${t('map_zoom_in')}">${icon('plus')}</button><button class="iconbtn" id="zout" aria-label="${t('map_zoom_out')}">${icon('minus')}</button><button class="iconbtn" id="loc" aria-label="${t('map_locate')}">${icon('gps-fix')}</button></div>
-      ${gpsNoteSeen() ? '' : `<div class="mapnote"><span class="pill">${icon('info')} ${t('map_gps_note')}</span></div>`}
     </div>
-    <div class="legend"><span><i style="background:#8fd3ff"></i>${t('map_legend_me')}</span><span><i style="background:#ff8fab"></i>${esc(partnerName() || t('map_legend_partner'))}</span><span><i style="background:#ffc93c"></i>${t('map_legend_both')}</span></div>
     ${todoBox()}
-    <div class="box" style="margin-top:12px"><b>${esc(t('map_bairros', explored, ZONES.length))}</b><p class="muted">${finds.length ? t('map_fog') : t('map_nofinds')}</p></div>
-    ${!S.pairState.pair ? `<a class="box pink" href="#/week" style="display:block;text-decoration:none;color:inherit;margin-top:12px"><b>${icon('heart')} ${t('pt_invite_btn')}</b><p class="muted">${t('pt_solo_note')}</p></a>` : ''}`;
+    ${!S.pairState.pair ? `<a class="box pink" href="#/settings" style="display:block;text-decoration:none;color:inherit;margin-top:12px"><b>${icon('heart')} ${t('pt_invite_btn')}</b><p class="muted">${t('pt_solo_note')}</p></a>` : ''}`;
 
   const box = main.querySelector('#gl');
   const fallback = () => { if (failed) return; failed = true; if (main.isConnected && main.querySelector('#gl')) Drawn.render(main); };
@@ -116,14 +110,14 @@ function addOverlays(ml, map, finds, rev, species) {
     add(ml, map, el(html, 'zone' + (open ? ' open' : ''), () => toast(`${z.name}: ${n} ${getLang() === 'pt' ? 'espécie(s)' : 'species'}`)), z.lng, z.lat);
   }
   // green hotspots
-  for (const p of PARKS) add(ml, map, el(`<span class="zbadge parkb">${icon('tree-evergreen', { label: p.name })}</span>`, 'park', () => toast(p.name + ' · ' + t('map_park'))), p.lng, p.lat, 'bottom');
+  for (const p of PARKS) add(ml, map, el(`<span class="parkt" role="img" aria-label="${esc(p.name)}">${parkTree()}</span>`, 'park', () => toast(p.name + ' · ' + t('map_park'))), p.lng, p.lat, 'bottom');
 
   // every real tree you found is a small painted tree, standing where it really is
-  S.trees.filter(p => p.lat != null).forEach(p => {
+  S.trees.filter(p => p.lat != null).forEach((p, n) => {
     // who found it is shown by colour AND a letter/heart (never colour alone)
     const who = p.users.size > 1 ? 'both' : p.users.has(me()) ? 'me' : 'pa';
     const badge = who === 'both' ? icon('heart') : esc(initial(who === 'me' ? myName() : partnerName() || '?'));
-    add(ml, map, el(`<span class="mtree">${treeImg(p.plant)}</span><span class="pinwho ${who}">${badge}</span>`, 'pin tree', () => showPin(p)), p.lng, p.lat, 'bottom');
+    add(ml, map, el(`<span class="mtree">${treeLive(p.plant, 'florida', n)}</span><span class="pinwho ${who}">${badge}</span>`, 'pin tree', () => showPin(p)), p.lng, p.lat, 'bottom');
   });
 }
 
@@ -143,4 +137,4 @@ function locate(ml, map) {
   }, () => toast(t('find_gps_off')), { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
 }
 
-const cloudSvg = `<svg width="54" height="32" viewBox="0 0 54 32"><path d="M12 30 a10 10 0 0 1 -2 -19 a12 12 0 0 1 22 -5 a9 9 0 0 1 14 6 a9 9 0 0 1 -1 18 Z" fill="#fff" stroke="#2b2b2b" stroke-width="2.2"/></svg>`;
+const cloudSvg = `<svg width="54" height="32" viewBox="0 0 54 32"><path d="M12 30 a10 10 0 0 1 -2 -19 a12 12 0 0 1 22 -5 a9 9 0 0 1 14 6 a9 9 0 0 1 -1 18 Z" fill="#fff" /></svg>`;

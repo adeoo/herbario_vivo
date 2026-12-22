@@ -10,20 +10,20 @@ export const TILES = 'https://tiles.openfreemap.org/planet';
 export const GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
 
 export const COLORS = {
-  ground: '#f4f1df',     // empty land, warm cream
-  town: '#eeeedd',       // houses area
-  park: '#a6dc8e',       // parks and squares
-  wood: '#86cb72',       // forests
-  grass: '#c3e8a8',
-  water: '#8fd3ff',
-  ink: '#2b2b2b',        // cartoon outlines (same ink as the cards)
-  road: '#ffffff',
-  roadEdge: '#d9d5bd',
-  bigRoad: '#fff3b0',    // avenues, soft yellow
-  highway: '#ffd6a5',    // highways, soft orange
-  building: '#e6e1c8',
-  label: '#4d6a3c',
-  halo: '#fffdf2'
+  ground: '#d3e8ae',     // empty land, warm cream
+  town: '#dcebbd',       // houses area
+  park: '#93cc6c',       // parks and squares
+  wood: '#7dbd5d',       // forests
+  grass: '#bfe09a',
+  water: '#7fd0d6',
+  ink: '#6c9a55',        // cartoon outlines (same ink as the cards)
+  road: '#f7f6e2',
+  roadEdge: '#c3d79e',
+  bigRoad: '#fbf5da',    // avenues, soft yellow
+  highway: '#f6e3ae',    // highways, soft orange
+  building: '#e9e6c9',
+  label: '#4a6b35',
+  halo: '#f7fbe6'
 };
 
 const C = COLORS;

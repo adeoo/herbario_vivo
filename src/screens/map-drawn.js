@@ -26,7 +26,6 @@ export function render(main) {
   const rev = revealedZones(finds);
   const species = {};
   finds.forEach(f => { if (f.zone && f.plant_id !== 'other') (species[f.zone] ||= new Set()).add(f.plant_id); });
-  const explored = ZONES.filter(z => rev.has(z.id)).length;
 
   const pins = S.trees.filter(o => o.lat != null).map(o => ({ ...o, ...project(o.lat, o.lng) }));
 
@@ -59,7 +58,7 @@ export function render(main) {
   const hereSvg = here ? (() => { const { x, y } = project(here.lat, here.lng); return `<g transform="translate(${x} ${y})"><circle r="14" fill="#8fd3ff55"/><circle r="6" fill="#3d8bff" stroke="#fff" stroke-width="2.5"/></g>`; })() : '';
 
   main.className = '';
-  main.innerHTML = `${header('Herbário Vivo', t('app_sub'), `<span class="pill">${icon('leaf')} ${foundPlants().length}/${PLANTS.length}</span>`)}
+  main.innerHTML = `${header('Herbário Vivo', '', `<span class="pill">${icon('leaf')} ${foundPlants().length}/${PLANTS.length}</span>`)}
     <div class="mapwrap" id="mw">
       <svg class="map" id="map" viewBox="0 0 ${MAP_W} ${MAP_H}" role="img" aria-label="${t('map_title')}">
         <defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#9fd19f"/></pattern></defs>
@@ -71,12 +70,9 @@ export function render(main) {
         ${zoneSvg}${parkSvg}${labelSvg}${pinSvg}${hereSvg}
       </svg>
       <div class="mapctl"><button class="iconbtn" id="zin" aria-label="${t('map_zoom_in')}">${icon('plus')}</button><button class="iconbtn" id="zout" aria-label="${t('map_zoom_out')}">${icon('minus')}</button><button class="iconbtn" id="loc" aria-label="${t('map_locate')}">${icon('gps-fix')}</button></div>
-      <div class="mapnote"><span class="pill">${t('map_gps_note')}</span></div>
     </div>
-    <div class="legend"><span><i style="background:#8fd3ff"></i>${t('map_legend_me')}</span><span><i style="background:#ff8fab"></i>${esc(partnerName() || t('map_legend_partner'))}</span><span><i style="background:#ffc93c"></i>${t('map_legend_both')}</span></div>
     ${todoBox()}
-    <div class="box" style="margin-top:12px"><b>${esc(t('map_bairros', explored, ZONES.length))}</b><p class="muted">${finds.length ? t('map_fog') : t('map_nofinds')}</p></div>
-    ${!S.pairState.pair ? `<a class="box pink" href="#/week" style="display:block;text-decoration:none;color:inherit;margin-top:12px"><b>${icon('heart')} ${t('pt_invite_btn')}</b><p class="muted">${t('pt_solo_note')}</p></a>` : ''}`;
+    ${!S.pairState.pair ? `<a class="box pink" href="#/settings" style="display:block;text-decoration:none;color:inherit;margin-top:12px"><b>${icon('heart')} ${t('pt_invite_btn')}</b><p class="muted">${t('pt_solo_note')}</p></a>` : ''}`;
 
   const svgEl = main.querySelector('#map');
   setupPanZoom(svgEl, main.querySelector('#mw'));

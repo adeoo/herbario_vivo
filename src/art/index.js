@@ -37,6 +37,9 @@ export function treeImg(id, stage = 'florida') {
   return file ? `<img src="${treeSrc(file + '.webp')}" alt="" draggable="false">` : plantImg(id, stage);
 }
 
+// Small green tree that marks a park on the map.
+export const parkTree = () => (trees.park ? `<img src="${treeSrc(trees.park + '.webp')}" alt="" draggable="false">` : '');
+
 // A little tree in the forest: the crown is its own layer, so it can move in the breeze.
 // n (the tree's number) gives each tree its own rhythm. Giants also drop petals.
 export function treeLive(id, stage, n) {
