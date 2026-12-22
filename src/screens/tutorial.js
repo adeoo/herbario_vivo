@@ -1,7 +1,7 @@
 // First-run tutorial: 5 short slides, then the partner invite.
 import { icon } from '../ui/icons.js';
 import { t, getLang, setLang } from '../i18n.js';
-import { S, refresh, partnerName } from '../state.js';
+import { S, refresh, yourPartner } from '../state.js';
 import { esc, errText } from '../ui/dom.js';
 import { ANIMALS_ART, CURUPIRA } from '../art/animals.js';
 import { treeImg } from '../art/index.js';
@@ -37,7 +37,7 @@ export function renderTutorial(root, onDone, { skipPartner = false } = {}) {
 
 export function partnerForm({ compact = false } = {}) {
   const ps = S.pairState;
-  if (ps.pair) return `<p class="b">${icon('heart')} ${esc(t('pt_paired', partnerName()))}</p>`;
+  if (ps.pair) return `<p class="b">${icon('heart')} ${esc(t('pt_paired', yourPartner()))}</p>`;
   let h = '';
   for (const inv of ps.incoming || []) h += `<div class="box pink"><p class="b">${icon('envelope-simple')} ${esc(t('pt_incoming', inv.from?.name || '?'))}</p><button class="btn p sm" style="margin-top:8px" data-accept2="${esc(inv.pair.id)}">${t('pt_accept')}</button></div>`;
   if (ps.outgoing) h += `<p class="b" style="margin-top:8px">${esc(t('pt_waiting', ps.outgoing.invite_email))}</p><button class="link" id="chg">${t('pt_cancel_invite')}</button>`;

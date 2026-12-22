@@ -1,7 +1,7 @@
 // Settings: name, language, partner, help, and the things that can't be undone at the bottom.
 import { icon } from '../ui/icons.js';
 import { t, getLang, setLang } from '../i18n.js';
-import { S, refresh, saveCache, partnerName, myName } from '../state.js';
+import { S, refresh, saveCache, yourPartner, myName } from '../state.js';
 import { route, setDemo } from '../main.js';
 import { CONFIG } from '../config.js';
 import { resetTest } from '../forest/testmode.js';
@@ -60,7 +60,7 @@ export function render(main) {
 }
 
 function partnerBox() {
-  if (S.pairState.pair) return `<p class="b">${icon('heart')} ${esc(t('pt_paired', partnerName()))}</p>${CONFIG.forestTest ? '' : `<p class="muted">${esc(S.pairState.partner?.email || '')}</p>`}`;
+  if (S.pairState.pair) return `<p class="b">${icon('heart')} ${esc(t('pt_paired', yourPartner()))}</p>${CONFIG.forestTest ? '' : `<p class="muted">${esc(S.pairState.partner?.email || '')}</p>`}`;
   return `<h3>${t('pt_title')}</h3>${partnerForm({ compact: false })}`;
 }
 

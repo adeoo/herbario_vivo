@@ -7,7 +7,7 @@ import { ZONES, PARKS, project, MAP_W, MAP_H, zoneFor, OUTSIDE } from '../data/z
 import { PLANTS } from '../data/plants.js';
 import { plantImg, plantFile } from '../art/index.js';
 import { revealedZones } from '../core/collection.js';
-import { S, me, partnerName, myName, initial, foundPlants } from '../state.js';
+import { S, me, partnerName, yourPartner, myName, initial, foundPlants } from '../state.js';
 import { header } from '../main.js';
 import { esc, openModal, closeModal, toast, fmtDate } from '../ui/dom.js';
 import { tile, zoneName } from '../ui/card.js';
@@ -89,7 +89,7 @@ export function render(main) {
 }
 
 export function showPin(p) {
-  const last = p.list[p.list.length - 1], finder = p.users.has(me()) ? myName() : partnerName() || '?';
+  const last = p.list[p.list.length - 1], finder = p.users.has(me()) ? myName() : yourPartner();
   openModal(`<div class="grid1" style="max-width:150px;margin:0 auto">${tile(p.plant)}</div>
     <p class="b" style="margin-top:10px">${esc(fmtDate(last.created_at, getLang()))} · ${esc(zoneName(p.zone))}</p>
     ${last.note ? `<p>“${esc(last.note)}”</p>` : ''}<p>${esc(p.kind === 'c' ? t('di_c', finder) : t('di_' + p.kind))}</p>

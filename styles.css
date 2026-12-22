@@ -360,7 +360,7 @@ main.forest .top { padding-bottom: 2px; }
 .fcam img { pointer-events: none; -webkit-user-drag: none; }
 .tree { transform-origin: 50% 88%; } .tree img, .tree > svg { width: 100%; height: 100%; }
 .toy { position: absolute; inset: 0; } .tree .toy img { position: absolute; inset: 0; }
-.toy .crown { transform-origin: 50% 62%; animation: breeze var(--t) ease-in-out var(--d) infinite alternate; }
+.toy .crown { position: absolute; inset: 0; transform-origin: 50% 62%; animation: breeze var(--t) ease-in-out var(--d) infinite alternate; }
 @keyframes breeze { from { transform: rotate(-1.6deg) skewX(1.2deg); } 60% { transform: rotate(.6deg) skewX(-.4deg) scaleY(1.008); } to { transform: rotate(1.8deg) skewX(-1.4deg); } }
 .toy i { position: absolute; left: 30%; top: 45%; width: 4%; height: 3%; border-radius: 60% 0 60% 40%; background: #ffc81e; opacity: 0; animation: petal 6s linear var(--d) infinite; }
 .toy.ipe-roxo i { background: #e86fcb; }
@@ -514,3 +514,23 @@ body.in-forest .toast { top: calc(var(--safe-t) + 124px); }
 @media (max-width: 380px) { .testbar > b { display: none; } .testbar button { flex: 1; } }
 .reveal h2 { font-size: 26px; }
 @media (max-width: 380px) { .bigcard .hd h2 { font-size: 19px; } .bigcard .hd .pill { padding: 2px 6px; } .bigcard .hd .stage { padding-left: 8px; padding-right: 8px; } }
+/* toy animals: they stand in the forest without a badge, and each spot has its own small movement */
+.critter.toyc .cpic, .critter.toyc .cpic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.critter.trying .cpic { opacity: .6; }
+.cpic { transform-origin: 50% 100%; }
+/* An animal inside a tree: sized and placed as a part of the tree picture. .front = the same leaves again, only around its feet. */
+.toy .critter.toyc { position: absolute; }
+.toy .at-top { left: 54%; top: 5%; width: 30%; height: 30%; } .toy .at-trunk { left: 41%; top: 47%; width: 34%; height: 34%; }
+.big .toy .at-top { left: 60%; top: 9%; width: 22%; height: 22%; } .big .toy .at-trunk { left: 45%; top: 48%; width: 27%; height: 27%; }
+.toy .at-top::before, .toy .at-trunk::before { content: ''; position: absolute; left: 8%; right: 0; bottom: -4%; height: 34%; border-radius: 50%; background: radial-gradient(closest-side, rgba(90, 50, 10, .4), transparent); }
+.toy .at-trunk::before { inset: 12% 20% 0 -8%; height: auto; }
+.tree .toy .front { -webkit-mask: radial-gradient(ellipse 17% 9% at 69% 36%, #000 85%, transparent); mask: radial-gradient(ellipse 17% 9% at 69% 36%, #000 85%, transparent); }
+.critter .ripple { position: absolute; left: -12%; width: 124%; bottom: -12%; }
+.toyc.at-top .cpic { animation: hop 6s ease-in-out var(--d) infinite; } .toyc.at-trunk .cpic { animation: cling 7s ease-in-out var(--d) infinite; } .toyc.at-water .cpic { animation: swim 5s ease-in-out var(--d) infinite; }
+.toyc.at-side .cpic { animation: breathe 4s ease-in-out var(--d) infinite; }
+@keyframes hop { 0%, 60%, 100% { transform: none; } 66% { transform: translateY(-16%) rotate(-5deg); } 72% { transform: none; } 78% { transform: translateY(-9%) rotate(4deg); } 84% { transform: none; } }
+@keyframes cling { 50% { transform: translateY(-5%) rotate(3deg); } }
+@keyframes swim { 50% { transform: translateY(-7%) rotate(-3deg); } }
+@keyframes breathe { 50% { transform: scaleY(1.03); } }
+.animal-big img, .an img, .wa img { width: 100%; height: 100%; object-fit: contain; }
+.rolechip { white-space: nowrap; flex: none; }

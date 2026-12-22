@@ -10,7 +10,7 @@ import { FAMILY, FAMILY_ICON, BOOK, animalById } from '../data/forest.js';
 import * as E from '../forest/engine.js';
 import { loadForest, saveForest, askDay, isMorning, wakeUp, skipDay } from '../forest/store.js';
 import { treeImg, treeLive } from '../art/index.js';
-import { ANIMALS_ART, CURUPIRA } from '../art/animals.js';
+import { ANIMALS_ART, RIPPLE, SPOT, CURUPIRA } from '../art/animals.js';
 import { TW, TH, tilePos, tileAt, groundArt, cellArt, decorArt } from '../art/tiles.js';
 import { esc, openModal, closeModal, modalOpen, ask, toast, confetti } from '../ui/dom.js';
 import { weekBox, bindWeek } from './week.js';
@@ -67,6 +67,8 @@ export async function render(main) {
       return `<div class="landtag ${ready ? 'ready' : ''}" style="left:${px}px;top:${py}px">${icon(LAND_ICON[type], { label: t('fo_land_' + type) })}</div>`;
     }).join('');
   };
+  // The water tile an animal swims in, next to its tree. The one closest to the viewer, so no tree hides it.
+  const waterBy = tr => E.cellsOf(tr).flatMap(([x, y]) => E.DIRS.map(([a, b]) => [x + a, y + b])).filter(([x, y]) => E.isOpen(f, x, y) && ['flog', 'sea', 'water'].includes(E.terrain(x, y))).map(c => tilePos(...c)).sort((p, r) => r[1] - p[1])[0];
   // Trees are redrawn one by one, so pictures never blink.
   const nodes = new Map();
   const drawThings = () => {
@@ -76,15 +78,21 @@ export async function render(main) {
       const h = homeOf.get(tr.id), at = E.cellsOf(tr).map(c => tilePos(...c)), w = tr.big ? 150 : tr.grown ? 78 : 54;
       const cx = at.reduce((a, p) => a + p[0], 0) / at.length, low = Math.max(...at.map(p => p[1])), base = low + (tr.big ? 8 : 12);
       const badge = tr.k !== 'c' ? `<span class="kind ${tr.k}">${icon(KIND_ICON[tr.k])}</span>` : '';
+      const badge2 = !h ? '' : h.gift ? `<span class="giftb">${icon('gift')}</span>` : E.isHome(h) ? '' : `<span class="giftb nights">${icon('moon')}${E.nightsLeft(h)}</span>`;
+      const spot = h && SPOT[h.a], wet = spot === 'water' && waterBy(tr), beat = `--d:${-((tr.id * 1.3) % 7)}s`, cls = h && `critter toyc at-${wet || spot !== 'water' ? spot : 'side'} ${E.isHome(h) ? '' : 'trying'}`;
+      const animal = spot === 'top' || spot === 'trunk' ? { spot, html: `<span class="${cls}" data-t="${tr.id}" style="${beat}"><span class="cpic">${ANIMALS_ART[h.a]}</span>${badge2}</span>` } : null;
       want.set('t' + tr.id, {
         cls: `tree ${tr.big ? 'big' : ''} ${tr.grown ? '' : 'sprout'}`, id: tr.id, z: Math.round(low),
         style: `left:${cx - w / 2}px;top:${base - w * 0.88}px;width:${w}px;height:${w}px`,
-        html: (calm ? treeImg : treeLive)(E.hasAnts(f, tr) && !tr.big ? 'embauba-ants' : tr.p, tr.big ? 'ancestral' : tr.grown ? 'florida' : 'broto', tr.id).replace('loading="lazy"', '') + (tr.air ? `<span class="airp">${airArt}</span>` : '') + badge
+        html: treeLive(E.hasAnts(f, tr) && !tr.big ? 'embauba-ants' : tr.p, tr.big ? 'ancestral' : tr.grown ? 'florida' : 'broto', tr.id, { animal, still: calm }).replace('loading="lazy"', '') + (tr.air ? `<span class="airp">${airArt}</span>` : '') + badge
       });
-      if (h) want.set('a' + tr.id + h.a, {
+      if (spot && !animal) {
+        const [x, y, z, s] = wet ? [wet[0], wet[1] + 4, wet[1] + 1, 50] : [cx + w * 0.34, base + 4, low + 5, tr.big ? 60 : 40];
+        want.set('a' + tr.id + h.a, { cls, id: tr.id, z: Math.round(z), style: `left:${x - s / 2}px;top:${y - s}px;width:${s}px;height:${s}px;${beat}`, html: `<span class="cpic">${ANIMALS_ART[h.a]}</span>${wet ? RIPPLE : ''}${badge2}` });
+      } else if (h && !animal) want.set('a' + tr.id + h.a, {
         cls: `critter ${h.gift ? 'gift' : ''} ${E.isHome(h) ? '' : 'trying'}`, id: tr.id, z: Math.round(low) + 5,
         style: `left:${cx + w * 0.12}px;top:${base - w * (tr.big ? 0.42 : 0.5)}px;width:${tr.big ? 54 : 44}px;height:${tr.big ? 54 : 44}px`,
-        html: `<span class="cface">${ANIMALS_ART[h.a]}</span>${h.gift ? `<span class="giftb">${icon('gift')}</span>` : E.isHome(h) ? '' : `<span class="giftb nights">${icon('moon')}${E.nightsLeft(h)}</span>`}`
+        html: `<span class="cface">${ANIMALS_ART[h.a]}</span>${badge2}`
       });
       if (f.guest?.t === tr.id) want.set('v' + tr.id, {
         cls: 'critter guest', id: tr.id, z: Math.round(low) + 6,

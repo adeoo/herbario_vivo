@@ -6,7 +6,7 @@
 import { icon } from './ui/icons.js';
 import { CONFIG } from './config.js';
 import { t, setLang, getLang } from './i18n.js';
-import { S, refresh, saveCache, loadCache, initial, myName, partnerName } from './state.js';
+import { S, refresh, saveCache, loadCache, initial, myName, partnerName, yourPartner } from './state.js';
 import { createSupabaseBackend } from './backend/supabase.js';
 import { createLocalBackend } from './backend/local.js';
 import { loadArtManifest } from './art/index.js';
@@ -65,7 +65,7 @@ export async function onSignedIn() {
 export function header(title, sub = '', extra = '') {
   const pn = partnerName();
   return `<header class="top"><div class="ttl"><h1>${esc(title)}</h1>${sub ? `<small>${esc(sub)}</small>` : ''}</div>${extra}
-    <a href="#/week" class="avs" aria-label="${esc(myName())}${pn ? ' & ' + esc(pn) : ''}"><span class="av me">${esc(initial(myName()))}</span><span class="av ${pn ? 'pa' : 'q'}">${pn ? esc(initial(pn)) : '+'}</span></a></header>`;
+    <a href="#/week" class="avs" aria-label="${esc(myName())}${pn ? ' & ' + esc(yourPartner()) : ''}"><span class="av me">${esc(initial(myName()))}</span><span class="av ${pn ? 'pa' : 'q'}">${pn ? esc(initial(pn)) : '+'}</span></a></header>`;
 }
 
 function banners() {
@@ -102,7 +102,7 @@ function bindBanners() {
   if (ld) ld.onclick = async () => { await S.api.signOut(); setDemo(false); };
   document.querySelectorAll('[data-accept]').forEach(b => (b.onclick = async () => {
     b.disabled = true;
-    try { await S.api.accept(b.dataset.accept); await refresh(); saveCache(); toast(t('pt_paired', partnerName())); route(); }
+    try { await S.api.accept(b.dataset.accept); await refresh(); saveCache(); toast(t('pt_paired', yourPartner())); route(); }
     catch (e) { toast(errText(e)); b.disabled = false; }
   }));
 }

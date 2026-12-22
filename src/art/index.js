@@ -43,12 +43,16 @@ export const parkTree = () => (trees.park ? `<img src="${treeSrc(trees.park + '.
 
 // A little tree in the forest: the crown is its own layer, so it can move in the breeze.
 // n (the tree's number) gives each tree its own rhythm. Giants also drop petals.
-export function treeLive(id, stage, n) {
+// animal = { spot: 'top' | 'trunk', html }: it sits inside the tree, with leaves in front of it, and moves with it.
+export function treeLive(id, stage, n, { animal = null, still = false } = {}) {
   const file = trees[`${id}-${stage}`];
-  if (!file) return plantImg(id, stage);
-  if (file.startsWith('tmp-')) return treeImg(id, stage);   // temporary picture: no moving layers yet
-  const layer = part => `<img class="${part}" src="${treeSrc(`${file}-${part}.webp`)}" alt="" draggable="false">`;
-  return `<span class="toy ${file}" style="--t:${3.6 + (n % 5) * 0.4}s;--d:${-((n * 1.7) % 8)}s">${layer('base')}${layer('crown')}${stage === 'ancestral' ? '<i></i><i></i><i></i>' : ''}</span>`;
+  if (!file) return plantImg(id, stage) + (animal?.html || '');
+  const pic = (part, cls = '') => `<img class="${cls}" src="${treeSrc(file + part + '.webp')}" alt="" draggable="false">`;
+  const top = animal?.spot === 'top', wrap = inner => `<span class="toy ${file}" style="--t:${3.6 + (n % 5) * 0.4}s;--d:${-((n * 1.7) % 8)}s">${inner}</span>`;
+  // temporary pictures have no moving layers yet, and a very big forest keeps its trees still
+  if (still || file.startsWith('tmp-')) return animal ? wrap(pic('') + animal.html + (top ? pic('', 'front') : '')) : treeImg(id, stage);
+  const crown = `<span class="crown">${pic('-crown')}${top ? animal.html + pic('-crown', 'front') : ''}</span>`;
+  return wrap(pic('-base') + (animal && !top ? animal.html : '') + crown + (stage === 'ancestral' ? '<i></i><i></i><i></i>' : ''));
 }
 
 // Full painted card picture with background (big cards). Falls back to the plant alone.

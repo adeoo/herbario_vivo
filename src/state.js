@@ -2,6 +2,7 @@
 // Screens read from `S` and call `refresh()` after changing data.
 import { buildCollection } from './core/collection.js';
 import { CONFIG } from './config.js';
+import { t } from './i18n.js';
 import { realTrees } from './forest/engine.js';
 
 export const S = {
@@ -21,6 +22,8 @@ export const me = () => S.user?.id;
 export const partner = () => S.pairState.partner;
 export const myName = () => S.profile?.name || '…';
 export const partnerName = () => S.pairState.partner?.name || null;
+// How texts call the partner. Their real name is only shown in the invite.
+export const yourPartner = () => t('your_partner');
 export const initial = n => (n || '?').trim().charAt(0).toUpperCase();
 
 // The plants the pair has found, and the best kind of seed for each: c common, s strong, t twin.

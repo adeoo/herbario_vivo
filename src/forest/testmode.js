@@ -2,7 +2,7 @@
 // Delete this file (and its uses in main.js / settings.js / find.js) when the forest goes live.
 import { icon } from '../ui/icons.js';
 import { t, L } from '../i18n.js';
-import { S, refresh, partnerName } from '../state.js';
+import { S, refresh, yourPartner } from '../state.js';
 import { PLANTS, plantById } from '../data/plants.js';
 import { OTHERS, otherById } from '../data/others.js';
 import { STAGE_ICON, stampsOf } from '../data/seasons.js';
@@ -45,7 +45,7 @@ function pickWalk() {
 }
 function pickWho(plant) {
   let stage = 'le';
-  const opts = [['me', t('te_me'), 'c'], ['partner', t('te_partner', partnerName()), 'c'], ['both', t('te_both'), 's'], ['together', t('te_together'), 't']];
+  const opts = [['me', t('te_me'), 'c'], ['partner', t('te_partner', yourPartner()), 'c'], ['both', t('te_both'), 's'], ['together', t('te_together'), 't']];
   openModal(`<h2>${esc(L(plantById[plant].name))}</h2>${stagePick(plant)}<p class="b" style="margin-top:14px">${t('te_who')}</p>
     <div class="btns" style="margin-top:6px">${opts.map(([k, l, s]) => `<button class="btn whobtn" data-who="${k}"><span>${esc(l)}</span><small>${t('di_kinds')}: ${t('fo_kind_' + s)}</small></button>`).join('')}<button class="btn ghost" id="cl">${t('cancel')}</button></div>`, { onClose: () => {} });
   document.getElementById('cl').onclick = closeModal;
