@@ -82,10 +82,10 @@
    ]
   },
   "ipe-amarelo": {
-   "pivot": 60.0,
+   "pivot": 60.2,
    "perch": [
     69,
-    29.0
+    29.2
    ]
   },
   "ipe-branco": {
@@ -96,31 +96,31 @@
    ]
   },
   "ipe-roxo": {
-   "pivot": 60.0,
+   "pivot": 59.8,
    "perch": [
     69,
     23.2
    ]
   },
   "jabuticaba": {
-   "pivot": 61.9,
+   "pivot": 62.0,
    "perch": [
     69,
     18.7
    ]
   },
   "jeriva": {
-   "pivot": 61.9,
+   "pivot": 61.7,
    "perch": [
     69,
     19.0
    ]
   },
   "manaca": {
-   "pivot": 61.9,
+   "pivot": 62.0,
    "perch": [
     69,
-    22.4
+    22.6
    ]
   },
   "paineira": {
@@ -131,10 +131,10 @@
    ]
   },
   "pau-ferro": {
-   "pivot": 62.0,
+   "pivot": 61.6,
    "perch": [
     69,
-    18.8
+    18.2
    ]
   },
   "pitanga": {
@@ -148,49 +148,49 @@
    "pivot": 61.4,
    "perch": [
     69,
-    19.0
+    19.2
    ]
   },
   "sibipiruna": {
-   "pivot": 66.4,
+   "pivot": 66.7,
    "perch": [
     69,
-    20.7
+    20.9
    ]
   },
   "aroeira": {
-   "pivot": 68.1,
+   "pivot": 67.8,
    "perch": [
     69,
-    18.7
+    19.2
    ]
   },
   "caliandra": {
-   "pivot": 68.9,
+   "pivot": 68.8,
    "perch": [
     69,
-    24.0
+    23.5
    ]
   },
   "clusia": {
-   "pivot": 65.5,
+   "pivot": 65.6,
    "perch": [
     69,
-    21.8
+    22.0
    ]
   },
   "cravo-do-mato": {
    "pivot": 77.0,
    "perch": [
     69,
-    14.2
+    14.5
    ]
   },
   "dedaleiro": {
    "pivot": 63.9,
    "perch": [
     69,
-    19.5
+    19.6
    ]
   },
   "embauba": {
@@ -208,7 +208,7 @@
    ]
   },
   "guapuruvu": {
-   "pivot": 51.6,
+   "pivot": 49.8,
    "perch": [
     69,
     20.6
@@ -222,24 +222,24 @@
    ]
   },
   "jucara": {
-   "pivot": 51.9,
+   "pivot": 53.9,
    "perch": [
     69,
     20.2
    ]
   },
   "pau-brasil": {
-   "pivot": 63.3,
+   "pivot": 63.1,
    "perch": [
     69,
     20.9
    ]
   },
   "primavera": {
-   "pivot": 67.3,
+   "pivot": 67.2,
    "perch": [
     69,
-    24.8
+    24.6
    ]
   },
   "embauba-ants": {

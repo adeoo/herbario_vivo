@@ -25,7 +25,7 @@ This branch replaces the Clareira card game with a shared forest to plant in. It
 |---|---|
 | a plant with a card | `src/data/plants.js` (texts, months), one line in `FAMILY` and `FREQ` in `src/data/forest.js`, its picture cut with `python3 tools/art/cut-trees.py <folder>` |
 | a plant without a card | one line in `src/data/others.js` |
-| an animal | one line in `ANIMALS` and its place in `CHAPTERS` (`src/data/forest.js`), a picture in `art/animals/` and its place in the forest in `SPOT` (`src/art/animals.js`), its name in both `src/lang/` files |
+| an animal | one line in `ANIMALS` and its place in `CHAPTERS` (`src/data/forest.js`), its picture cut with `python3 tools/art/cut-animals.py <folder>`, its place in the forest in `SPOT` (`src/art/animals.js`), its name in both `src/lang/` files |
 | a seasonal guest | the same, in `GUESTS` with its months |
 | a kind of land, a decoration, a weekly wish, a letter | their lists in `src/data/forest.js` |
 

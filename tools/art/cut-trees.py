@@ -14,32 +14,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
+from cutout import cut, picture
 
 OUT = Path(__file__).resolve().parents[2] / 'art/trees'
 SIZE, STILL, FOOT, PERCH_X = 400, 192, .88, .69
-
-
-def cut(path):
-    """The figure without its plain background, as float RGBA."""
-    a = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
-    rim = np.concatenate([a[:8].reshape(-1, 3), a[:, :8].reshape(-1, 3), a[:, -8:].reshape(-1, 3)])
-    bg = np.median(rim, 0)
-    d = np.sqrt(((a - bg) ** 2).sum(-1))
-    # how different a gap may look, and its smallest size. On cream, white petals look like background.
-    blue = bg[2] > bg[0]
-    far, small = (45, 20) if blue else (28, 40) if bg[1] < 228 else (22, 90)
-    back = d < far
-    ratio = a / np.maximum(bg, 1)   # the soft shadow on the background, under the base
-    shadow = (np.ptp(ratio, axis=-1) < .09) & (ratio.mean(-1) > .6) & (np.arange(len(a))[:, None] > .72 * len(a))
-    if blue: back |= shadow   # no bark is blue; on cream and peach this would eat the trunk
-    lab, n = nd.label(back)
-    edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
-    size = nd.sum(back, lab, range(1, n + 1))
-    away = np.isin(lab, edge[edge > 0]) | np.isin(lab, 1 + np.where(size > small)[0])   # also the gaps between branches
-    fig = nd.binary_opening(~away, iterations=1)
-    lab, n = nd.label(fig)
-    fig = lab == 1 + np.argmax(nd.sum(fig, lab, range(1, n + 1)))
-    return a, fig, shadow
 
 
 def without_rim(a, fig, shadow):
@@ -75,11 +53,7 @@ def without_rim(a, fig, shadow):
 def tree(path):
     a, fig, shadow = cut(path)
     keep, cx, ground = without_rim(a, fig, shadow)
-    alpha = nd.gaussian_filter(nd.binary_erosion(keep, iterations=1).astype(np.float32), .7)
-    # no background colour on the soft edge
-    near = nd.distance_transform_edt(~nd.binary_erosion(keep, iterations=3), return_indices=True)[1]
-    c = np.where((alpha < .995)[..., None], a[near[0], near[1]], a)
-    im = Image.fromarray(np.dstack([c, alpha * 255]).clip(0, 255).astype(np.uint8), 'RGBA')
+    im = picture(a, keep)
     x0, y0, x1, y1 = im.getbbox()
     half = max(cx - x0, x1 - cx)
     s = max(2 * half / .86, (y1 - y0) / FOOT)

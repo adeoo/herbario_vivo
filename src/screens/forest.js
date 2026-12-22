@@ -79,24 +79,21 @@ export async function render(main) {
       const cx = at.reduce((a, p) => a + p[0], 0) / at.length, low = Math.max(...at.map(p => p[1])), base = low + (tr.big ? 8 : 12);
       const badge = tr.k !== 'c' ? `<span class="kind ${tr.k}">${icon(KIND_ICON[tr.k])}</span>` : '';
       const badge2 = !h ? '' : h.gift ? `<span class="giftb">${icon('gift')}</span>` : E.isHome(h) ? '' : `<span class="giftb nights">${icon('moon')}${E.nightsLeft(h)}</span>`;
-      const spot = h && SPOT[h.a], wet = spot === 'water' && waterBy(tr), beat = `--d:${-((tr.id * 1.3) % 7)}s`, cls = h && `critter toyc at-${wet || spot !== 'water' ? spot : 'side'} ${E.isHome(h) ? '' : 'trying'}`;
-      const animal = spot === 'top' || spot === 'trunk' ? { spot, html: `<span class="${cls}" data-t="${tr.id}" style="${beat}"><span class="cpic">${ANIMALS_ART[h.a]}</span>${badge2}</span>` } : null;
+      // Animals live inside the picture of their tree, except swimmers, who get the water tile next to it.
+      const inside = [];
+      const lives = (a, cls, extra) => {
+        const [place, size] = SPOT[a], wet = place === 'water' && waterBy(tr), spot = place === 'water' && !wet ? 'side' : place;
+        const c = `critter toyc at-${spot} ${cls}`, beat = `--k:${size};--d:${-((tr.id * 1.3) % 7)}s`, body = `<span class="cpic">${ANIMALS_ART[a]}</span>`;
+        if (!wet) return inside.push({ spot, html: `<span class="${c}" data-t="${tr.id}" style="${beat}">${body}${extra}</span>` });
+        const s = 50 * size;
+        want.set('a' + tr.id + a, { cls: c, id: tr.id, z: Math.round(wet[1] + 1), style: `left:${wet[0] - s / 2}px;top:${wet[1] + 4 - s}px;width:${s}px;height:${s}px;${beat}`, html: body + RIPPLE + extra });
+      };
+      if (h) lives(h.a, E.isHome(h) ? '' : 'trying', badge2);
+      if (f.guest?.t === tr.id) lives(f.guest.id, 'guest', '');
       want.set('t' + tr.id, {
         cls: `tree ${tr.big ? 'big' : ''} ${tr.grown ? '' : 'sprout'}`, id: tr.id, z: Math.round(low),
         style: `left:${cx - w / 2}px;top:${base - w * 0.88}px;width:${w}px;height:${w}px`,
-        html: treeLive(E.hasAnts(f, tr) && !tr.big ? 'embauba-ants' : tr.p, tr.big ? 'ancestral' : tr.grown ? 'florida' : 'broto', tr.id, { animal, still: calm }).replace('loading="lazy"', '') + (tr.air ? `<span class="airp">${airImg(tr.air)}</span>` : '') + badge
-      });
-      if (spot && !animal) {
-        const [x, y, z, s] = wet ? [wet[0], wet[1] + 4, wet[1] + 1, 50] : [cx + w * 0.34, base + 4, low + 5, tr.big ? 60 : 40];
-        want.set('a' + tr.id + h.a, { cls, id: tr.id, z: Math.round(z), style: `left:${x - s / 2}px;top:${y - s}px;width:${s}px;height:${s}px;${beat}`, html: `<span class="cpic">${ANIMALS_ART[h.a]}</span>${wet ? RIPPLE : ''}${badge2}` });
-      } else if (h && !animal) want.set('a' + tr.id + h.a, {
-        cls: `critter ${h.gift ? 'gift' : ''} ${E.isHome(h) ? '' : 'trying'}`, id: tr.id, z: Math.round(low) + 5,
-        style: `left:${cx + w * 0.12}px;top:${base - w * (tr.big ? 0.42 : 0.5)}px;width:${tr.big ? 54 : 44}px;height:${tr.big ? 54 : 44}px`,
-        html: `<span class="cface">${ANIMALS_ART[h.a]}</span>${badge2}`
-      });
-      if (f.guest?.t === tr.id) want.set('v' + tr.id, {
-        cls: 'critter guest', id: tr.id, z: Math.round(low) + 6,
-        style: `left:${cx - w * 0.12 - 44}px;top:${base - w * (tr.big ? 0.42 : 0.5)}px;width:44px;height:44px`, html: `<span class="cface">${ANIMALS_ART[f.guest.id]}</span>`
+        html: treeLive(E.hasAnts(f, tr) && !tr.big ? 'embauba-ants' : tr.p, tr.big ? 'ancestral' : tr.grown ? 'florida' : 'broto', tr.id, { animals: inside, still: calm }).replace('loading="lazy"', '') + (tr.air ? `<span class="airp">${airImg(tr.air)}</span>` : '') + badge
       });
     }
     for (const o of f.decor) { const [px, py] = tilePos(o.x, o.y); want.set(`d${o.x},${o.y}`, { cls: 'decor', z: Math.round(py), style: `left:${px - 30}px;top:${py - 40}px;width:60px;height:60px`, html: decorArt(o.id) }); }

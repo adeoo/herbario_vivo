@@ -46,17 +46,17 @@ export const parkTree = () => (trees.park ? `<img src="${treeSrc(trees.park + '.
 
 // A little tree in the forest: the crown is its own layer, so it can move in the breeze.
 // n (the tree's number) gives each tree its own rhythm. Giants also drop petals.
-// animal = { spot: 'top' | 'trunk', html }: it sits inside the tree, with leaves in front of it, and moves with it.
-export function treeLive(id, stage, n, { animal = null, still = false } = {}) {
+// animals = [{ spot, html }]: they live inside the tree. The ones on top have leaves in front of their feet and move with the crown.
+export function treeLive(id, stage, n, { animals = [], still = false } = {}) {
   const file = trees[`${id}-${stage}`];
-  if (!file) return plantImg(id, stage) + (animal?.html || '');
+  if (!file) return plantImg(id, stage) + animals.map(a => a.html).join('');
   const spot = trees.spots?.[file] || {}, pic = (part, cls = '') => `<img class="${cls}" src="${treeSrc(file + part + '.webp')}" alt="" draggable="false">`;
-  const top = animal?.spot === 'top', wrap = inner => `<span class="toy ${file}" style="--t:${3.6 + (n % 5) * 0.4}s;--d:${-((n * 1.7) % 8)}s${spot.pivot ? `;--pivot:${spot.pivot}%;--px:${spot.perch[0]}%;--perch:${spot.perch[1]}%` : ''}">${inner}</span>`;
-  if (still) return animal ? wrap(pic('') + animal.html + (top ? pic('', 'front') : '')) : treeImg(id, stage);
-  const crown = `<span class="crown">${pic('-crown')}${top ? animal.html + pic('-crown', 'front') : ''}</span>`;
+  const html = (...spots) => animals.filter(a => spots.includes(a.spot)).map(a => a.html).join(''), top = html('top'), wrap = inner => `<span class="toy ${file}" style="--t:${3.6 + (n % 5) * 0.4}s;--d:${-((n * 1.7) % 8)}s${spot.pivot ? `;--pivot:${spot.pivot}%;--px:${spot.perch[0]}%;--perch:${spot.perch[1]}%` : ''}">${inner}</span>`;
+  if (still) return animals.length ? wrap(pic('') + top + (top ? pic('', 'front') : '') + html('trunk', 'side', 'fly')) : treeImg(id, stage);
+  const crown = `<span class="crown">${pic('-crown')}${top && top + pic('-crown', 'front')}</span>`;
   // spot.pivot: the crown layer includes the upper trunk, so an animal holding the trunk goes in front of it
-  const hug = animal && !top ? animal.html : '';
-  return wrap(pic('-base') + (spot.pivot ? crown + hug : hug + crown) + (stage === 'ancestral' ? '<i></i><i></i><i></i>' : ''));
+  const hug = html('trunk');
+  return wrap(pic('-base') + (spot.pivot ? crown + hug : hug + crown) + html('side', 'fly') + (stage === 'ancestral' ? '<i></i><i></i><i></i>' : ''));
 }
 
 // Full painted card picture with background (big cards). Falls back to the plant alone.
