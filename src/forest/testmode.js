@@ -1,28 +1,20 @@
 // Only for the test version: ready-made players, pretend walks and "next day".
-// Delete this file (and its uses in main.js / week.js) when the forest goes live.
+// Delete this file (and its uses in main.js / settings.js / find.js) when the forest goes live.
 import { icon } from '../ui/icons.js';
 import { t, L } from '../i18n.js';
 import { S, refresh, partnerName } from '../state.js';
 import { PLANTS, plantById } from '../data/plants.js';
+import { OTHERS, otherById } from '../data/others.js';
+import { STAGE_ICON, stampsOf } from '../data/seasons.js';
 import { PARKS, zoneFor } from '../data/zones.js';
 import { plantImg } from '../art/index.js';
-import { openModal, closeModal, toast, esc, confirmBox } from '../ui/dom.js';
+import { ask, openModal, closeModal, esc, confirmBox } from '../ui/dom.js';
+import { resultHtml, otherName } from '../ui/result.js';
 import { route } from '../main.js';
-import { loadForest } from './store.js';
+import { loadForest, today } from './store.js';
 
 const PLAYERS = ['Adel', 'Carol'];
-const START = [['pitanga', 'me'], ['ipe-amarelo', 'partner'], ['quaresmeira', 'both'], ['jabuticaba', 'together']];
-
-const pretend = (plant, who, k = Math.floor(Math.random() * PARKS.length)) => {
-  const p = PARKS[k], off = () => (Math.random() - 0.5) * 0.008, lat = p.lat + off(), lng = p.lng + off();
-  return S.api.pretendFind({ plant, who, lat, lng, zone: zoneFor(lat, lng), thumb: 'plant:' + plant });
-};
-
-export async function startTest() {
-  const user = await S.api.startTest(PLAYERS);
-  if (!(await S.api.listFinds()).length) for (const [i, [p, w]] of START.entries()) await pretend(p, w, [0, 3, 6, 4][i]);
-  return user;
-}
+export const startTest = () => S.api.startTest(PLAYERS);
 
 export const testBar = () => `<div class="testbar"><b>${icon('flask')} ${t('te_bar')}</b><button id="te-walk">${icon('footprints')} ${t('te_walk')}</button><button id="te-day">${icon('sun-horizon')} ${t('te_day')}</button></div>`;
 
@@ -35,26 +27,40 @@ export function bindTestBar() {
   };
 }
 
+// Plants without a card, to try travellers, sleeping pages and mystery pages.
+export const otherList = attr => `<h3 class="section-t">${t('te_other')}</h3><div class="otherlist">${OTHERS.map(o => `<button class="chip" ${attr}="${o.id}">${esc(L(o.name))}</button>`).join('')}<button class="chip" ${attr}="?">${icon('question')} ${t('te_mystery')}</button></div>`;
+export const otherFind = id => (id === '?' ? { group: 'mystery', name: '?' } : { group: otherById[id].group, name: id });
+// Stands in for Pl@ntNet, which sees by itself what the photo shows.
+export const stagePick = plant => `<p class="b" style="margin-top:12px">${t('te_stage')}</p><p class="muted">${t('te_stage_p')}</p><div class="seg three" id="stage">${stampsOf(plant).map((s, i) => `<button type="button" data-stage="${s}" class="${i ? '' : 'on'}">${icon(STAGE_ICON[s])} ${t('st_' + s)}</button>`).join('')}</div>`;
+export function bindStage(root, set) { root.querySelectorAll('[data-stage]').forEach(b => (b.onclick = () => { root.querySelectorAll('[data-stage]').forEach(o => o.classList.toggle('on', o === b)); set(b.dataset.stage); })); }
+
 function pickWalk() {
   openModal(`<h2>${t('te_walk_t')}</h2><p>${t('te_walk_p')}</p>
-    <div class="grid3 walkgrid">${PLANTS.map(p => `<button class="tile" data-w="${p.id}"><div class="art">${plantImg(p.id)}</div><b>${esc(p.short)}</b></button>`).join('')}</div>
+    <div class="grid3 walkgrid">${PLANTS.map(p => `<button class="tile" data-w="${p.id}"><div class="art">${plantImg(p.id)}</div><b>${esc(p.short)}</b></button>`).join('')}</div>${otherList('data-o')}
     <div class="btns"><button class="btn" id="cl">${t('cancel')}</button></div>`, { onClose: () => {} });
   document.getElementById('cl').onclick = closeModal;
+  document.getElementById('mbox').scrollTop = 0;
   document.querySelectorAll('[data-w]').forEach(b => (b.onclick = () => pickWho(b.dataset.w)));
+  document.querySelectorAll('[data-o]').forEach(b => (b.onclick = () => found({ plant: 'other', who: 'me', ...otherFind(b.dataset.o) })));
 }
 function pickWho(plant) {
+  let stage = 'le';
   const opts = [['me', t('te_me'), 'c'], ['partner', t('te_partner', partnerName()), 'c'], ['both', t('te_both'), 's'], ['together', t('te_together'), 't']];
-  openModal(`<h2>${esc(L(plantById[plant].name))}</h2><div class="sheetart">${plantImg(plant)}</div><p>${t('te_who')}</p>
-    <div class="btns">${opts.map(([k, l, s]) => `<button class="btn whobtn" data-who="${k}"><span>${esc(l)}</span><small>${t('di_kinds')}: ${t('fo_kind_' + s)}</small></button>`).join('')}<button class="btn ghost" id="cl">${t('cancel')}</button></div>`, { onClose: () => {} });
+  openModal(`<h2>${esc(L(plantById[plant].name))}</h2>${stagePick(plant)}<p class="b" style="margin-top:14px">${t('te_who')}</p>
+    <div class="btns" style="margin-top:6px">${opts.map(([k, l, s]) => `<button class="btn whobtn" data-who="${k}"><span>${esc(l)}</span><small>${t('di_kinds')}: ${t('fo_kind_' + s)}</small></button>`).join('')}<button class="btn ghost" id="cl">${t('cancel')}</button></div>`, { onClose: () => {} });
   document.getElementById('cl').onclick = closeModal;
-  document.querySelectorAll('[data-who]').forEach(b => (b.onclick = async () => {
-    closeModal();
-    await pretend(plant, b.dataset.who);
-    await refresh(['finds']);
-    const got = await loadForest();
-    await route();
-    if (got[0]) toast(t('te_got', got[0].n, plantById[plant].short, t('fo_kind_' + got[0].kind)));
-  }));
+  bindStage(document.getElementById('mbox'), s => (stage = s));
+  document.querySelectorAll('[data-who]').forEach(b => (b.onclick = () => found({ plant, who: b.dataset.who, stage })));
+}
+async function found(o) {
+  closeModal();
+  const park = PARKS[Math.floor(Math.random() * PARKS.length)], off = () => (Math.random() - 0.5) * 0.008, lat = park.lat + off(), lng = park.lng + off();
+  await S.api.pretendFind({ ...o, lat, lng, zone: zoneFor(lat, lng), thumb: o.plant === 'other' ? 'other:' + o.name : 'plant:' + o.plant, day: today() });
+  await refresh(['finds']);
+  const got = await loadForest();
+  await route();
+  // "both" makes two finds: show the better one
+  if (got.length) await ask(`<div class="reveal">${resultHtml(o.who === 'both' || o.who === 'together' ? { ...got[0], ...got.at(-1), level: got.at(-1).level || got[0].level, stamp: got[0].stamp, ...(o.who === 'together' ? { n: got[0].n, why: got[0].why, kind: 't' } : {}) } : got[0])}</div>`, [{ t: t('ok'), v: 1, cls: 'y' }]);
 }
 
 export async function resetTest() {

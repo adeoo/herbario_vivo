@@ -30,7 +30,7 @@ export function plantInfo(id) {
 }
 export const foundPlants = () => [...new Set(S.trees.map(o => o.plant))];
 
-const CK = CONFIG.forestTest ? 'hv_foresttest_cache_v1' : 'hv_cache_v1';
+const CK = CONFIG.forestTest ? 'hv_foresttest_cache_v2' : 'hv_cache_v1';
 export async function refresh(parts = ['pair', 'finds', 'runs']) {
   const jobs = [];
   if (parts.includes('profile')) jobs.push(S.api.getProfile().then(p => (S.profile = p)));

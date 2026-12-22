@@ -69,5 +69,6 @@ Deno.serve(async (req) => {
   })).filter((x: any) => x.name);
   if (!results.length) return json({ error: 'not_plant' }, 200);
   const native = await nativeStatus(results[0].name);
-  return json({ results, native, remaining: data.remainingIdentificationRequests ?? null });
+  const organ = data.predictedOrgans?.[0]?.organ ?? null;   // leaf, flower, fruit or bark: fills the season stamp
+  return json({ results, organ, native, remaining: data.remainingIdentificationRequests ?? null });
 });

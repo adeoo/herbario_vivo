@@ -1,139 +1,183 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import * as E from '../../src/forest/engine.js';
-import { FAMILY, ANIMALS, BOOK, BASKET } from '../../src/data/forest.js';
-import { PLANTS } from '../../src/data/plants.js';
+import * as D from '../../src/data/forest.js';
+import { PLANTS, plantById } from '../../src/data/plants.js';
+import { OTHERS } from '../../src/data/others.js';
+import { stampsOf } from '../../src/data/seasons.js';
+import { ANIMALS_ART } from '../../src/art/animals.js';
 import { LANGS } from '../../src/i18n.js';
 import { play, longestWait } from '../../src/forest/bots.js';
+const { FAMILY, ANIMALS, BOOK, GUESTS, CHAPTERS, animalById } = D;
 
+// A forest with every chapter open, on a day of your choice.
+const fresh = (day = '2027-01-10') => { const f = E.newForest(day); f.chapter = CHAPTERS.length; f.bag = {}; return f; };
 // put(f, 'pitanga', x, y) = a grown tree, without needing a seed
-const put = (f, p, x, y, k = 'c') => { E.addSeed(f, p, k); const r = E.plant(f, p, k, x, y); assert.ok(r, `${p} at ${x},${y}`); r.tree.grown = true; E.update(f); return r.tree; };
+const put = (f, p, x, y, k = 'c') => { E.addSeed(f, p, k); const r = E.plant(f, p, k, x, y); assert.ok(r, `${p} at ${x},${y}`); r.tree.grown = true; r.tree.d = f.day - 5; E.update(f); return r.tree; };
 const lives = (f, a) => f.homes.filter(h => h.a === a).length;
-const giantAt = (f, p, x, y) => { for (const [i, j] of [[0, 0], [1, 0], [0, 1]]) put(f, p, x + i, y + j); return E.makeGiant(f, x, y).tree; };
+const giantAt = (f, p, x, y, k = 'c') => { for (const [i, j] of [[0, 0], [1, 0], [0, 1]]) put(f, p, x + i, y + j, k); return E.makeGiant(f, x, y).tree; };
+const nights = (f, n) => { let r; for (let i = 0; i < n; i++) r = E.newDay(f, undefined, () => 0.3); return r; };
 
-test('every plant has a family, every animal has its texts in both languages', () => {
-  for (const p of PLANTS) assert.ok(FAMILY[p.id], p.id);
-  assert.deepEqual(BOOK.slice().sort(), ANIMALS.map(a => a.id).sort());
-  for (const l of Object.values(LANGS)) for (const a of BOOK) for (const k of ['', '_w', '_g']) assert.ok(l[`fa_${a}${k}`], a + k);
-  const forest = l => Object.keys(l).filter(k => /^(fo|fa|di|te)_/.test(k)).sort();
-  assert.deepEqual(forest(LANGS.en), forest(LANGS.pt));
+test('lists fit together: families, how common, chapters, texts and pictures', () => {
+  for (const p of PLANTS) { assert.ok(FAMILY[p.id] && D.FREQ[p.id], p.id); assert.ok(p.months.flower.length && (p.months.fruit.length || !stampsOf(p.id).includes('fr')), p.id + ' months'); }
+  assert.equal(Object.keys(FAMILY).length, PLANTS.length);
+  assert.deepEqual(BOOK.slice().sort(), ANIMALS.map(a => a.id).sort(), 'every animal is in exactly one chapter');
+  for (const l of Object.values(LANGS)) {
+    for (const a of [...BOOK, ...GUESTS.map(g => g.id)]) for (const k of ['', '_w']) assert.ok(l[`fa_${a}${k}`], a + k);
+    for (const a of ANIMALS) assert.ok(l['fo_g_' + Object.keys(a.gift)[0]]);
+    for (const w of [...D.WEEK_WALK, ...D.WEEK_FOREST]) assert.ok(l['wi_' + w.id], w.id);
+    for (const d of Object.keys(D.LETTERS)) assert.ok(l['le_' + d]); for (const o of D.DECOR) assert.ok(l['de_' + o.id]);
+  }
+  assert.deepEqual(Object.keys(LANGS.en).sort(), Object.keys(LANGS.pt).sort());
+  for (const a of [...ANIMALS, ...GUESTS]) assert.ok(ANIMALS_ART[a.id], 'picture of ' + a.id);
+  const trees = JSON.parse(fs.readFileSync('art/trees/manifest.json')); for (const p of PLANTS) for (const s of ['broto', 'florida', 'ancestral']) assert.ok(fs.existsSync(`art/trees/${trees[`${p.id}-${s}`]}.webp`), p.id + s);
+  assert.ok(OTHERS.every(o => o.group === 'native' || o.from));
 });
 test('planting uses a seed, needs free soil, and grows the next day', () => {
-  const f = E.newForest(); E.addSeed(f, 'pitanga', 'c', 2);
+  const f = fresh(); E.addSeed(f, 'pitanga', 'c', 2);
   assert.ok(E.plant(f, 'pitanga', 'c', 0, 0));
-  assert.equal(E.plant(f, 'pitanga', 'c', 0, 0), null, 'tile is taken');
-  assert.equal(E.plant(f, 'pitanga', 'c', 9, 0), null, 'land is closed');
-  assert.equal(f.bag['pitanga:c'], 1);
-  assert.equal(E.life(f), 0); E.newDay(f, []); assert.equal(E.life(f), 1);
+  assert.equal(E.plant(f, 'pitanga', 'c', 0, 0), null, 'tile is taken'); assert.equal(E.plant(f, 'pitanga', 'c', 9, 0), null, 'land is closed');
+  assert.equal(f.bag['pitanga:c'], 1); assert.equal(E.life(f), 0); nights(f, 1); assert.equal(E.life(f), 1);
 });
 test('strong seeds grow at once, twin seeds count as fruit and flower', () => {
-  const f = E.newForest(); E.addSeed(f, 'pitanga', 's');
-  assert.equal(E.plant(f, 'pitanga', 's', 0, 0).tree.grown, true);
-  put(f, 'jabuticaba', 1, 0, 't'); assert.equal(lives(f, 'sabia'), 0);
-  put(f, 'quaresmeira', 2, 0, 't'); assert.equal(lives(f, 'sabia'), 1, 'twin flower tree works as the third fruit tree');
+  const f = fresh(); E.addSeed(f, 'pitanga', 's'); assert.equal(E.plant(f, 'pitanga', 's', 0, 0).tree.grown, true);
+  put(f, 'jabuticaba', 1, 0, 't'); assert.equal(lives(f, 'sabia'), 0); put(f, 'quaresmeira', 2, 0, 't'); assert.equal(lives(f, 'sabia'), 1);
+});
+test('an Ancestral seed fills 3 tiles at once, and digging it up gives it back', () => {
+  const f = fresh(); E.addSeed(f, 'paineira', 'a'); const r = E.plant(f, 'paineira', 'a', 0, 0);
+  assert.ok(r.tree.big && r.tree.grown && E.cellsOf(r.tree).length === 3 && E.isFruit(r.tree) && E.isFlower(r.tree));
+  E.digUp(f, r.tree.id); assert.deepEqual(f.bag, { 'paineira:a': 1 }); assert.equal(f.trees.length, 0);
+});
+test('animals try a tree first, stay after enough nights, and only then count', () => {
+  const f = fresh(); put(f, 'pitanga', 0, 0); E.DIRS.forEach(([x, y], i) => put(f, i % 2 ? 'aroeira' : 'pitanga', x, y));
+  const g = f.homes.find(h => h.a === 'gamba'); assert.ok(g && !E.isHome(g)); assert.ok(!f.seen.includes('gamba'));
+  const r = nights(f, 3); assert.ok(f.seen.includes('gamba') && r.first.includes('gamba'));
+});
+test('honey makes an animal decide a night sooner, once a day', () => {
+  const f = fresh(); put(f, 'pitanga', 0, 0); E.DIRS.forEach(([x, y]) => put(f, 'pitanga', x, y)); f.honey = 20;
+  const h = f.homes.find(o => o.a === 'gamba'), n = E.nightsLeft(h); assert.ok(E.hurry(f, h.t)); assert.equal(E.nightsLeft(h), n - 1); assert.equal(f.honey, 15); assert.equal(E.hurry(f, h.t), null);
 });
 test('thrush: comes to 3 fruit trees, leaves when one is dug up, only counts grown trees', () => {
-  const f = E.newForest(); put(f, 'pitanga', 0, 0); put(f, 'pitanga', 1, 0);
-  E.addSeed(f, 'jabuticaba'); E.plant(f, 'jabuticaba', 'c', 0, 1); assert.equal(lives(f, 'sabia'), 0);
-  const r = E.newDay(f, []); assert.equal(lives(f, 'sabia'), 1); assert.deepEqual(r.first, ['sabia']);
-  E.digUp(f, f.trees[1].id); assert.equal(lives(f, 'sabia'), 0);
+  const f = fresh(); put(f, 'pitanga', 0, 0); put(f, 'pitanga', 1, 0); E.addSeed(f, 'jabuticaba'); E.plant(f, 'jabuticaba', 'c', 0, 1); assert.equal(lives(f, 'sabia'), 0);
+  assert.deepEqual(nights(f, 1).first, ['sabia']); E.digUp(f, f.trees[1].id); assert.equal(lives(f, 'sabia'), 0);
 });
-test('land: pieces of 7 fit without gaps, and the river never breaks', () => {
-  const n = {};
-  for (let x = -25; x < 25; x++) for (let y = -25; y < 25; y++) { const k = E.landOf(x, y); assert.ok(k, `${x},${y} has no land`); n[k] = (n[k] || 0) + 1; }
-  assert.ok(Object.values(n).every(v => v <= 7));
+test('land: pieces of 7 fit without gaps, the river never breaks, every kind can be reached', () => {
+  const n = {}, types = new Set();
+  for (let x = -25; x < 25; x++) for (let y = -25; y < 25; y++) { const k = E.landOf(x, y); assert.ok(k); n[k] = (n[k] || 0) + 1; types.add(E.landType(k)); }
+  assert.ok(Object.values(n).every(v => v <= 7)); assert.deepEqual([...types].sort(), ['coast', 'hills', 'lake', 'meadow', 'oldwood', 'river']);
   for (let y = -40; y < 40; y++) { const at = r => { for (let x = -30; x < 40; x++) if (2 * x + r > -4 && 2 * x + r < 24 && E.isRiver(x, r)) return x; }; assert.equal(E.hexDist(at(y), y, at(y + 1), y + 1), 1, `row ${y}`); }
   const near = E.nextLands(E.newForest()).map(E.landType); for (const k of ['river', 'lake', 'hills', 'oldwood']) assert.ok(near.includes(k), k + ' can be opened early');
 });
-test('same animals keep their distance; mixed trees hold more animals than one kind', () => {
-  const one = E.newForest(), mix = E.newForest();
-  one.lands.flatMap(E.landCells).filter(c => E.terrain(...c) === 'soil').forEach(([x, y]) => { put(one, 'pitanga', x, y); put(mix, y > 0 ? 'pitanga' : 'quaresmeira', x, y); });
-  assert.ok(lives(one, 'sabia') <= 4); assert.ok(mix.homes.length > one.homes.length);
+test('land opens with enough life, or earlier with honey; an old wood always has an embauba with ants', () => {
+  const f = fresh(), key = E.nextLands(f).find(k => E.landType(k) === 'oldwood'); assert.equal(E.openLand(f, key), null);
+  const price = E.landPrice(f); f.honey = price - 1; assert.equal(E.openLand(f, key, true), null); f.honey = price + 2; assert.ok(E.openLand(f, key, true)); assert.equal(f.honey, 2);
+  assert.ok(f.trees.some(t => E.hasAnts(f, t))); assert.ok(E.life(f) < E.landGoal(f), 'the next piece has its own price');
 });
-test('giants: made from 3 of a kind, worth more, bring toucan and marmoset, dig up gives 3 seeds', () => {
-  const f = E.newForest(), g = giantAt(f, 'paineira', 0, 0);
-  assert.equal(f.trees.length, 1); assert.ok(E.life(f) > 3);
-  put(f, 'pitanga', 1, -1); assert.equal(lives(f, 'tucano'), 1);
-  put(f, 'quaresmeira', 0, -1); put(f, 'embauba', -1, 0); put(f, 'jeriva', -1, 1); assert.equal(lives(f, 'sagui'), 1);
-  E.digUp(f, g.id); assert.equal(f.bag['paineira:c'], 3); assert.equal(lives(f, 'tucano'), 0);
+test('giants: made from 3 of a kind, worth more, dig up gives 3 seeds', () => {
+  const f = fresh(), g = giantAt(f, 'paineira', 0, 0); assert.equal(f.trees.length, 1); assert.ok(E.life(f) > 3); E.digUp(f, g.id); assert.equal(f.bag['paineira:c'], 3);
 });
-test('hummingbird needs an air plant; air plants only go on trees', () => {
-  const f = E.newForest(); E.addSeed(f, 'cravo-do-mato');
-  assert.equal(E.plant(f, 'cravo-do-mato', 'c', 0, 0), null);
-  put(f, 'pitanga', 0, 0); put(f, 'quaresmeira', 1, 0); put(f, 'paineira', 0, 1);
-  assert.ok(E.plant(f, 'cravo-do-mato', 'c', 0, 0)); assert.equal(lives(f, 'beija'), 1);
-});
-// Finds a free tile next to a kind of ground, opens the land around it, and plants the tree and 3 neighbours.
-const beside = (ground, p) => {
-  for (let x = -20; x < 20; x++) for (let y = -20; y < 20; y++) {
-    const nb = E.DIRS.map(([a, b]) => [x + a, y + b]), soil = nb.filter(c => E.terrain(...c) === 'soil');
-    if (E.terrain(x, y) !== 'soil' || soil.length < 3 || !nb.some(c => E.terrain(...c) === ground)) continue;
-    const f = E.newForest(); f.lands = [...new Set([[x, y], ...nb].map(c => E.landOf(...c)))];
-    put(f, p, x, y); ['aroeira', 'jeriva', 'paineira'].forEach((q, i) => put(f, q, ...soil[i]));
-    return f;
+// Every animal can really be attracted: builds its wish on some tile of the world.
+const build = a => {
+  const wants = [], n = a.near, home = { giant: 'big', anc: 'anc', palm: 'jeriva', ants: 'embauba', rare: 'jatoba', fruit: 'pitanga', flower: 'quaresmeira', ipe: 'ipe-roxo' }[a.home] || (a.home && FAMILY[a.home] ? a.home : 'pitanga');
+  const kinds = ['quaresmeira', 'paineira', 'sibipiruna', 'manaca', 'primavera', 'caliandra'], fruits = ['aroeira', 'jabuticaba', 'clusia'];
+  for (let i = 0; i < (n.twin || 0); i++) wants.push(['clusia', 't']); if (n.strong) wants.push(['aroeira', 's']);
+  for (let i = 0; i < (n.fruit || 0); i++) wants.push([fruits[i], 'c']); for (let i = 0; i < (n.flower || n.flowerKinds || 0); i++) wants.push([kinds[i], 'c']);
+  const total = Math.max(n.any || 0, n.kinds || 0) - (n.giant || 0); for (let i = 0; wants.length < total; i++) wants.push([kinds[i], 'c']);
+  for (let x = -12; x < 14; x++) for (let y = -12; y < 18; y++) {
+    const f = fresh(GUESTS.includes(a) ? `2027-${String(a.months[0]).padStart(2, '0')}-10` : undefined);
+    f.lands = [...new Set([...Array(49)].map((_, i) => E.landOf(x + (i % 7) - 3, y + Math.floor(i / 7) - 3)))];
+    const base = home === 'big' || home === 'anc' ? { x, y, tri: 0, big: true } : { x, y };
+    if (!E.cellsOf(base).every(c => E.canPlant(f, 'pitanga', ...c))) continue;
+    const t = home === 'anc' ? (E.addSeed(f, 'ipe-roxo', 'a'), E.plant(f, 'ipe-roxo', 'a', x, y).tree) : home === 'big' ? giantAt(f, 'ipe-roxo', x, y) : put(f, home, x, y);
+    if (a.home === 'air') { E.addSeed(f, 'cravo-do-mato'); E.plant(f, 'cravo-do-mato', 'c', x, y); }
+    const mine = E.cellsOf(t).map(String), nb = [...new Set(E.cellsOf(t).flatMap(([i, j]) => E.DIRS.map(([p, q]) => `${i + p},${j + q}`)))].filter(c => !mine.includes(c)).map(c => c.split(',').map(Number));
+    if (['water', 'pond', 'flog', 'rock', 'log', 'blooms', 'sea'].some(g => n[g] && nb.filter(c => E.terrain(...c) === g).length < n[g])) continue;
+    if (n.giant) { const far = nb.find(([i, j]) => { const c = [[i, j], [i + 1, j], [i, j + 1]]; return c.every(q => !mine.includes(String(q)) && E.canPlant(f, 'pitanga', ...q)); }); if (!far) continue; giantAt(f, 'guapuruvu', ...far); }
+    const free = nb.filter(c => E.canPlant(f, 'pitanga', ...c)); if (free.length < wants.length) continue;
+    wants.forEach(([p, k], i) => put(f, p, ...free[i], k));
+    if (f.guest?.id === a.id || f.homes.some(h => h.a === a.id) || f.homes.some(h => h.t === t.id && ANIMALS.findIndex(o => o.id === h.a) < ANIMALS.indexOf(a))) return f;
   }
 };
-test('river, pond, log, wildflowers, sloth and jaguar', () => {
-  for (const [ground, animal, p] of [['water', 'capivara', 'pitanga'], ['pond', 'perereca', 'pitanga'], ['log', 'tatu', 'pitanga'], ['blooms', 'borboleta', 'quaresmeira']]) assert.ok(lives(beside(ground, p), animal) >= 1, animal);
-  assert.equal(E.canPlant(E.newForest(), 'pitanga', 2, 1), false, 'nothing grows on wildflowers');
-  const s = E.newForest(); put(s, 'embauba', 0, 0); ['pitanga', 'jeriva', 'paineira', 'aroeira'].forEach((p, i) => put(s, p, ...E.DIRS[i])); assert.equal(lives(s, 'preguica'), 1);
-  const big = E.newForest(); giantAt(big, 'pitanga', 0, -1); giantAt(big, 'paineira', 0, 1); assert.equal(lives(big, 'onca'), 0, 'needs 10 kinds first');
+test('every animal and every guest has a wish that can come true', () => { for (const a of [...ANIMALS, ...GUESTS]) assert.ok(build(a), a.id); });
+test('guests visit in their months, once a year, and leave when the season ends', () => {
+  const f = fresh('2027-06-29'); for (let i = -3; i < 6; i++) for (let j = 2; j < 7; j++) if (E.landType(`${i},${j}`) === 'coast') f.lands.push(`${i},${j}`); const c = f.lands.flatMap(E.landCells).find(([x, y]) => E.canPlant(f, 'pitanga', x, y) && E.DIRS.some(([a, b]) => E.isOpen(f, x + a, y + b) && E.terrain(x + a, y + b) === 'sea'));
+  const honey = f.honey; put(f, 'pitanga', ...c); assert.equal(f.guest?.id, 'jubarte'); assert.equal(f.honey, honey + D.GUEST_HONEY);
+  E.update(f); assert.equal(f.honey, honey + D.GUEST_HONEY); E.newDay(f, '2027-09-20'); assert.notEqual(f.guest?.id, 'jubarte'); E.newDay(f, '2028-06-02'); assert.equal(f.guests.jubarte, 2028);
 });
 test('the paw hint tells the truth', () => {
   for (const seed of [1, 2]) {
-    const { f } = play('planner', 6, seed); f.trees.forEach(t => (t.grown = true)); E.update(f);
-    E.addSeed(f, 'pitanga', 'c', 1); f.lands.push(E.nextLands(f)[0]);
+    const { f } = play('planner', 20, seed); f.trees.forEach(t => (t.grown = true)); E.update(f); E.addSeed(f, 'pitanga', 'c', 1); f.lands.push(E.nextLands(f)[0]);
     for (const c of E.hints(f, 'pitanga', 'c').slice(0, 40)) {
       const g = structuredClone(f); E.plant(g, 'pitanga', 'c', c.x, c.y); g.trees.at(-1).grown = true;
       assert.equal(E.update(g).came.length > 0, c.animals > 0, `${c.x},${c.y}`);
     }
   }
 });
-test('gifts: once a day, not on the day an animal arrives, and they wait when the basket is full', () => {
-  const f = E.newForest(); put(f, 'pitanga', 0, 0); put(f, 'pitanga', 1, 0); put(f, 'pitanga', 0, 1);
-  assert.equal(f.homes[0].gift, false); E.newDay(f, []);
-  assert.deepEqual(E.collect(f, []).seeds, { pitanga: 1 }); assert.deepEqual(E.collect(f, []).seeds, {});
-  E.newDay(f, []); E.addSeed(f, 'pitanga', 'c', BASKET);
-  assert.equal(E.collect(f, []).full, true); assert.equal(f.homes[0].gift, true);
+test('gifts: 5 a day at most, the best are chosen, one for each kind, and the rest is gone tomorrow', () => {
+  const { f } = play('planner', 60, 1); f.bag = {}; nights(f, 1); const all = E.offers(f), best = E.bestGifts(f);
+  assert.ok(all.length > 5); assert.equal(best.length, 5); assert.equal(new Set(all.map(h => h.a)).size, all.length, 'one gift for each kind');
+  f.bag = {}; E.collect(f, best); assert.equal(E.offers(f).length, 0); assert.equal(f.picks, 0); assert.deepEqual(E.collect(f, all), { honey: 0, seeds: {} });
 });
-test('digging up and planting again cannot make free gifts', () => {
-  const f = E.newForest(); put(f, 'pitanga', 0, 0, 's'); put(f, 'pitanga', 1, 0, 's'); put(f, 'pitanga', 0, 1, 's');
-  for (let i = 0; i < 3; i++) { E.digUp(f, f.trees[0].id); E.plant(f, 'pitanga', 's', ...[[0, 0], [1, 0], [0, 1]].find(([x, y]) => !E.treeAt(f, x, y))); assert.deepEqual(E.collect(f, ['pitanga']).seeds, {}); }
+test('digging up and planting again, or playing with the clock, cannot make free gifts', () => {
+  const f = fresh(); put(f, 'pitanga', 0, 0, 's'); put(f, 'pitanga', 1, 0, 's'); put(f, 'pitanga', 0, 1, 's');
+  for (let i = 0; i < 3; i++) { E.digUp(f, f.trees[0].id); E.plant(f, 'pitanga', 's', ...[[0, 0], [1, 0], [0, 1]].find(([x, y]) => !E.treeAt(f, x, y))); assert.deepEqual(E.collect(f, f.homes).seeds, {}); }
+  const day = f.day; assert.equal(E.newDay(f, f.date), null); assert.equal(E.newDay(f, '2020-01-01'), null); assert.equal(f.day, day);
 });
-test('land opens with enough life, and there is always more land', () => {
-  const f = E.newForest(); assert.equal(E.openLand(f, E.nextLands(f)[0]), null);
-  for (let i = 0; i < 30; i++) { const n = E.nextLands(f); assert.ok(n.length); f.lands.push(n[i % n.length]); }
+test('a long pause loses nothing and brings a letter with seeds', () => {
+  const f = fresh(); nights(f, 9); put(f, 'pitanga', 0, 0); const trees = f.trees.length, had = E.seedCount(f), r = E.newDay(f, E.addDays(f.date, 20));
+  assert.ok(r.letter.away); assert.equal(E.seedCount(f), had + D.AWAY_SEEDS + 1); assert.equal(f.trees.length, trees); assert.equal(r.nights, 20);
 });
-test('real finds give seeds once, and again only when the same tree gets better', () => {
-  const f = E.newForest(), at = (user_id, lat, day, extra = {}) => ({ id: user_id + lat + day, user_id, plant_id: 'pitanga', lat, lng: -46.6, created_at: `2026-12-0${day}T10:00:00Z`, ...extra });
-  const finds = [at('a', -23.5, 1)];
-  assert.equal(E.claimFinds(f, finds)[0].kind, 'c'); assert.equal(E.claimFinds(f, finds).length, 0);
-  finds.push(at('a', -23.5, 2)); assert.equal(E.claimFinds(f, finds).length, 0, 'same person, same tree');
-  finds.push(at('b', -23.6, 3)); assert.equal(E.claimFinds(f, finds)[0].kind, 'c', 'another tree is not the same tree');
-  finds.push(at('b', -23.5, 4)); assert.equal(E.claimFinds(f, finds)[0].kind, 's');
-  finds.push(at('a', -23.7, 5, { together: true }), at('b', -23.7, 5, { together: true })); assert.equal(E.claimFinds(f, finds)[0].kind, 't');
+// ---------- finds ----------
+let id = 0;
+const find = (plant_id, lat, extra = {}) => ({ id: 'f' + ++id, user_id: 'a', plant_id, lat, lng: lat && -46.6, day: '2027-01-10', created_at: `2027-01-10T10:00:${String(id % 60).padStart(2, '0')}Z`, ...extra });
+const known = f => { f.once.finds = 9; return f; };   // after the first finds, which give double
+test('a real tree pays once for each way of finding it', () => {
+  const f = known(fresh()), a = find('pitanga', -23.5);
+  assert.deepEqual([E.claimFinds(f, [a])[0].kind, f.bag['pitanga:c']], ['c', 3]); assert.equal(E.claimFinds(f, [a]).length, 0, 'the same photo');
+  assert.equal(E.claimFinds(f, [find('pitanga', -23.5)])[0].n, 0, 'same person, same tree, even with a new photo'); assert.equal(E.claimFinds(f, [find('pitanga', -23.6, { user_id: 'b' })])[0].kind, 'c');
+  assert.equal(E.claimFinds(f, [find('pitanga', -23.5, { user_id: 'b' })])[0].kind, 's'); assert.equal(f.bag['pitanga:s'], 2);
+  const t = E.claimFinds(f, [find('pitanga', -23.7, { together: true }), find('pitanga', -23.7, { user_id: 'b', together: true })]); assert.deepEqual([t[0].kind, t[0].n, t[1].n], ['t', 2, 0]);
+  assert.equal(E.treesOf(f, 'pitanga'), 3);
 });
-test('no loophole: each kind of animal leaves one gift a day, however many there are', () => {
-  const { f } = play('planner', 12, 1); E.newDay(f, ['pitanga']);
-  const gifts = f.homes.filter(h => h.gift).map(h => h.a);
-  assert.ok(f.homes.length > gifts.length); assert.equal(new Set(gifts).size, gifts.length);
+test('without a location each plant is one tree, so it cannot be farmed', () => { const f = known(fresh()); E.claimFinds(f, [find('pitanga', null), find('pitanga', null), find('pitanga', null)]); assert.equal(f.bag['pitanga:c'], 3); assert.equal(f.found.length, 1); });
+test('a tree seen again after a month gives a strong seed, at most 3 trees a day', () => {
+  const f = known(fresh()), lat = [-23.1, -23.2, -23.3, -23.4]; E.claimFinds(f, lat.map(l => find('pitanga', l)));
+  assert.equal(E.claimFinds(f, [find('pitanga', -23.1, { day: '2027-02-01' })])[0].n, 0); const r = E.claimFinds(f, lat.map(l => find('pitanga', l, { day: '2027-02-15' }))); assert.deepEqual(r.map(o => o.n), [1, 1, 1, 0]);
 });
-test('no loophole: deleting a photo and taking it again gives nothing new', () => {
-  const f = E.newForest(), find = (id, lat) => ({ id, user_id: 'a', plant_id: 'pitanga', lat, lng: lat && -46.6, created_at: '2026-12-01T10:00:00Z' });
-  assert.equal(E.claimFinds(f, [find('1', -23.5)]).length, 1); assert.equal(E.claimFinds(f, []).length, 0);
-  assert.equal(E.claimFinds(f, [find('2', -23.5)]).length, 0); assert.equal(E.claimFinds(f, [find('3', null)]).length, 1);
-  assert.equal(E.claimFinds(f, [find('4', null)]).length, 0, 'without a place: once a day'); assert.equal(f.found.length, 2);
+test('levels: Bloom gives one more seed, Ancestral gives its seed once; rare plants give 1 seed', () => {
+  const f = known(fresh()), r = Array.from({ length: 11 }, (_, i) => E.claimFinds(f, [find('pitanga', -23 - i / 100)])[0]);
+  assert.deepEqual(r.map(o => o.n), [3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4]); assert.deepEqual([r[0].level, r[3].level, r[9].level], [1, 2, 3]); assert.equal(f.bag['pitanga:a'], 1);
+  assert.equal(E.claimFinds(f, [find('jatoba', -23.9)])[0].n, 1); E.claimFinds(f, [1, 2, 3, 4, 5].map(i => find('cravo-do-mato', -24 - i / 100))); assert.equal(f.bag['cravo-do-mato:t'], 3); assert.equal(f.bag['cravo-do-mato:a'], undefined);
 });
-test('a forest from the square version keeps everything as seeds', () => {
-  const n = E.upgrade({ v: 1, day: 5, date: '2026-12-22', honey: 4, bag: { 'pitanga:c': 1 }, trees: [{ id: 1, x: 0, y: 0, p: 'pitanga', k: 'c', grown: true, air: 'cravo-do-mato', airK: 'c' }, { id: 2, x: 2, y: 2, p: 'paineira', k: 's', big: true, from: ['c', 'c', 's', 'c'] }], homes: [], lands: ['0,0'], seen: ['sabia'], claimed: ['x:c'], nextId: 3 });
-  assert.deepEqual(n.bag, { 'pitanga:c': 2, 'cravo-do-mato:c': 1, 'paineira:c': 3, 'paineira:s': 1 }); assert.equal(n.honey, 4); assert.deepEqual(n.seen, ['sabia']);
-  assert.equal(E.claimFinds(n, [{ id: 'x', user_id: 'a', plant_id: 'pitanga', created_at: '2026-12-01T10:00:00Z' }]).length, 0, 'old finds do not pay twice'); assert.equal(E.upgrade(n), n);
+test('season stamps come from the photo, each once a year, and all of them make a ring', () => {
+  const f = known(fresh()), s = (stage, day) => E.claimFinds(f, [find('pitanga', -23.5, { stage, day })])[0]; f.honey = 0;
+  assert.equal(s('le', '2027-01-10').stamp, 'le'); assert.equal(s('le', '2027-01-11').stamp, undefined); assert.equal(s('fl', '2027-09-10').stamp, 'fl'); assert.equal(s('fr', '2027-11-10').ring, 1);
+  assert.equal(f.honey, 3 * D.STAMP_HONEY + D.RING_HONEY); assert.equal(s('le', '2027-12-01').stamp, undefined); assert.equal(s('le', '2028-01-10').stamp, 'le', 'a new year, a new ring');
+  assert.equal(f.bag['pitanga:t'], undefined, 'twin seeds only come from finds together'); assert.deepEqual(stampsOf('primavera'), ['le', 'fl']);
 });
-test('balance: no trick beats planning, careless play still moves, and nobody runs away', () => {
-  const runs = Object.fromEntries(['random', 'mono', 'giants', 'planner'].map(s => [s, [1, 2, 3].map(seed => play(s, 30, seed).log)]));
-  const life = s => runs[s].reduce((a, l) => a + l.at(-1).life, 0) / 3, all = JSON.stringify(Object.keys(runs).map(s => [s, Math.round(life(s))]));
-  assert.ok(life('giants') < life('planner') * 1.1, 'giants everywhere is no shortcut ' + all);
-  assert.ok(life('planner') > life('random') * 1.8 && life('random') > life('mono'), all);
-  for (const l of runs.planner) { assert.ok(l.at(-1).lands < 90, 'no snowball'); assert.ok(longestWait(l) <= 5, 'something new all the time'); }
-  for (const l of runs.random) assert.ok(l[6].lands >= 5, 'a careless first week still opens land');
+test('plants without a card: travellers give points, sleeping pages give honey and a seed, mysteries one point a day', () => {
+  const f = fresh(), o = (group, name, day = '2027-01-10') => E.claimFinds(f, [find('other', -23.5, { group, name, day })])[0], honey = f.honey;
+  assert.deepEqual([o('alien', 'ficus').points, o('alien', 'ficus').points, o('alien', 'ficus').points, o('alien', 'tipuana').points], [3, 1, 0, 3]); assert.equal(f.honey, honey); assert.equal(E.seedCount(f), 0);
+  assert.equal(o('native', 'inga').honey, 2); assert.equal(o('native', 'inga').honey, 0); assert.equal(E.seedCount(f), 1); assert.deepEqual([o('mystery', '?').points, o('mystery', '?').points], [1, 0]); assert.equal(f.points, 8);
 });
+test('decorations cost points, never block a tree, and come back when a tree is planted there', () => {
+  const f = fresh(); f.points = 5; assert.equal(E.buyDecor(f, 'bench'), false); assert.ok(E.buyDecor(f, 'mushrooms')); assert.equal(f.points, 2); assert.ok(E.putDecor(f, 'mushrooms', 0, 0)); const life = E.life(f);
+  put(f, 'pitanga', 0, 0); assert.equal(f.decor.length, 0); assert.equal(f.box.mushrooms, 1); assert.equal(life, 0);
+});
+test('swap: 3 seeds for 1 of another plant or honey, never a rare plant', () => {
+  const f = fresh(); E.addSeed(f, 'pitanga', 'c', 8); assert.ok(E.swap(f, 'pitanga', 'c', 'quaresmeira')); assert.equal(E.swap(f, 'pitanga', 'c', 'jatoba'), false); const h = f.honey; assert.ok(E.swap(f, 'pitanga', 'c', 'honey')); assert.equal(f.honey, h + 2); assert.equal(E.swap(f, 'pitanga', 'c', 'honey'), false);
+});
+test('walking deck: surprise seeds come only from it, 5 plants at most, no rare plants', () => {
+  const f = known(fresh()); ['pitanga', 'jeriva', 'clusia', 'aroeira', 'paineira', 'manaca', 'jatoba'].forEach((p, i) => E.claimFinds(f, [find(p, -23 - i / 10)])); assert.ok(!E.pool(f).includes('jatoba')); assert.equal(E.toggleDeck(f, 'jatoba'), false);
+  assert.ok(E.toggleDeck(f, 'clusia')); assert.deepEqual(E.pool(f), ['clusia']); for (const p of ['pitanga', 'jeriva', 'aroeira', 'paineira']) E.toggleDeck(f, p); assert.equal(E.toggleDeck(f, 'manaca'), false);
+});
+test('weekly wish: pays once, is never lost, and a new one comes each week', () => {
+  const f = E.newForest('2027-01-04'), h = f.honey; assert.equal(f.week.id, 'plant'); E.addSeed(f, 'pitanga', 'c', 5); f.lands.flatMap(E.landCells).filter(c => E.canPlant(f, 'pitanga', ...c)).slice(0, 5).forEach(c => E.plant(f, 'pitanga', 'c', ...c));
+  assert.ok(E.weekReady(f)); const r = nights(f, 7); assert.ok(r.week.reward); assert.equal(f.honey, h + D.WEEK_HONEY); assert.equal(f.week.n, 1); assert.equal(E.takeWeek(f), null);
+});
+test('chapters: open with trees found, not too early, and never later than their last day', () => {
+  const f = E.newForest('2027-01-04'); assert.equal(E.openAnimals(f).size, 6); f.found = Array.from({ length: 400 }, () => ({ p: 'pitanga', k: 'c', u: [], last: '2027-01-04' })); nights(f, 6); assert.equal(f.chapter, 2, 'a huge walk cannot open everything');
+  const g = E.newForest('2027-01-04'); E.newDay(g, '2027-12-31'); assert.equal(g.chapter, CHAPTERS.length, 'nobody gets stuck'); assert.equal(E.nextChapter(g), null);
+});
+test('the forest can be saved and loaded', () => { const { f } = play('planner', 15, 1); const g = JSON.parse(JSON.stringify(f)); assert.deepEqual(g, f); assert.ok(E.newDay(g)); });

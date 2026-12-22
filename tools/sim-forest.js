@@ -1,5 +1,5 @@
-// Balance check of the forest game: bots play it for months.
-//   node tools/sim-forest.js [days=90] [walkEvery=3] [styles=random,mono,giants,planner] [runs=3]
+// Balance check of the forest game: bots play it for a whole year.
+//   node tools/sim-forest.js [--days=365] [--styles=random,mono,giants,planner] [--runs=3] [--walks=2] [--people=2] [--street=0]
 import { report, STYLES } from '../src/forest/bots.js';
-const [days = 90, walkEvery = 3, styles = STYLES.join(), runs = 3] = process.argv.slice(2);
-console.table(report({ styles: styles.split(','), days: [7, 30, 90, 180].filter(d => d < +days).concat(+days), runs: +runs, walkEvery: +walkEvery }));
+const arg = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) || '=' + d).split('=')[1];
+console.table(report({ styles: arg('styles', STYLES.join()).split(','), days: +arg('days', 365), runs: +arg('runs', 3), walks: +arg('walks', 2), people: +arg('people', 2), street: +arg('street', 0) }));

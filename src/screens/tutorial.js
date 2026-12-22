@@ -3,16 +3,16 @@ import { icon } from '../ui/icons.js';
 import { t, getLang, setLang } from '../i18n.js';
 import { S, refresh, partnerName } from '../state.js';
 import { esc, errText } from '../ui/dom.js';
-import { ANIMAL_ART } from '../art/draw.js';
-import { plantImg } from '../art/index.js';
+import { ANIMALS_ART, CURUPIRA } from '../art/animals.js';
+import { treeImg } from '../art/index.js';
 
 const pic = (html, w) => `<div style="width:${w}px;height:${w}px">${html}</div>`;
 const ART = [
-  () => `${pic(plantImg('ipe-amarelo'), 170)}<div class="big-ic">${icon('camera')}</div>`,
-  () => [['c', 'leaf'], ['s', 'arrow-fat-lines-up'], ['t', 'heart']].map(([k, i]) => `<div class="tutseed">${pic(plantImg({ c: 'pitanga', s: 'quaresmeira', t: 'jabuticaba' }[k]), 90)}<b>${icon(i)} ${t('fo_kind_' + k)}</b></div>`).join(''),
-  () => `${pic(plantImg('ipe-roxo', 'broto'), 110)}${icon('arrow-right')}${pic(plantImg('ipe-roxo'), 150)}`,
-  () => `${pic(plantImg('pitanga'), 100)}${pic(plantImg('jabuticaba'), 100)}${pic(ANIMAL_ART.sabia(), 100)}`,
-  () => `${pic(plantImg('paineira', 'ancestral'), 150)}${pic(ANIMAL_ART.capivara(), 120)}`
+  () => pic(CURUPIRA, 200),
+  () => `${pic(treeImg('ipe-amarelo'), 170)}<div class="big-ic">${icon('camera')}</div>`,
+  () => [['c', 'leaf'], ['s', 'arrow-fat-lines-up'], ['t', 'heart']].map(([k, i]) => `<div class="tutseed">${pic(treeImg({ c: 'pitanga', s: 'quaresmeira', t: 'jabuticaba' }[k]), 90)}<b>${icon(i)} ${t('fo_kind_' + k)}</b></div>`).join(''),
+  () => `${pic(treeImg('ipe-roxo', 'broto'), 110)}${icon('arrow-right')}${pic(treeImg('ipe-roxo'), 150)}`,
+  () => `${pic(treeImg('pitanga'), 100)}${pic(treeImg('jabuticaba'), 100)}${pic(ANIMALS_ART.sabia, 100)}`
 ];
 
 export function renderTutorial(root, onDone, { skipPartner = false } = {}) {

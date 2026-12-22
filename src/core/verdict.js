@@ -9,6 +9,7 @@
 // Tune the numbers here.
 // ============================================================
 import { PLANTS } from '../data/plants.js';
+import { ORGAN } from '../data/seasons.js';
 
 export const MIN_SCORE = 0.2;     // below this, the top guess is too weak to judge
 export const OUR_MIN = 0.12;      // one of our plants can win from 2nd/3rd place if at least this sure...
@@ -24,10 +25,10 @@ export function verdict(resp) {
   if (!resp || resp.error === 'not_plant') return { kind: 'notplant' };
   const rs = resp.results || [];
   if (!rs.length) return { kind: 'notplant' };
-  const top = rs[0];
+  const top = rs[0], stage = ORGAN[resp.organ] || null;   // what Pl@ntNet sees in the photo: leaf, flower or fruit
   for (const r of rs) {
     const id = plantForName(r.name);
-    if (id && (r === top ? r.score >= OUR_MIN : r.score >= OUR_MIN && r.score >= top.score * OUR_RATIO)) return { kind: 'card', id, score: r.score, name: r.name };
+    if (id && (r === top ? r.score >= OUR_MIN : r.score >= OUR_MIN && r.score >= top.score * OUR_RATIO)) return { kind: 'card', id, score: r.score, name: r.name, stage };
   }
   if (top.score < MIN_SCORE) return { kind: 'unsure', name: top.name, common: top.common, score: top.score };
   if (!resp.native) return { kind: 'check_failed' };

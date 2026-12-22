@@ -7,6 +7,7 @@ let manifest = {};
 let trees = {};   // little toy trees for the map and the forest: art/trees/manifest.json
 // The one-file build (tools/build-onefile.js) carries the pictures inside the page.
 const src = file => window.HV_FILES?.[file] || 'art/plants/' + file;
+const treeSrc = file => window.HV_FILES?.[file] || 'art/trees/' + file;
 export async function loadArtManifest() {
   if (window.HV_MANIFEST) { manifest = window.HV_MANIFEST; trees = window.HV_TREES || {}; return; }
   try {
@@ -20,16 +21,16 @@ export async function loadArtManifest() {
 }
 export const hasScene = (id, stage) => !!manifest[`${id}-${stage}-scene`];
 
-export const plantFile = (id, stage = 'florida') => src(manifest[`${id}-${stage}`]);
+export const plantFile = (id, stage = 'florida') => { const file = manifest[`${id}-${stage}`], toy = trees[`${id}-${stage}`]; return file ? src(file) : toy ? treeSrc(toy + '.webp') : ''; };
 
 // The plant alone (transparent): tiles, board squares, pickers.
 export function plantImg(id, stage = 'florida', cls = '') {
   const file = manifest[`${id}-${stage}`];
   if (file) return `<img class="${cls}" src="${src(file)}" alt="" loading="lazy" draggable="false">`;
+  const toy = trees[`${id}-${stage}`];   // a new plant without a card picture yet: its little tree
+  if (toy) return `<img class="${cls}" src="${treeSrc(toy + '.webp')}" alt="" loading="lazy" draggable="false">`;
   return plantArt(id, stage).replace('<svg ', `<svg class="${cls}" aria-hidden="true" `);
 }
-
-const treeSrc = file => window.HV_FILES?.[file] || 'art/trees/' + file;
 
 // A little tree standing still (map, seed basket). Plants without a toy tree keep their old picture.
 export function treeImg(id, stage = 'florida') {
@@ -45,6 +46,7 @@ export const parkTree = () => (trees.park ? `<img src="${treeSrc(trees.park + '.
 export function treeLive(id, stage, n) {
   const file = trees[`${id}-${stage}`];
   if (!file) return plantImg(id, stage);
+  if (file.startsWith('tmp-')) return treeImg(id, stage);   // temporary picture: no moving layers yet
   const layer = part => `<img class="${part}" src="${treeSrc(`${file}-${part}.webp`)}" alt="" draggable="false">`;
   return `<span class="toy ${file}" style="--t:${3.6 + (n % 5) * 0.4}s;--d:${-((n * 1.7) % 8)}s">${layer('base')}${layer('crown')}${stage === 'ancestral' ? '<i></i><i></i><i></i>' : ''}</span>`;
 }

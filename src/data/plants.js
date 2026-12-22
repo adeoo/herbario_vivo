@@ -11,7 +11,7 @@
 //          Keep the role totals at 6/5/4/4/3 (pioneira/grande/frutifera/epifita/palmeira)
 //          or re-run `npm run sim` to re-check balance.
 //  short  = short name used on the small puzzle cards
-//  rarity = 1 common … 4 legendary
+//  rarity = 1 everywhere, 2 common, 3 uncommon, 4 rare (the forest uses FREQ in src/data/forest.js)
 //  set    = album page id (see SETS below)
 // ============================================================
 import CATALOG from './catalog.js';
@@ -86,6 +86,108 @@ export const PLANTS = [
     hint: { pt: 'Tufinho de folhas finas morando em galhos e fios, com flor rosa.', en: 'A small tuft of thin leaves living on branches and wires, with a pink flower.' },
     fact: { pt: 'Uma bromélia que vive no ar: não precisa de terra!', en: 'A bromeliad that lives on air: it needs no soil!' },
     months: { flower: [10, 11, 12, 1], fruit: [2, 3] }
+  },
+  // Added 22 Dec 2026 (no role: they are not in the Clareira puzzle). Months, checked where a source was found:
+  //   guapuruvu, jatoba, pau-brasil, sibipiruna: IFSC-USP native tree trail. dedaleiro: Embrapa. jucara: Castro et al. 2007 (Cardoso Island).
+  //   manaca (summer flowers, autumn fruit) and sibipiruna: Botanica das Pracas e Parques de Sao Paulo. ipe-branco (winter): UFMG.
+  //   primavera, clusia, guaimbe, pau-ferro, goiabeira, caliandra: general knowledge, still to be checked by a botanist.
+  {
+    id: 'sibipiruna', short: 'Sibipiruna', copies: 0, rarity: 1, set: 'gigantes-da-mata',
+    name: { pt: 'Sibipiruna', en: 'Sibipiruna' }, sci: 'Cenostigma pluviosum',
+    hint: { pt: 'Copa larga de folhinhas bem miúdas e cachos amarelos em pé, como velas.', en: 'A wide crown of tiny leaflets, with yellow flower spikes standing up like candles.' },
+    fact: { pt: 'É nativa e uma das árvores mais plantadas nas ruas de São Paulo.', en: 'A native, and one of the most planted street trees in São Paulo.' },
+    months: { flower: [8, 9, 10, 11], fruit: [1, 2, 3, 6, 7, 8, 9] }
+  },
+  {
+    id: 'primavera', short: 'Primavera', copies: 0, rarity: 1, set: 'trepadeiras-e-arbustos',
+    name: { pt: 'Primavera', en: 'Bougainvillea' }, sci: 'Bougainvillea glabra',
+    hint: { pt: 'Trepadeira com espinhos, coberta de folhinhas coloridas rosa, roxas ou brancas, finas como papel.', en: 'A thorny climber covered in papery pink, purple or white leaves.' },
+    fact: { pt: 'A parte colorida não é a flor! A flor de verdade é branquinha e pequena, bem no meio.', en: 'The colourful part is not the flower! The real flower is small and white, right in the middle.' },
+    months: { flower: [8, 9, 10, 11, 12, 1, 2, 3], fruit: [] }
+  },
+  {
+    id: 'clusia', short: 'Clúsia', copies: 0, rarity: 1, set: 'trepadeiras-e-arbustos',
+    name: { pt: 'Clúsia', en: 'Clusia' }, sci: 'Clusia fluminensis',
+    hint: { pt: 'Arbusto de folhas grossas e arredondadas, duras como couro. Muito usado em cercas vivas.', en: 'A shrub with thick, rounded, leathery leaves. Very common in hedges.' },
+    fact: { pt: 'Vem das restingas do litoral, por isso aguenta sol forte e sal.', en: 'It comes from coastal sand forests, so it handles strong sun and salt.' },
+    months: { flower: [10, 11, 12, 1, 2], fruit: [2, 3, 4, 5] }
+  },
+  {
+    id: 'guaimbe', short: 'Guaimbê', copies: 0, rarity: 1, set: 'moradoras-do-alto',
+    name: { pt: 'Guaimbê', en: 'Tree philodendron (Guaimbê)' }, sci: 'Thaumatophyllum bipinnatifidum',
+    hint: { pt: 'Folhas enormes e muito recortadas, com raízes que descem como cordas.', en: 'Huge, deeply cut leaves, with roots that hang down like ropes.' },
+    fact: { pt: 'Na mata ele também cresce em cima das árvores. A flor esquenta à noite para chamar besouros!', en: 'In the forest it also grows on top of trees. Its flower heats up at night to call beetles!' },
+    months: { flower: [10, 11, 12, 1, 2], fruit: [2, 3, 4, 5] }
+  },
+  {
+    id: 'pau-ferro', short: 'Pau-ferro', copies: 0, rarity: 2, set: 'gigantes-da-mata',
+    name: { pt: 'Pau-ferro', en: 'Leopard tree (Pau-ferro)' }, sci: 'Libidibia ferrea',
+    hint: { pt: 'Tronco liso e manchado de cinza e branco, como camuflagem.', en: 'A smooth trunk with grey and white patches, like camouflage.' },
+    fact: { pt: 'A madeira é tão dura que soltava faísca no machado, daí o nome.', en: 'Its wood is so hard that axes threw sparks, which gives it its name (ironwood).' },
+    months: { flower: [11, 12, 1, 2], fruit: [7, 8, 9] }
+  },
+  {
+    id: 'manaca', short: 'Manacá', copies: 0, rarity: 2, set: 'gigantes-da-mata',
+    name: { pt: 'Manacá-da-serra', en: 'Manacá-da-serra' }, sci: 'Pleroma mutabile',
+    hint: { pt: 'Na mesma árvore, flores brancas, rosa e roxas ao mesmo tempo.', en: 'White, pink and purple flowers on the same tree at the same time.' },
+    fact: { pt: 'A flor nasce branca e muda de cor com os dias, até ficar roxa.', en: 'Each flower opens white and changes colour day by day until it is purple.' },
+    months: { flower: [11, 12, 1, 2], fruit: [2, 3, 4, 5] }
+  },
+  {
+    id: 'goiabeira', short: 'Goiabeira', copies: 0, rarity: 2, set: 'frutas-nativas',
+    name: { pt: 'Goiabeira', en: 'Guava tree' }, sci: 'Psidium guajava',
+    hint: { pt: 'Tronco liso que descasca em placas e folhas com nervuras bem marcadas.', en: 'A smooth, peeling trunk and leaves with very clear veins.' },
+    fact: { pt: 'Os passarinhos espalham as sementes, e ela nasce sozinha em qualquer terreno.', en: 'Birds spread its seeds, so it pops up by itself on any empty plot.' },
+    months: { flower: [9, 10, 11], fruit: [12, 1, 2, 3] }
+  },
+  {
+    id: 'ipe-branco', short: 'Ipê-branco', copies: 0, rarity: 2, set: 'ipes-de-sp',
+    name: { pt: 'Ipê-branco', en: 'White ipê' }, sci: 'Tabebuia roseoalba',
+    hint: { pt: 'Árvore sem folhas, toda branca. A flor dura só poucos dias!', en: 'A leafless tree, all white. The flowers last only a few days!' },
+    fact: { pt: 'É o ipê mais apressado: quem pisca perde a florada.', en: 'The ipê in the biggest hurry: blink and you miss the bloom.' },
+    months: { flower: [7, 8, 9, 10], fruit: [9, 10, 11] }
+  },
+  {
+    id: 'pau-brasil', short: 'Pau-brasil', copies: 0, rarity: 3, set: 'gigantes-da-mata',
+    name: { pt: 'Pau-brasil', en: 'Brazilwood' }, sci: 'Paubrasilia echinata',
+    hint: { pt: 'Tronco com pequenos espinhos e flores amarelas com uma mancha vermelha.', en: 'A trunk with small thorns, and yellow flowers with one red spot.' },
+    fact: { pt: 'Foi esta árvore que deu o nome ao Brasil. Hoje está ameaçada.', en: 'This is the tree that gave Brazil its name. Today it is endangered.' },
+    months: { flower: [9, 10, 11, 12], fruit: [10, 11, 12, 1] }
+  },
+  {
+    id: 'caliandra', short: 'Caliandra', copies: 0, rarity: 3, set: 'trepadeiras-e-arbustos',
+    name: { pt: 'Caliandra', en: 'Powder puff (Caliandra)' }, sci: 'Calliandra tweediei',
+    hint: { pt: 'Arbusto com flores que parecem pompons vermelhos.', en: 'A shrub with flowers like little red pom-poms.' },
+    fact: { pt: 'O pompom é feito de dezenas de fiozinhos cheios de pólen. Beija-flores adoram.', en: 'The pom-pom is made of dozens of threads full of pollen. Hummingbirds love it.' },
+    months: { flower: [9, 10, 11, 12, 1, 2, 3], fruit: [3, 4, 5, 6] }
+  },
+  {
+    id: 'dedaleiro', short: 'Dedaleiro', copies: 0, rarity: 3, set: 'gigantes-da-mata',
+    name: { pt: 'Dedaleiro', en: 'Dedaleiro' }, sci: 'Lafoensia pacari',
+    hint: { pt: 'Botões grandes em forma de dedal e flores claras com fios compridos.', en: 'Big buds shaped like thimbles, and pale flowers with long threads.' },
+    fact: { pt: 'A flor abre à noite e quem a visita são os morcegos.', en: 'The flower opens at night, and bats are its visitors.' },
+    months: { flower: [2, 3, 4, 5, 6, 7], fruit: [4, 5, 6, 7, 8, 9, 10] }
+  },
+  {
+    id: 'jucara', short: 'Juçara', copies: 0, rarity: 4, set: 'palmeiras',
+    name: { pt: 'Palmito-juçara', en: 'Juçara palm' }, sci: 'Euterpe edulis',
+    hint: { pt: 'Palmeira fina e reta, com um pedaço verde liso no alto do tronco e frutos quase pretos.', en: 'A slim, straight palm with a smooth green section at the top of the trunk and nearly black fruit.' },
+    fact: { pt: 'Mais de 50 animais comem seus frutos. Está ameaçada por causa do palmito.', en: 'More than 50 animals eat its fruit. It is endangered because of palm-heart harvesting.' },
+    months: { flower: [9, 10, 11, 12], fruit: [4, 5, 6, 7, 8] }
+  },
+  {
+    id: 'guapuruvu', short: 'Guapuruvu', copies: 0, rarity: 4, set: 'gigantes-da-mata',
+    name: { pt: 'Guapuruvu', en: 'Guapuruvu' }, sci: 'Schizolobium parahyba',
+    hint: { pt: 'Muito alto e reto, com a copa lá no topo como um guarda-chuva.', en: 'Very tall and straight, with its crown right at the top like an umbrella.' },
+    fact: { pt: 'Cresce tão rápido que pode subir 3 metros em um ano.', en: 'It grows so fast that it can gain 3 metres in a year.' },
+    months: { flower: [8, 9, 10], fruit: [4, 5, 6, 7] }
+  },
+  {
+    id: 'jatoba', short: 'Jatobá', copies: 0, rarity: 4, set: 'gigantes-da-mata',
+    name: { pt: 'Jatobá', en: 'Jatobá' }, sci: 'Hymenaea courbaril',
+    hint: { pt: 'Folhas em pares, como um casquinho de boi. Vagem marrom, grossa e dura.', en: 'Leaves in pairs, like a small hoof print. Thick, hard brown pods.' },
+    fact: { pt: 'A resina do seu parente antigo virou âmbar, com insetos presos há milhões de anos.', en: 'Resin from its ancient relatives became amber, with insects trapped for millions of years.' },
+    months: { flower: [10, 11, 12, 1, 2], fruit: [4, 5, 6, 7, 8, 9, 10, 11] }
   }
 ];
 
@@ -95,6 +197,7 @@ export const SETS = [
   { id: 'gigantes-da-mata', icon: 'tree', name: { pt: 'Gigantes da Mata', en: 'Forest Giants' } },
   { id: 'frutas-nativas', icon: 'cherries', name: { pt: 'Frutas nativas', en: 'Native fruits' } },
   { id: 'palmeiras', icon: 'tree-palm', name: { pt: 'Palmeiras', en: 'Palms' } },
+  { id: 'trepadeiras-e-arbustos', icon: 'potted-plant', name: { pt: 'Trepadeiras e arbustos', en: 'Climbers and shrubs' } },
   { id: 'moradoras-do-alto', icon: 'flower-lotus', name: { pt: 'Moradoras do alto', en: 'Life up high' } }
 ];
 

@@ -6,7 +6,7 @@ import { distKm } from '../data/zones.js';
 import { CONFIG } from '../config.js';
 
 // The test version has its own drawer, so it can never mix with the live game's demo.
-const KEY = CONFIG.forestTest ? 'hv_foresttest_db_v1' : 'hv_local_db_v1';
+const KEY = CONFIG.forestTest ? 'hv_foresttest_db_v2' : 'hv_local_db_v1';
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Math.random().toString(36).slice(2));
 
 export function createLocalBackend() {
@@ -79,7 +79,7 @@ export function createLocalBackend() {
     async recordFind(f) {
       if (!f.thumb) throw Object.assign(new Error('photo required'), { code: 'photo_required' });
       const p = myPair();
-      const row = { id: uid(), user_id: user.id, pair_id: p?.id || null, plant_id: f.plant_id, lat: f.lat ?? null, lng: f.lng ?? null, zone: f.zone ?? null, confidence: f.confidence ?? null, together: false, note: (f.note || '').slice(0, 200) || null, thumb: f.thumb || null, created_at: f.created_at || new Date().toISOString() };
+      const row = { id: uid(), user_id: user.id, pair_id: p?.id || null, plant_id: f.plant_id, lat: f.lat ?? null, lng: f.lng ?? null, zone: f.zone ?? null, confidence: f.confidence ?? null, together: false, note: (f.note || '').slice(0, 200) || null, thumb: f.thumb || null, acc: f.acc ?? null, stage: f.stage || null, group: f.group || null, name: f.name || null, day: f.day || null, created_at: f.created_at || new Date().toISOString() };
       if (p && row.lat != null) {
         const other = db.finds.filter(o => o.pair_id === p.id && o.user_id !== user.id && o.plant_id === row.plant_id && o.lat != null &&
           Math.abs(new Date(o.created_at) - new Date(row.created_at)) <= 600000 && distKm(o.lat, o.lng, row.lat, row.lng) * 1000 <= 60).pop();
@@ -109,9 +109,9 @@ export function createLocalBackend() {
       return a;
     },
     // test version: adds finds without walking. who = 'me' | 'partner' | 'both' (same tree, different days) | 'together'
-    async pretendFind({ plant, who, lat, lng, zone, thumb }) {
+    async pretendFind({ plant, who, lat, lng, zone, thumb, ...more }) {   // more = { day, stage, group, name }
       const p = myPair(), other = p.a === user.id ? p.b : p.a, now = Date.now();
-      const row = (user_id, ago, together) => db.finds.push({ id: uid(), user_id, pair_id: p.id, plant_id: plant, lat, lng, zone, confidence: null, together, note: null, thumb, created_at: new Date(now - ago).toISOString() });
+      const row = (user_id, ago, together) => db.finds.push({ id: uid(), user_id, pair_id: p.id, plant_id: plant, lat, lng, zone, confidence: null, together, note: null, thumb, ...more, created_at: new Date(now - ago).toISOString() });
       if (who !== 'partner') row(user.id, who === 'both' ? 86400000 : 0, who === 'together');
       if (who !== 'me') row(other, 0, who === 'together');
       save();

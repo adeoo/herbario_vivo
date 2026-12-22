@@ -7,7 +7,7 @@ const js = (await build({ entryPoints: ['src/main.js'], bundle: true, minify: tr
 const manifest = JSON.parse(read('art/plants/manifest.json')), files = {};
 for (const f of new Set(Object.values(manifest))) files[f] = 'data:image/webp;base64,' + fs.readFileSync('art/plants/' + f).toString('base64');
 const trees = JSON.parse(read('art/trees/manifest.json'));
-for (const t of new Set(Object.values(trees))) for (const f of [`${t}.webp`, `${t}-base.webp`, `${t}-crown.webp`]) files[f] = 'data:image/webp;base64,' + fs.readFileSync('art/trees/' + f).toString('base64');
+for (const t of new Set(Object.values(trees))) for (const f of [`${t}.webp`, `${t}-base.webp`, `${t}-crown.webp`].filter(f => fs.existsSync('art/trees/' + f))) files[f] = 'data:image/webp;base64,' + fs.readFileSync('art/trees/' + f).toString('base64');
 const script = s => `<script>${s.replace(/<\/script/g, '<\\/script')}</script>`;
 // Some phones block saving for files opened from Downloads: then the game still runs, but forgets when closed.
 const store = `try{localStorage.getItem('x')}catch(e){const m={};Object.defineProperty(window,'localStorage',{value:{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},clear(){for(const k in m)delete m[k]}}})}`;

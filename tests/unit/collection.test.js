@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCollection, countedFinds, revealedZones, weeklyStats, progress } from '../../src/core/collection.js';
 import { zoneFor } from '../../src/data/zones.js';
+import { PLANTS } from '../../src/data/plants.js';
 
 const A = 'adel', C = 'carol';
 let n = 0;
@@ -34,7 +35,7 @@ test('same tree does not count twice; evolution at 5 and 15 + 3 bairros', () => 
 });
 test('compost finds are not cards; progress counts cards only', () => {
   const col = buildCollection([f(A, 'other', -23.58, -46.65), f(A, 'pitanga', 1, 1), f(C, 'pitanga', 2, 2)], A, C);
-  assert.deepEqual(progress(col), { have: 1, seeds: 0, total: 10, pct: 10 });
+  assert.deepEqual(progress(col), { have: 1, seeds: 0, total: PLANTS.length, pct: Math.round(100 / PLANTS.length) });
 });
 test('map: Eco finds also uncover nearby bairros; outside SP is ignored', () => {
   const z = revealedZones([f(A, 'pitanga', -23.5667, -46.6930)]);

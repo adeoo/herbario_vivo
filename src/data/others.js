@@ -1,0 +1,17 @@
+// Plants without a card. native = a sleeping page (the card may come later), alien = a traveller from another country.
+// The test version lets you pick from this list. With Pl@ntNet, any plant can appear, not only these.
+export const OTHERS = [
+  { id: 'inga', group: 'native', name: { pt: 'Ingá', en: 'Ingá' }, sci: 'Inga vera' },
+  { id: 'cambuci', group: 'native', name: { pt: 'Cambuci', en: 'Cambuci' }, sci: 'Campomanesia phaea' },
+  { id: 'cassia-aleluia', group: 'native', name: { pt: 'Aleluia', en: 'Aleluia' }, sci: 'Senna multijuga' },
+  { id: 'araucaria', group: 'native', name: { pt: 'Araucária', en: 'Paraná pine' }, sci: 'Araucaria angustifolia' },
+  { id: 'jacaranda', group: 'alien', name: { pt: 'Jacarandá-mimoso', en: 'Jacaranda' }, sci: 'Jacaranda mimosifolia', from: { pt: 'Argentina e Bolívia', en: 'Argentina and Bolivia' } },
+  { id: 'tipuana', group: 'alien', name: { pt: 'Tipuana', en: 'Tipu tree' }, sci: 'Tipuana tipu', from: { pt: 'Argentina e Bolívia', en: 'Argentina and Bolivia' } },
+  { id: 'ficus', group: 'alien', name: { pt: 'Ficus', en: 'Weeping fig' }, sci: 'Ficus benjamina', from: { pt: 'Ásia', en: 'Asia' } },
+  { id: 'alfeneiro', group: 'alien', name: { pt: 'Alfeneiro', en: 'Glossy privet' }, sci: 'Ligustrum lucidum', from: { pt: 'China', en: 'China' } },
+  { id: 'reseda', group: 'alien', name: { pt: 'Resedá', en: 'Crape myrtle' }, sci: 'Lagerstroemia indica', from: { pt: 'Ásia', en: 'Asia' } },
+  { id: 'mangueira', group: 'alien', name: { pt: 'Mangueira', en: 'Mango tree' }, sci: 'Mangifera indica', from: { pt: 'Índia', en: 'India' } },
+  { id: 'hibisco', group: 'alien', name: { pt: 'Hibisco', en: 'Hibiscus' }, sci: 'Hibiscus rosa-sinensis', from: { pt: 'Ásia', en: 'Asia' } },
+  { id: 'flamboyant', group: 'alien', name: { pt: 'Flamboyant', en: 'Flame tree' }, sci: 'Delonix regia', from: { pt: 'Madagascar', en: 'Madagascar' } }
+];
+export const otherById = Object.fromEntries(OTHERS.map(o => [o.id, o]));

@@ -12,10 +12,25 @@ Made for phones (Android Chrome, iPhone Safari). It can be added to the home scr
 This branch replaces the Clareira card game with a shared forest to plant in. It is a **test**: `forestTest: true` in `src/config.js` means it starts without an account, saves only on that phone, and never calls the live database or changes the live site.
 
 - **Map** = diary: each real tree you found is a small tree standing where it was found.
-- **Seeds:** found by one = common; the same tree found by both = strong (grows at once); found together = twin (counts as fruit and flower tree).
-- **Forest:** endless land of hexagon tiles (pieces of 7) with rivers, ponds, rocks, logs and wildflowers. Animals move in when the right trees touch, leave one gift per kind every day, and add life. Life opens new land.
-- **Tune it:** all numbers, families, animals and wishes are in `src/data/forest.js`. A new plant needs one line there. Rules: `src/forest/engine.js`. Screen: `src/screens/forest.js`. Test tools (pretend walk, next day): `src/forest/testmode.js`.
-- **Check it:** `npm test`, `node tools/sim-forest.js` (bots play 90 days), `node tests/e2e/run.js --device=android`.
+- **Seeds:** found by one = common; the same tree found by both = strong (grows at once); found together = twin (counts as fruit and flower tree). Twin seeds come only from finds together.
+- **Cards:** one per native plant. Different real trees raise it: Sprout, Bloom, Ancestral. Season stamps (leaf, flower, fruit) come from what Pl@ntNet sees in the photo; in the test you pick them by hand.
+- **Plants without a card:** natives are "sleeping pages" (honey + a seed), foreign plants are "travellers" (travel points, only for decorations), unknown ones are "mystery pages".
+- **Forest:** endless land of hexagon tiles (pieces of 7) with rivers, ponds, rocks, logs, wildflowers and sea. Animals move in when the right trees touch, some only after a few nights, and leave one gift per kind each day (5 a day). Life opens new land; honey can open it early.
+- **A year of news:** animals hear about the forest in chapters, guests visit in their real months, and the Curupira sends letters and a small weekly wish.
+- **Check it:** `npm test`, `node tools/sim-forest.js` (bots play a year; see the options at the top of the file), `node tests/e2e/run.js --device=android`.
+
+**Adding things** (the rules read these lists, so no rule code changes):
+
+| To add | Edit |
+|---|---|
+| a plant with a card | `src/data/plants.js` (texts, months), one line in `FAMILY` and `FREQ` in `src/data/forest.js`, its picture in `art/trees/manifest.json` |
+| a plant without a card | one line in `src/data/others.js` |
+| an animal | one line in `ANIMALS` and its place in `CHAPTERS` (`src/data/forest.js`), a drawing in `src/art/animals.js`, its name in both `src/lang/` files |
+| a seasonal guest | the same, in `GUESTS` with its months |
+| a kind of land, a decoration, a weekly wish, a letter | their lists in `src/data/forest.js` |
+
+All numbers are in `src/data/forest.js`. After changing one, run the simulation: a pair that walks twice a week should meet all 24 animals in about 10 to 12 months. Rules: `src/forest/engine.js`. Screen: `src/screens/forest.js`. Test tools (pretend walk, next day): `src/forest/testmode.js`. Pictures named `tmp-` in `art/trees/` are temporary.
+
 - **Where it runs:** on its own test website (the Cloudflare Worker `herbario-vivo`, settings in `wrangler.jsonc`, rebuilt on every push to this branch). Never inside the live site.
 - **One-file copy:** `npm run onefile` writes `dist/forest-test.html`.
 
