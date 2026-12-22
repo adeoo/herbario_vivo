@@ -7,6 +7,17 @@ Made for phones (Android Chrome, iPhone Safari). It can be added to the home scr
 - **Play:** https://adeoo.github.io/herbario_vivo/
 - **Try without an account:** https://adeoo.github.io/herbario_vivo/?demo (saved only on that phone)
 
+## Forest test version (this branch)
+
+This branch replaces the Clareira card game with a shared forest to plant in. It is a **test**: `forestTest: true` in `src/config.js` means it starts without an account, saves only on that phone, and never calls the live database or changes the live site.
+
+- **Map** = diary: each real tree you found is a small tree standing where it was found.
+- **Seeds:** found by one = common; the same tree found by both = strong (grows at once); found together = twin (counts as fruit and flower tree).
+- **Forest:** 5 x 5 lands, endless. Animals move in when the right trees touch, leave a gift every day, and add life. Life opens new land.
+- **Tune it:** all numbers, families, animals and wishes are in `src/data/forest.js`. A new plant needs one line there. Rules: `src/forest/engine.js`. Screen: `src/screens/forest.js`. Test tools (pretend walk, next day): `src/forest/testmode.js`.
+- **Check it:** `npm test`, `node tools/sim-forest.js` (bots play 45 days), `node tests/e2e/run.js --device=android`.
+- **One-file copy:** `npm run onefile` writes `dist/forest-test.html`.
+
 ## How it's built (short version)
 
 Plain HTML, CSS and JavaScript. No build step: every file in this folder is what the browser loads. Accounts and saved progress live in a free [Supabase](https://supabase.com) project (`herbario-vivo`, São Paulo region).

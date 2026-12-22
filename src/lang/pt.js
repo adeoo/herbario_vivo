@@ -20,15 +20,15 @@ export default {
   err_offline: 'Sem internet agora. Tente daqui a pouco.', err_generic: 'Algo deu errado. Tente de novo.',
   err_self_invite: 'Esse é o seu próprio e-mail', err_already_paired: 'Você já tem uma parceria.', err_invite_not_found: 'Esse convite não está mais disponível.',
 
-  tab_map: 'Mapa', tab_album: 'Álbum', tab_find: 'Achar', tab_clareira: 'Clareira', tab_week: 'Semana',
+  tab_map: 'Mapa', tab_album: 'Álbum', tab_find: 'Achar', tab_clareira: 'Clareira', tab_forest: 'Floresta', tab_week: 'Semana',
 
   tut_title: 'Como funciona',
   tut_slides: [
-    { t: 'Caminhe e fotografe', p: 'Viu uma árvore ou planta no passeio? Tire uma foto. O jogo diz se ela é nativa de São Paulo.' },
-    { t: 'Os dois precisam achar', p: 'Uma planta só vira carta quando VOCÊS DOIS a encontram. Até lá, ela é uma sementinha esperando a outra pessoa.' },
-    { t: 'Juntos ou separados? Os dois valem', p: 'Juntos (mesmo lugar, em até 10 min): uma carta Dupla brilhante que guarda a memória do dia.\nSeparados: você deixa uma pista no mapa da outra pessoa e descobre mais pedaços da cidade.' },
-    { t: 'As cartas crescem', p: 'Ache a mesma planta em árvores diferentes e ela evolui: Broto → Florida (5 achados) → Ancestral (15 achados em 3 bairros).' },
-    { t: 'Jogue em casa', p: 'Na Clareira, use suas cartas num quebra-cabeça cooperativo: plante uma mata, segure o capim invasor e chame bichos com combos.' }
+    { t: 'Ache árvores de verdade', p: 'Fotografe uma árvore nativa no passeio. Ela aparece no seu mapa e você ganha as sementes dela.' },
+    { t: 'Só um, os dois ou juntos', p: 'Achada por um de vocês: sementes comuns.\nA mesma árvore achada pelos dois: sementes fortes, que crescem na hora.\nAchada juntos: sementes gêmeas, um tipo diferente de árvore.' },
+    { t: 'Plante sua floresta', p: 'Vocês dividem uma grande floresta. Plante qualquer semente em qualquer espaço livre. Ela cresce de um dia para o outro.' },
+    { t: 'Os bichos chegam', p: 'Cada bicho quer certas árvores lado a lado. Quando se muda, deixa um presente todo dia.' },
+    { t: 'A floresta aumenta', p: 'Árvores e bichos dão vida. Com vida suficiente, abre um terreno novo, com novos bichos para atrair.' }
   ],
   tut_start: 'Bora!',
 
@@ -221,5 +221,56 @@ export default {
 
   offline_note: 'Você está sem internet. Algumas coisas atualizam quando voltar.',
   update_ready: 'Tem uma versão nova.', update_btn: 'Atualizar',
-  compost: 'Adubo'
+  compost: 'Adubo',
+
+  // floresta
+  fo_title: 'Nossa floresta', fo_day: n => `Dia ${n}`,
+  fo_life: (a, b) => `Vida ${a} de ${b}`, fo_life_open: 'Abra um terreno novo',
+  fo_honey: 'Mel', fo_book: 'Bichos',
+  fo_wish: 'quer', fo_wish_done: 'Todos os bichos já vieram! Até onde a floresta vai?',
+  fo_pick: 'Toque num espaço brilhante para plantar.', fo_pick_air: 'Toque numa árvore brilhante para pôr em cima.',
+  fo_pick_none: 'Não há espaço livre para esta.', fo_paw: 'Patinha = vem um bicho', fo_bad: 'Escolha um espaço brilhante',
+  fo_empty: 'Acabaram as sementes. Amanhã tem presentes, ou saia para passear.',
+  fo_fam_fruit: 'Frutífera', fo_fam_flower: 'Florífera', fo_fam_air: 'Planta aérea', fo_fam_twin: 'Frutífera e florífera',
+  fo_kind_c: 'Comum', fo_kind_s: 'Forte', fo_kind_t: 'Gêmea',
+  fo_kind_c_p: 'Achada por um de vocês.', fo_kind_s_p: 'Vocês dois acharam a mesma árvore. Ela cresce assim que é plantada.', fo_kind_t_p: 'Vocês acharam juntos. Vale como frutífera e florífera.',
+  fo_sprout: 'Um broto. Amanhã já estará crescido.', fo_giant: n => `${n} gigante`,
+  fo_lives: n => `Mora aqui: ${n}`, fo_nobody: 'Nenhum bicho mora aqui ainda.',
+  fo_use_honey: n => `Crescer agora com mel (${n})`, fo_dig: 'Desenterrar', fo_dug: 'As sementes voltaram para a cesta',
+  fo_dig_air_p: 'A planta aérea também volta.', fo_dig_p: 'Você recebe as sementes de volta, mas elas precisam de um dia para crescer de novo.',
+  fo_giant_t: 'Fazer uma árvore gigante?', fo_giant_p: n => `4 × ${n} viram uma gigante. Ela dá mais vida, e alguns bichos só moram em gigantes ou perto delas.`,
+  fo_giant_warn: n => `${n === 1 ? '1 bicho mora' : n + ' bichos moram'} nessas árvores e pode${n === 1 ? '' : 'm'} ir embora.`, fo_giant_yes: 'Fazer gigante',
+  fo_collect: n => `Pegar ${n} ${n === 1 ? 'presente' : 'presentes'}`, fo_full: 'Cesta cheia. Plante algumas sementes antes.',
+  fo_got: (s, h) => [s ? `+${s} ${s === 1 ? 'semente' : 'sementes'}` : '', h ? `+${h} mel` : ''].filter(Boolean).join(', '),
+  fo_came: n => `Chegou: ${n}`, fo_left: n => `Foi embora: ${n}`, fo_new_t: 'Bicho novo!', fo_new_ok: 'Dar boas-vindas',
+  fo_morning: (g, n) => `Novo dia!${g ? ` Cresceram: ${g}.` : ''}${n ? ` Presentes: ${n}.` : ''} O vento trouxe 1 semente.`,
+  fo_land_meadow: 'Campo', fo_land_river: 'Beira do rio', fo_land_hills: 'Morro de pedra', fo_land_oldwood: 'Mata antiga',
+  fo_land_meadow_p: 'Terreno aberto: cabem 25 árvores.', fo_land_river_p: 'Um rio passa por aqui. Capivaras moram na beira do rio.',
+  fo_land_hills_p: 'Tem algumas pedras. Corujas moram em gigantes ao lado de uma pedra.', fo_land_oldwood_p: 'Três árvores antigas já crescem aqui.',
+  fo_land_open: 'Abrir este terreno', fo_land_need: (a, b) => `Abre com ${b} de vida. Vocês têm ${a}.`, fo_land_q: 'Vocês escolhem qual terreno abrir.',
+  fo_book_t: 'Bichos da floresta', fo_book_p: 'Dois bichos iguais precisam de 3 ou mais espaços entre eles. Cada árvore é casa de um bicho só. Encostar na diagonal também vale.',
+  fo_here: n => `${n} aqui agora`, fo_gift: 'Presente',
+  fo_center: 'Voltar ao meio', fo_rock: 'Uma pedra. Nada cresce aqui.', fo_water: 'O rio. Nada cresce aqui.',
+  fa_sabia: 'Sabiá', fa_sabia_w: 'uma frutífera encostada em 2 outras frutíferas', fa_sabia_g: '1 semente da árvore onde mora',
+  fa_jatai: 'Abelha jataí', fa_jatai_w: 'uma florífera encostada em 2 outras floríferas', fa_jatai_g: '1 mel',
+  fa_beija: 'Beija-flor', fa_beija_w: 'uma árvore com planta aérea, encostada em 2 floríferas diferentes', fa_beija_g: '1 semente de florífera',
+  fa_sagui: 'Sagui', fa_sagui_w: 'uma árvore gigante encostada em 4 outras árvores', fa_sagui_g: '2 sementes da sua gigante',
+  fa_tucano: 'Tucano', fa_tucano_w: 'uma frutífera encostada numa árvore gigante', fa_tucano_g: '2 sementes surpresa',
+  fa_preguica: 'Preguiça', fa_preguica_w: 'uma Embaúba encostada em 4 tipos diferentes de árvore', fa_preguica_g: '2 sementes do que vocês menos têm',
+  fa_capivara: 'Capivara', fa_capivara_w: 'uma árvore encostada no rio e em 3 outras árvores', fa_capivara_g: '2 sementes surpresa',
+  fa_coruja: 'Coruja', fa_coruja_w: 'uma árvore gigante encostada numa pedra', fa_coruja_g: '2 méis',
+  fa_onca: 'Onça-pintada', fa_onca_w: 'uma gigante encostada em outra gigante, e 6 tipos de bicho na floresta', fa_onca_g: '3 sementes surpresa',
+
+  di_todo: n => `Ainda não achadas: ${n}`, di_all: 'Vocês acharam todas as plantas!', di_trees: n => `${n} ${n === 1 ? 'árvore' : 'árvores'} de verdade no mapa`,
+  di_c: n => `Achada por ${n}. Se a outra pessoa visitar esta mesma árvore, as sementes ficam fortes.`, di_s: 'Vocês dois acharam esta mesma árvore: sementes fortes.', di_t: 'Vocês acharam juntos: sementes gêmeas.',
+  di_count: n => `${n} ${n === 1 ? 'árvore achada' : 'árvores achadas'}`, di_seeds_t: (n, p) => `${n} sementes de ${p}!`, di_none_t: 'Vocês já conhecem esta', di_none_p: 'Ela já deu as sementes dela. Tente outra árvore!',
+  di_plant: 'Plantar na floresta', di_kinds: 'Sementes',
+  wk_forest: (a, b) => `Floresta: ${a} árvores, ${b} bichos`,
+
+  te_bar: 'Teste', te_walk: 'Passeio de mentira', te_day: 'Próximo dia',
+  te_walk_t: 'Passeio de mentira', te_walk_p: 'Escolha uma planta para achar. Não precisa andar.', te_who: 'Quem achou?',
+  te_me: 'Só eu', te_partner: n => `Só ${n}`, te_both: 'Os dois, em dias diferentes', te_together: 'Os dois, juntos',
+  te_got: (n, p, k) => `+${n} ${p} (${k})`,
+  te_reset: 'Recomeçar o teste', te_reset_p: 'Isso apaga a floresta de teste e os achados dela neste celular. Não dá para desfazer.', te_reset_yes: 'Apagar floresta de teste',
+
 };

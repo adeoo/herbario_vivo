@@ -23,16 +23,16 @@ export default {
   err_self_invite: 'That’s your own email', err_already_paired: 'You already have a partner.', err_invite_not_found: 'This invite is no longer available.',
 
   // tabs
-  tab_map: 'Map', tab_album: 'Album', tab_find: 'Find', tab_clareira: 'Clearing', tab_week: 'Week',
+  tab_map: 'Map', tab_album: 'Album', tab_find: 'Find', tab_clareira: 'Clearing', tab_forest: 'Forest', tab_week: 'Week',
 
   // welcome tutorial
   tut_title: 'How it works',
   tut_slides: [
-    { t: 'Walk and snap', p: 'When you see a tree or plant on a walk, take a photo. The game tells you if it’s a São Paulo native.' },
-    { t: 'You both need it', p: 'A plant becomes a card only when BOTH of you have found it. Until then it’s a little seed waiting for the other person.' },
-    { t: 'Together or apart? Both are great', p: 'Together (same spot, within 10 min): a shiny Dupla card that saves the memory of that day.\nApart: you leave a clue on your partner’s map, and you uncover more of the city.' },
-    { t: 'Cards grow', p: 'Find the same plant at different trees and it evolves: Sprout → Bloom (5 finds) → Ancestral (15 finds in 3 bairros).' },
-    { t: 'Play at home', p: 'In the Clearing, use your cards in a co-op puzzle: plant a forest, block invasive grass and call animals with combos.' }
+    { t: 'Find real trees', p: 'Take a photo of a native tree on a walk. It appears on your map, and you get its seeds.' },
+    { t: 'Alone, both or together', p: 'Found by one of you: common seeds.\nThe same tree found by both: strong seeds that grow at once.\nFound together: twin seeds, a different kind of tree.' },
+    { t: 'Plant your forest', p: 'You share one big forest. Plant any seed on any free square. It grows overnight.' },
+    { t: 'Animals move in', p: 'Each animal wants certain trees side by side. Once home, it leaves you a gift every day.' },
+    { t: 'The forest gets bigger', p: 'Trees and animals add life. Enough life opens new land, with new animals to attract.' }
   ],
   tut_start: 'Let’s go!',
 
@@ -228,6 +228,58 @@ export default {
     'Round 4 threat…',
     'Last round: a real puzzle!needs 3 animals and you have 2. Your partner has an air plant but no free big tree… Which of your cards helps? (Big trees need a pioneer next to them.)'
   ],
+
+  // forest
+  fo_title: 'Our forest', fo_day: n => `Day ${n}`,
+  fo_life: (a, b) => `Life ${a} of ${b}`, fo_life_open: 'New land! Tap a cloud',
+  fo_honey: 'Honey', fo_book: 'Animals',
+  fo_wish: 'wants', fo_wish_done: 'Every animal has visited! How full can the forest get?',
+  fo_pick: 'Tap a glowing square to plant.', fo_pick_air: 'Tap a glowing tree to put it on top.',
+  fo_pick_none: 'No free square for this one.', fo_paw: 'Paw = an animal will come', fo_bad: 'Choose a glowing square',
+  fo_empty: 'No seeds left. Gifts come tomorrow, or go for a walk.',
+  fo_fam_fruit: 'Fruit tree', fo_fam_flower: 'Flower tree', fo_fam_air: 'Air plant', fo_fam_twin: 'Fruit and flower tree',
+  fo_kind_c: 'Common', fo_kind_s: 'Strong', fo_kind_t: 'Twin',
+  fo_kind_c_p: 'Found by one of you.', fo_kind_s_p: 'You both found the same tree. It grows the moment you plant it.', fo_kind_t_p: 'You found it together. It counts as a fruit tree and a flower tree.',
+  fo_sprout: 'A sprout. It will be fully grown tomorrow.', fo_giant: n => `Giant ${n}`,
+  fo_lives: n => `${n} lives here`, fo_nobody: 'No animal lives here yet.',
+  fo_use_honey: n => `Grow now with honey (${n} left)`, fo_dig: 'Dig up', fo_dug: 'The seeds are back in your basket',
+  fo_dig_air_p: 'The air plant comes back too.', fo_dig_p: 'You get the seeds back, but they need a day to grow again.',
+  fo_giant_t: 'Make a giant tree?', fo_giant_p: n => `4 × ${n} join into one giant. It adds more life, and some animals only live in or near giants.`,
+  fo_giant_warn: n => `${n === 1 ? '1 animal lives' : n + ' animals live'} in these trees and may leave.`, fo_giant_yes: 'Make a giant',
+  fo_collect: n => `Collect ${n} ${n === 1 ? 'gift' : 'gifts'}`, fo_full: 'Basket is full. Plant some seeds first.',
+  fo_got: (s, h) => [s ? `+${s} ${s === 1 ? 'seed' : 'seeds'}` : '', h ? `+${h} honey` : ''].filter(Boolean).join(', '),
+  fo_came: n => `${n} moved in`, fo_left: n => `${n} left`, fo_new_t: 'A new animal!', fo_new_ok: 'Welcome it',
+  fo_morning: (g, n) => `A new day!${g ? ` ${g} grown.` : ''}${n ? ` Gifts: ${n}.` : ''} The wind left 1 seed.`,
+  fo_land_meadow: 'Meadow', fo_land_river: 'Riverbank', fo_land_hills: 'Rocky hills', fo_land_oldwood: 'Old wood',
+  fo_land_meadow_p: 'Open ground: room for 25 trees.', fo_land_river_p: 'Water runs through it. Capybaras live by the river.',
+  fo_land_hills_p: 'Has a few rocks. Owls live in giants next to a rock.', fo_land_oldwood_p: 'Three old trees already grow here.',
+  fo_land_open: 'Open this land', fo_land_need: (a, b) => `Opens at ${b} life. You have ${a}.`, fo_land_q: 'You choose which land comes next.',
+  fo_book_t: 'Forest animals', fo_book_p: 'Two of the same animal need 3 or more squares between them. One tree is home to one animal. Corners count as touching.',
+  fo_here: n => `${n} here now`, fo_gift: 'Gift',
+  fo_center: 'Back to the middle', fo_rock: 'A rock. Nothing grows here.', fo_water: 'The river. Nothing grows here.',
+  fa_sabia: 'Thrush', fa_sabia_w: 'a fruit tree touching 2 other fruit trees', fa_sabia_g: '1 seed of the tree it lives in',
+  fa_jatai: 'Jataí bee', fa_jatai_w: 'a flower tree touching 2 other flower trees', fa_jatai_g: '1 honey',
+  fa_beija: 'Hummingbird', fa_beija_w: 'a tree with an air plant, touching 2 different flower trees', fa_beija_g: '1 flower tree seed',
+  fa_sagui: 'Marmoset', fa_sagui_w: 'a giant tree touching 4 other trees', fa_sagui_g: '2 seeds of its giant',
+  fa_tucano: 'Toucan', fa_tucano_w: 'a fruit tree touching a giant tree', fa_tucano_g: '2 surprise seeds',
+  fa_preguica: 'Sloth', fa_preguica_w: 'an Embaúba touching 4 different kinds of tree', fa_preguica_g: '2 seeds of what you have least',
+  fa_capivara: 'Capybara', fa_capivara_w: 'a tree touching the river and 3 other trees', fa_capivara_g: '2 surprise seeds',
+  fa_coruja: 'Owl', fa_coruja_w: 'a giant tree touching a rock', fa_coruja_g: '2 honey',
+  fa_onca: 'Jaguar', fa_onca_w: 'a giant touching another giant, and 6 kinds of animal in the forest', fa_onca_g: '3 surprise seeds',
+
+  // map diary, album and finds with seeds
+  di_todo: n => `Not found yet: ${n}`, di_all: 'You found every plant!', di_trees: n => `${n} real ${n === 1 ? 'tree' : 'trees'} on your map`,
+  di_c: n => `Found by ${n}. If the other one visits this same tree, its seeds become strong.`, di_s: 'You both found this same tree: strong seeds.', di_t: 'You found it together: twin seeds.',
+  di_count: n => `${n} ${n === 1 ? 'tree' : 'trees'} found`, di_seeds_t: (n, p) => `${n} ${p} seeds!`, di_none_t: 'You know this tree', di_none_p: 'It already gave you its seeds. Try another one!',
+  di_plant: 'Plant in the forest', di_kinds: 'Seeds',
+  wk_forest: (a, b) => `Forest: ${a} trees, ${b} animals`,
+
+  // test version
+  te_bar: 'Test version', te_walk: 'Pretend walk', te_day: 'Next day',
+  te_walk_t: 'Pretend walk', te_walk_p: 'Pick a plant to find. No real walk needed.', te_who: 'Who found it?',
+  te_me: 'Only me', te_partner: n => `Only ${n}`, te_both: 'Both, on different days', te_together: 'Both, together',
+  te_got: (n, p, k) => `+${n} ${p} (${k})`,
+  te_reset: 'Start the test over', te_reset_p: 'This deletes the test forest and its finds on this phone. This can’t be undone.', te_reset_yes: 'Delete test forest',
 
   // pwa / misc
   offline_note: 'You’re offline. Some things will update when you’re back online.',

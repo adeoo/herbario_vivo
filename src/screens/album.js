@@ -2,25 +2,28 @@
 import { icon } from '../ui/icons.js';
 import { t, L, getLang } from '../i18n.js';
 import { PLANTS, SETS, plantById } from '../data/plants.js';
-import { progress } from '../core/collection.js';
-import { S, me, refresh, saveCache, initial, myName, partnerName } from '../state.js';
+import { S, me, plantInfo, foundPlants, refresh, saveCache, initial, myName, partnerName } from '../state.js';
 import { header } from '../main.js';
 import { tile, bigCard, zoneName } from '../ui/card.js';
+import { plantFile } from '../art/index.js';
 import { esc, confirmBox, toast, errText, fmtDate } from '../ui/dom.js';
+
+// pretend finds of the test version show the plant's picture instead of a photo
+const photo = s => (s.startsWith('plant:') ? plantFile(s.slice(6)) : s);
 
 let currentSet = 'all';
 
 export function render(main, id) {
   if (id && plantById[id]) return detail(main, id);
-  const pr = progress(S.col);
-  const dupla = Object.values(S.col).filter(c => c.dupla).length;
-  const rank = id => ({ card: 0, semente: 1 }[S.col[id]?.state] ?? 2);
+  const have = foundPlants().length, pct = Math.round((100 * have) / PLANTS.length);
+  const twins = PLANTS.filter(p => plantInfo(p.id).kind === 't').length;
+  const rank = id => (plantInfo(id).kind ? 0 : 1);
   const list = PLANTS.filter(p => currentSet === 'all' || p.set === currentSet).sort((a, b) => rank(a.id) - rank(b.id));
-  const setCount = s => PLANTS.filter(p => p.set === s.id && S.col[p.id]?.state === 'card').length + '/' + PLANTS.filter(p => p.set === s.id).length;
+  const setCount = s => PLANTS.filter(p => p.set === s.id && plantInfo(p.id).kind).length + '/' + PLANTS.filter(p => p.set === s.id).length;
   main.innerHTML = `${header(t('album_title'))}
-    <div class="box"><div class="row"><b class="grow">${esc(t('album_progress', pr.have, pr.total, pr.pct))}</b></div>
-      <div class="bar" style="margin-top:6px"><i style="width:${pr.pct}%"></i></div>
-      <p class="muted" style="margin-top:6px">${pr.seeds ? esc(t('album_seeds', pr.seeds)) + ' · ' : ''}${icon('heart')} ${esc(t('album_dupla', dupla))}</p></div>
+    <div class="box"><div class="row"><b class="grow">${esc(t('album_progress', have, PLANTS.length, pct))}</b></div>
+      <div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div>
+      <p class="muted" style="margin-top:6px">${icon('map-pin')} ${esc(t('di_trees', S.trees.length))} · ${icon('heart')} ${t('fo_kind_t')}: ${twins}</p></div>
     <div class="chips" style="margin-top:12px"><button class="chip ${currentSet === 'all' ? 'on' : ''}" data-set="all">${t('album_all')}</button>${SETS.filter(s => PLANTS.some(p => p.set === s.id)).map(s => `<button class="chip ${currentSet === s.id ? 'on' : ''}" data-set="${s.id}">${icon(s.icon)} ${esc(L(s.name))} ${setCount(s)}</button>`).join('')}</div>
     <div class="grid3">${list.map(p => tile(p.id)).join('')}</div>`;
   main.querySelectorAll('[data-set]').forEach(b => (b.onclick = () => { currentSet = b.dataset.set; render(main); }));
@@ -36,17 +39,15 @@ function season(p) {
 }
 
 function detail(main, id) {
-  const p = plantById[id], c = S.col[id];
+  const p = plantById[id], found = !!plantInfo(id).kind;
   const myFinds = S.finds.filter(f => f.plant_id === id).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   const photos = myFinds.filter(f => f.thumb);
-  const perks = c.state === 'card' ? `<div class="box"><h3>${t('card_perks')}</h3><p style="font-size:14px">${c.dupla ? t('perk_dupla') : `<span class="muted">${t('perk_dupla_no')}</span>`}</p><p style="font-size:14px;margin-top:4px">${c.eco ? t('perk_eco') : `<span class="muted">${t('perk_eco_no')}</span>`}</p></div>` : '';
   main.innerHTML = `<header class="top"><a class="iconbtn" href="#/album" aria-label="${t('back')}" style="display:flex;align-items:center;text-decoration:none;color:inherit">${icon('caret-left')}</a><div class="ttl"><h1>${esc(L(p.name))}</h1><small>${esc(p.sci)}</small></div></header>
     ${bigCard(id)}
     <div class="stack" style="margin-top:16px">
-    ${c.state === 'none' ? `<div class="box yel"><h3>${icon('magnifying-glass')} ${t('card_unknown_p')}</h3><p>${esc(L(p.hint))}</p></div>` : `<div class="box green"><h3>${icon('magnifying-glass')} ${t('card_hint')}</h3><p>${esc(L(p.hint))}</p></div><div class="box yel"><h3>${icon('lightbulb')} ${t('card_fact')}</h3><p>${esc(L(p.fact))}</p></div>`}
-    ${perks}
+    ${!found ? `<div class="box yel"><h3>${icon('magnifying-glass')} ${t('card_unknown_p')}</h3><p>${esc(L(p.hint))}</p></div>` : `<div class="box green"><h3>${icon('magnifying-glass')} ${t('card_hint')}</h3><p>${esc(L(p.hint))}</p></div><div class="box yel"><h3>${icon('lightbulb')} ${t('card_fact')}</h3><p>${esc(L(p.fact))}</p></div>`}
     <div class="box">${season(p)}</div>
-    ${c.state !== 'none' ? `<div class="box"><h3>${icon('images')} ${t('card_photos')}</h3>${photos.length ? `<div class="photos">${photos.map(f => `<img src="${esc(f.thumb)}" alt="${esc(fmtDate(f.created_at, getLang()))}">`).join('')}</div>` : `<p class="muted">${t('card_nophotos')}</p>`}
+    ${found ? `<div class="box"><h3>${icon('images')} ${t('card_photos')}</h3>${photos.length ? `<div class="photos">${photos.map(f => `<img src="${esc(photo(f.thumb))}" alt="${esc(fmtDate(f.created_at, getLang()))}">`).join('')}</div>` : `<p class="muted">${t('card_nophotos')}</p>`}
       <div style="margin-top:8px">${myFinds.map(f => `<div class="row" style="font-size:13px;border-top:2px dashed #ddd;padding:6px 0"><span class="av sm ${f.user_id === me() ? 'me' : 'pa'}">${esc(initial(f.user_id === me() ? myName() : partnerName()))}</span><span class="grow">${esc(fmtDate(f.created_at, getLang()))} · ${esc(zoneName(f.zone) || '—')}${f.together ? ' · ' + icon('heart', { label: 'Dupla' }) : ''}${f.note ? ` · “${esc(f.note)}”` : ''}</span>${f.user_id === me() ? `<button class="link danger iconlink" data-del="${esc(f.id)}" aria-label="${t('delete_find')}">${icon('trash')}</button>` : ''}</div>`).join('')}</div></div>` : ''}
     </div>`;
   main.querySelectorAll('[data-del]').forEach(b => (b.onclick = async () => {

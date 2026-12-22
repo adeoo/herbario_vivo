@@ -17,11 +17,13 @@ import * as MapScreen from './screens/map.js';
 import * as Album from './screens/album.js';
 import * as Find from './screens/find.js';
 import * as Clareira from './screens/clareira.js';
+import * as Forest from './screens/forest.js';
+import { startTest, bindTestBar, testBar } from './forest/testmode.js';
 import * as Week from './screens/week.js';
 
 const app = document.getElementById('app');
-const ROUTES = { map: MapScreen, album: Album, find: Find, clareira: Clareira, week: Week };
-const TABS = [['map', 'map-trifold'], ['album', 'book-open-text'], ['find', 'camera'], ['clareira', 'plant'], ['week', 'chart-bar']];
+const ROUTES = { map: MapScreen, album: Album, find: Find, forest: Forest, clareira: Clareira, week: Week };
+const TABS = [['map', 'map-trifold'], ['album', 'book-open-text'], ['find', 'camera'], ['forest', 'plant'], ['week', 'chart-bar']];
 
 const params = new URLSearchParams(location.search);
 export const isDemo = () => params.has('demo') || localStorage.getItem('hv_mode') === 'demo';
@@ -36,9 +38,9 @@ async function boot() {
   setLang(getLang());
   app.innerHTML = `<div class="loading-screen"><div class="spinner"></div><p class="b">${t('loading')}</p></div>`;
   await loadArtManifest();
-  const useLocal = isDemo() || !window.supabase;
+  const useLocal = CONFIG.forestTest || isDemo() || !window.supabase;
   S.api = useLocal ? createLocalBackend() : createSupabaseBackend();
-  try { S.user = await S.api.init(); } catch (e) { console.error(e); S.user = null; }
+  try { S.user = await S.api.init(); if (CONFIG.forestTest) S.user = await startTest(); } catch (e) { console.error(e); S.user = null; }
   if (!S.user) return renderAuth(app, onSignedIn);
   await onSignedIn();
 }
@@ -54,8 +56,8 @@ export async function onSignedIn() {
     toast(t('offline_note'));
   }
   if (S.profile?.lang && S.profile.lang !== getLang() && !localStorage.getItem('hv_lang')) setLang(S.profile.lang);
-  if (!S.profile?.tutorial_done) return renderTutorial(app, async () => { await S.api.updateProfile({ tutorial_done: true }).catch(() => {}); S.profile.tutorial_done = true; location.hash = '#/map'; route(); });
-  if (!location.hash) location.hash = '#/map';
+  if (!S.profile?.tutorial_done) return renderTutorial(app, async () => { await S.api.updateProfile({ tutorial_done: true }).catch(() => {}); S.profile.tutorial_done = true; location.hash = '#/forest'; route(); }, { skipPartner: CONFIG.forestTest });
+  if (!location.hash) location.hash = CONFIG.forestTest ? '#/forest' : '#/map';
   route();
 }
 
@@ -67,7 +69,8 @@ export function header(title, sub = t('app_sub'), extra = '') {
 
 function banners() {
   let h = '';
-  if (S.api.kind === 'local') h += `<div class="banner demo">${icon('flask')} ${t('demo_banner')}<button class="link" id="leave-demo" style="min-height:0;padding:0 4px">${t('set_signout')}</button></div>`;
+  if (CONFIG.forestTest) h += testBar();
+  else if (S.api.kind === 'local') h += `<div class="banner demo">${icon('flask')} ${t('demo_banner')}<button class="link" id="leave-demo" style="min-height:0;padding:0 4px">${t('set_signout')}</button></div>`;
   for (const inv of S.pairState.incoming || []) h += `<div class="banner" data-inv="${esc(inv.pair.id)}">${icon('envelope-simple')} ${esc(t('pt_incoming', inv.from?.name || '?'))}<button class="btn p sm" style="width:auto;min-height:38px" data-accept="${esc(inv.pair.id)}">${t('pt_accept')}</button></div>`;
   return h;
 }
@@ -79,6 +82,7 @@ export async function route() {
   if (current?.cleanup) { try { current.cleanup(); } catch { /* ignore */ } }
   document.querySelectorAll('.confetti,.toast').forEach(x => x.remove());
   document.body.classList.remove('in-game');
+  document.body.classList.toggle('in-forest', name === 'forest');
   const active = ROUTES[name] ? name : 'map';
   app.innerHTML = `${banners()}<main id="main"></main><nav class="tabs" aria-label="tabs">${TABS.map(([k, i]) => k === 'find'
     ? `<a href="#/find" class="find ${active === k ? 'on' : ''}" aria-label="${t('tab_find')}"><span class="cam">${icon(i)}</span><span>${t('tab_find')}</span></a>`
@@ -92,6 +96,7 @@ export async function route() {
 }
 
 function bindBanners() {
+  bindTestBar();
   const ld = document.getElementById('leave-demo');
   if (ld) ld.onclick = async () => { await S.api.signOut(); setDemo(false); };
   document.querySelectorAll('[data-accept]').forEach(b => (b.onclick = async () => {
@@ -113,7 +118,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 
 // Service worker: offline app shell + "new version" prompt
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
+if (!CONFIG.forestTest && 'serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').then(reg => {
     reg.addEventListener('updatefound', () => {
       const w = reg.installing;

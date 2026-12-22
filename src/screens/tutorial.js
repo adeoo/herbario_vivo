@@ -3,15 +3,16 @@ import { icon } from '../ui/icons.js';
 import { t, getLang, setLang } from '../i18n.js';
 import { S, refresh, partnerName } from '../state.js';
 import { esc, errText } from '../ui/dom.js';
-import { plantArt, seedArt, ANIMAL_ART } from '../art/draw.js';
-import { plantImg, plantScene } from '../art/index.js';
+import { ANIMAL_ART } from '../art/draw.js';
+import { plantImg } from '../art/index.js';
 
+const pic = (html, w) => `<div style="width:${w}px;height:${w}px">${html}</div>`;
 const ART = [
-  () => `<div style="width:170px;height:170px">${plantImg('ipe-amarelo')}</div><div class="big-ic">${icon('camera')}</div>`,
-  () => `<div style="width:120px;height:120px">${seedArt()}</div><div class="big-ic sm">${icon('plus')}</div><div style="width:120px;height:120px">${seedArt()}</div>`,
-  () => `<div class="bigcard broto holo" style="width:130px;padding:6px;border-width:4px"><div class="pic" style="margin:0">${plantScene('jabuticaba', 'broto')}</div><div class="b center" style="font-size:13px">${icon('heart')} Dupla</div></div><div class="bigcard broto" style="width:130px;padding:6px;border-width:4px"><div class="pic" style="margin:0">${plantScene('jabuticaba', 'broto')}</div><div class="b center" style="font-size:13px">${icon('compass')} Eco</div></div>`,
-  () => `<div style="width:90px;height:90px">${plantImg('ipe-roxo', 'broto')}</div><b>→</b><div style="width:100px;height:100px">${plantImg('ipe-roxo')}</div><b>→</b><div style="width:110px;height:110px">${plantImg('ipe-roxo', 'ancestral')}</div>`,
-  () => `<div style="width:130px;height:130px">${plantImg('jeriva')}</div><div style="width:110px;height:110px">${ANIMAL_ART.tucano()}</div>`
+  () => `${pic(plantImg('ipe-amarelo'), 170)}<div class="big-ic">${icon('camera')}</div>`,
+  () => [['c', 'leaf'], ['s', 'arrow-fat-lines-up'], ['t', 'heart']].map(([k, i]) => `<div class="tutseed">${pic(plantImg({ c: 'pitanga', s: 'quaresmeira', t: 'jabuticaba' }[k]), 90)}<b>${icon(i)} ${t('fo_kind_' + k)}</b></div>`).join(''),
+  () => `${pic(plantImg('ipe-roxo', 'broto'), 110)}${icon('arrow-right')}${pic(plantImg('ipe-roxo'), 150)}`,
+  () => `${pic(plantImg('pitanga'), 100)}${pic(plantImg('jabuticaba'), 100)}${pic(ANIMAL_ART.sabia(), 100)}`,
+  () => `${pic(plantImg('paineira', 'ancestral'), 150)}${pic(ANIMAL_ART.capivara(), 120)}`
 ];
 
 export function renderTutorial(root, onDone, { skipPartner = false } = {}) {
@@ -39,7 +40,7 @@ export function partnerForm({ compact = false } = {}) {
   if (ps.pair) return `<p class="b">${icon('heart')} ${esc(t('pt_paired', partnerName()))}</p>`;
   let h = '';
   for (const inv of ps.incoming || []) h += `<div class="box pink"><p class="b">${icon('envelope-simple')} ${esc(t('pt_incoming', inv.from?.name || '?'))}</p><button class="btn p sm" style="margin-top:8px" data-accept2="${esc(inv.pair.id)}">${t('pt_accept')}</button></div>`;
-  if (ps.outgoing) h += `<p class="b" style="margin-top:8px">⏳ ${esc(t('pt_waiting', ps.outgoing.invite_email))}</p><button class="link" id="chg">${t('pt_cancel_invite')}</button>`;
+  if (ps.outgoing) h += `<p class="b" style="margin-top:8px">${esc(t('pt_waiting', ps.outgoing.invite_email))}</p><button class="link" id="chg">${t('pt_cancel_invite')}</button>`;
   else h += `${compact ? '' : `<p>${t('pt_p')}</p>`}<label class="field"><span>${t('f_email')}</span><input id="pemail" type="email" inputmode="email" autocapitalize="off" autocomplete="off"></label><p class="err" id="perr" role="alert"></p><button class="btn p" id="psend">${icon('envelope-simple')} ${t('pt_send')}</button>`;
   return h;
 }

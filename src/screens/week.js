@@ -4,14 +4,17 @@ import { t, getLang, setLang } from '../i18n.js';
 import { weeklyStats } from '../core/collection.js';
 import { S, refresh, saveCache, partnerName, myName } from '../state.js';
 import { header, route, setDemo } from '../main.js';
+import { CONFIG } from '../config.js';
+import { loadForest } from '../forest/store.js';
+import { resetTest } from '../forest/testmode.js';
 import { partnerForm, bindPartnerForm, renderTutorial } from './tutorial.js';
 import { esc, confirmBox, toast, errText, info } from '../ui/dom.js';
 
-export function render(main) {
+export async function render(main) {
+  await loadForest();
   const real = S.finds.filter(f => f.plant_id !== 'other');
   const ws = weeklyStats(real);
   const compost = S.finds.filter(f => f.plant_id === 'other').length;
-  const totalStars = bestStars();
   const max = Math.max(1, ...ws.keys.map(k => ws.per[k].total));
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   main.innerHTML = `${header(t('week_title'))}
@@ -21,7 +24,7 @@ export function render(main) {
         return `<div class="col ${now ? 'now' : ''}"><div class="stk" style="height:${Math.max(3, h)}%">${w.together ? `<div class="t" style="flex:${w.together}"></div>` : ''}${w.apart ? `<div class="a" style="flex:${w.apart}"></div>` : ''}</div><span>${now ? t('wk_this') : 'W' + k.slice(-2)}</span></div>`; }).join('')}</div>
       <div class="legend" style="padding:6px 0 0"><span><i style="background:var(--pink)"></i>${t('wk_together')}</span><span><i style="background:var(--sky)"></i>${t('wk_apart')}</span></div></div>
     <div class="box yel"><b>${esc(t('wk_streak', ws.streak))}</b><p class="muted">${t('wk_streak_p')}</p></div>
-    <div class="box"><b>${esc(t('wk_compost', compost))}</b><br><b>${esc(t('wk_clareira', totalStars))}</b></div>
+    <div class="box"><b>${esc(t('wk_compost', compost))}</b><br><b>${esc(t('wk_forest', S.forest.trees.length, S.forest.homes.length))}</b></div>
 
     <div class="section-t">${icon('users')} ${t('partner')}</div>
     <div class="box pink" id="pbox">${partnerBox()}</div>
@@ -34,15 +37,15 @@ export function render(main) {
         <button class="btn sm" id="inst">${icon('device-mobile')} ${t('set_install')}</button>
         <button class="btn sm" id="tut">${icon('graduation-cap')} ${t('set_tutorial')}</button>
         <button class="btn sm" id="about">${icon('info')} ${t('set_about')}</button>
-        <button class="btn sm" id="out">${icon('sign-out')} ${t('set_signout')}</button>
+        ${CONFIG.forestTest ? '' : `<button class="btn sm" id="out">${icon('sign-out')} ${t('set_signout')}</button>`}
       </div>
-      <p class="muted center" style="margin-top:8px">${esc(S.user?.email || '')} · v${window.HV?.CONFIG.version || ''}</p>
+      <p class="muted center" style="margin-top:8px">${CONFIG.forestTest ? '' : esc(S.user?.email || '') + ' · '}v${window.HV?.CONFIG.version || ''}</p>
     </div>
     <div class="danger-zone">
       <h3>${t('set_danger')}</h3>
       <div class="stack">
-        ${S.pairState.pair ? `<button class="btn sm danger" id="leave">${icon('heart-break')} ${t('pt_leave')}</button>` : ''}
-        <button class="btn sm danger" id="reset">${icon('trash')} ${t('set_reset')}</button>
+        ${CONFIG.forestTest ? `<button class="btn sm danger" id="tereset">${icon('trash')} ${t('te_reset')}</button>` : `${S.pairState.pair ? `<button class="btn sm danger" id="leave">${icon('heart-break')} ${t('pt_leave')}</button>` : ''}
+        <button class="btn sm danger" id="reset">${icon('trash')} ${t('set_reset')}</button>`}
       </div>
     </div>`;
 
@@ -56,6 +59,7 @@ export function render(main) {
   main.querySelector('#inst').onclick = () => info(`<h2>${t('set_install')}</h2><p>${ios ? t('install_ios') : t('install_android')}</p>`);
   main.querySelector('#tut').onclick = () => renderTutorial(document.getElementById('app'), () => route(), { skipPartner: true });
   main.querySelector('#about').onclick = () => info(`<h2>Herbário Vivo</h2><p>${t('about_p')}</p>`);
+  if (CONFIG.forestTest) { main.querySelector('#tereset').onclick = resetTest; return; }
   main.querySelector('#reset').onclick = async () => {
     const mine = S.finds.filter(f => f.user_id === S.user?.id);
     if (!(await confirmBox(`<h2>${t('set_reset')}</h2><p>${t('set_reset_p', mine.length)}</p>`, t('set_reset_yes')))) return;
@@ -72,14 +76,8 @@ export function render(main) {
   };
 }
 
-function bestStars() {
-  const best = {};
-  for (const r of S.runs) best[r.scenario] = Math.max(best[r.scenario] || 0, r.stars);
-  return Object.values(best).reduce((a, b) => a + b, 0);
-}
-
 function partnerBox() {
-  if (S.pairState.pair) return `<p class="b">${icon('heart')} ${esc(t('pt_paired', partnerName()))}</p><p class="muted">${esc(S.pairState.partner?.email || '')}</p>`;
+  if (S.pairState.pair) return `<p class="b">${icon('heart')} ${esc(t('pt_paired', partnerName()))}</p>${CONFIG.forestTest ? '' : `<p class="muted">${esc(S.pairState.partner?.email || '')}</p>`}`;
   return `<h3>${t('pt_title')}</h3>${partnerForm({ compact: false })}`;
 }
 

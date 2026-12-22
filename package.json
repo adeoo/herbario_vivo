@@ -8,11 +8,13 @@
     "start": "node tools/serve.js",
     "test": "node --test tests/unit/*.test.js",
     "test:e2e": "node tests/e2e/run.js",
-    "sim": "node tools/sim.js"
+    "sim": "node tools/sim.js && node tools/sim-forest.js",
+    "onefile": "node tools/build-onefile.js"
   },
   "devDependencies": {
     "@phosphor-icons/core": "^2.1.1",
     "@supabase/supabase-js": "2.121.0",
+    "esbuild": "^0.25.12",
     "playwright-core": "1.66.1"
   }
 }

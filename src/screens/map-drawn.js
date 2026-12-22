@@ -2,11 +2,12 @@
 // Cartoon map of São Paulo: bairros with fog, parks, find pins and clues.
 // Battery-light: no live tracking; GPS only when you tap "Where am I?".
 import { icon } from '../ui/icons.js';
-import { t, L } from '../i18n.js';
+import { t } from '../i18n.js';
 import { ZONES, PARKS, project, MAP_W, MAP_H, zoneFor, OUTSIDE } from '../data/zones.js';
-import { plantById } from '../data/plants.js';
-import { revealedZones, progress } from '../core/collection.js';
-import { S, me, partnerName, myName, initial } from '../state.js';
+import { PLANTS } from '../data/plants.js';
+import { plantImg, plantFile } from '../art/index.js';
+import { revealedZones } from '../core/collection.js';
+import { S, me, partnerName, myName, initial, foundPlants } from '../state.js';
 import { header } from '../main.js';
 import { esc, openModal, closeModal, toast, fmtDate } from '../ui/dom.js';
 import { tile, zoneName } from '../ui/card.js';
@@ -26,19 +27,8 @@ export function render(main) {
   const species = {};
   finds.forEach(f => { if (f.zone && f.plant_id !== 'other') (species[f.zone] ||= new Set()).add(f.plant_id); });
   const explored = ZONES.filter(z => rev.has(z.id)).length;
-  const pr = progress(S.col);
 
-  // group finds into pins (same plant within ~40 m)
-  const pins = [];
-  for (const f of finds) {
-    if (f.lat == null) continue;
-    const pt = project(f.lat, f.lng);
-    const near = pins.find(p => p.plant === f.plant_id && Math.hypot(p.x - pt.x, p.y - pt.y) < 0.06);
-    if (near) { near.users.add(f.user_id); near.list.push(f); if (f.together) near.together = true; }
-    else pins.push({ ...pt, plant: f.plant_id, users: new Set([f.user_id]), list: [f], together: f.together });
-  }
-  // clues: seeds my partner found that I still need
-  const clues = Object.values(S.col).filter(c => c.state === 'semente' && c.waitingFor === 'me' && c.clue?.lat != null);
+  const pins = S.trees.filter(o => o.lat != null).map(o => ({ ...o, ...project(o.lat, o.lng) }));
 
   const zoneSvg = ZONES.map(z => {
     const { x, y } = project(z.lat, z.lng);
@@ -60,22 +50,16 @@ export function render(main) {
   }).join('');
 
   const pinSvg = pins.map((p, k) => {
-    const both = p.users.size > 1;
-    const mine = p.users.has(me());
+    const both = p.users.size > 1, mine = p.users.has(me());
     const col = both ? '#ffc93c' : mine ? '#8fd3ff' : '#ff8fab';
     const letter = both ? '2' : initial(mine ? myName() : partnerName() || '?');
-    return `<g class="pin" data-pin="${k}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><path d="M0 0 C-4 -8 -11 -12 -11 -20 A11 11 0 1 1 11 -20 C11 -12 4 -8 0 0Z" fill="${col}" stroke="#2b2b2b" stroke-width="2.2"/>${p.together ? '<circle cx="9" cy="-28" r="5" fill="#ff8fab" stroke="#2b2b2b" stroke-width="1.5"/>' : ''}<text x="0" y="-15" text-anchor="middle" font-size="11" font-weight="800">${letter}</text></g>`;
-  }).join('');
-
-  const clueSvg = clues.map(c => {
-    const { x, y } = project(c.clue.lat, c.clue.lng);
-    return `<g class="pin" data-clue="${c.id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="16" fill="#ffe9f0" stroke="#ff5d9e" stroke-width="2.5" stroke-dasharray="4 3"/><text y="6" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="17" fill="#ff5d9e">?</text></g>`;
+    return `<g class="pin" data-pin="${k}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><image href="${esc(plantFile(p.plant))}" x="-20" y="-35" width="40" height="40"/><circle cx="14" cy="-28" r="8" fill="${col}" stroke="#2b2b2b" stroke-width="2"/><text x="14" y="-24" text-anchor="middle" font-size="11" font-weight="800">${letter}</text></g>`;
   }).join('');
 
   const hereSvg = here ? (() => { const { x, y } = project(here.lat, here.lng); return `<g transform="translate(${x} ${y})"><circle r="14" fill="#8fd3ff55"/><circle r="6" fill="#3d8bff" stroke="#fff" stroke-width="2.5"/></g>`; })() : '';
 
   main.className = '';
-  main.innerHTML = `${header('Herbário Vivo', t('app_sub'), `<span class="pill">${icon('leaf')} ${pr.have}/${pr.total}</span>`)}
+  main.innerHTML = `${header('Herbário Vivo', t('app_sub'), `<span class="pill">${icon('leaf')} ${foundPlants().length}/${PLANTS.length}</span>`)}
     <div class="mapwrap" id="mw">
       <svg class="map" id="map" viewBox="0 0 ${MAP_W} ${MAP_H}" role="img" aria-label="${t('map_title')}">
         <defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#9fd19f"/></pattern></defs>
@@ -84,12 +68,13 @@ export function render(main) {
         <path d="M${P(-23.68, -46.64)} q40 -10 70 10 q10 30 -30 40 q-50 0 -40 -50Z" fill="#8fd3ff" stroke="#2b2b2b" stroke-width="2.5"/>
         <path d="${curve(TIETE)}" fill="none" stroke="#2b2b2b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="${curve(TIETE)}" fill="none" stroke="#8fd3ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="${curve(PINHEIROS)}" fill="none" stroke="#2b2b2b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="${curve(PINHEIROS)}" fill="none" stroke="#8fd3ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-        ${zoneSvg}${parkSvg}${labelSvg}${clueSvg}${pinSvg}${hereSvg}
+        ${zoneSvg}${parkSvg}${labelSvg}${pinSvg}${hereSvg}
       </svg>
       <div class="mapctl"><button class="iconbtn" id="zin" aria-label="${t('map_zoom_in')}">${icon('plus')}</button><button class="iconbtn" id="zout" aria-label="${t('map_zoom_out')}">${icon('minus')}</button><button class="iconbtn" id="loc" aria-label="${t('map_locate')}">${icon('gps-fix')}</button></div>
       <div class="mapnote"><span class="pill">${t('map_gps_note')}</span></div>
     </div>
-    <div class="legend"><span><i style="background:#8fd3ff"></i>${t('map_legend_me')}</span><span><i style="background:#ff8fab"></i>${esc(partnerName() || t('map_legend_partner'))}</span><span><i style="background:#ffc93c"></i>${t('map_legend_both')}</span><span><i style="background:#ffe9f0;border-color:#ff5d9e;border-style:dashed"></i>${t('map_legend_clue')}</span></div>
+    <div class="legend"><span><i style="background:#8fd3ff"></i>${t('map_legend_me')}</span><span><i style="background:#ff8fab"></i>${esc(partnerName() || t('map_legend_partner'))}</span><span><i style="background:#ffc93c"></i>${t('map_legend_both')}</span></div>
+    ${todoBox()}
     <div class="box" style="margin-top:12px"><b>${esc(t('map_bairros', explored, ZONES.length))}</b><p class="muted">${finds.length ? t('map_fog') : t('map_nofinds')}</p></div>
     ${!S.pairState.pair ? `<a class="box pink" href="#/week" style="display:block;text-decoration:none;color:inherit;margin-top:12px"><b>${icon('heart')} ${t('pt_invite_btn')}</b><p class="muted">${t('pt_solo_note')}</p></a>` : ''}`;
 
@@ -100,7 +85,6 @@ export function render(main) {
   main.querySelector('#loc').onclick = () => locate(main);
 
   main.querySelectorAll('[data-pin]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); showPin(pins[+el.dataset.pin]); }));
-  main.querySelectorAll('[data-clue]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); showClue(S.col[el.dataset.clue]); }));
   main.querySelectorAll('[data-park]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); toast(PARKS.find(p => p.id === el.dataset.park).name + ' · ' + t('map_park')); }));
   main.querySelectorAll('[data-zone]').forEach(el => el.addEventListener('click', () => {
     const z = el.dataset.zone, n = species[z]?.size || 0;
@@ -109,27 +93,20 @@ export function render(main) {
 }
 
 export function showPin(p) {
-  if (p.plant === 'other') return toast(t('compost'));
-  const last = p.list[p.list.length - 1];
-  openModal(`<div style="max-width:150px;margin:0 auto" class="grid1">${tile(p.plant)}</div>
-    <p class="b" style="margin-top:10px">${esc(fmtDate(last.created_at, getLang()))} · ${esc(zoneName(last.zone))}${p.together ? ' · ' + icon('heart', { label: 'Dupla' }) : ''}</p>
-    ${last.note ? `<p>“${esc(last.note)}”</p>` : ''}
+  const last = p.list[p.list.length - 1], finder = p.users.has(me()) ? myName() : partnerName() || '?';
+  openModal(`<div class="grid1" style="max-width:150px;margin:0 auto">${tile(p.plant)}</div>
+    <p class="b" style="margin-top:10px">${esc(fmtDate(last.created_at, getLang()))} · ${esc(zoneName(p.zone))}</p>
+    ${last.note ? `<p>“${esc(last.note)}”</p>` : ''}<p>${esc(p.kind === 'c' ? t('di_c', finder) : t('di_' + p.kind))}</p>
     <div class="btns"><a class="btn y" href="#/album/${p.plant}" id="go">${t('find_to_album')}</a><button class="btn" id="cl">${t('close')}</button></div>`, { onClose: () => {} });
   document.getElementById('cl').onclick = closeModal;
   document.getElementById('go').onclick = closeModal;
 }
 
-export function showClue(c) {
-  const p = plantById[c.id];
-  openModal(`<h2>${icon('envelope-simple')} ${esc(t('map_clue', partnerName() || t('partner')))}</h2>
-    <div style="width:130px;height:130px;margin:8px auto;filter:blur(3px) grayscale(.3)">${tileArt(c.id)}</div>
-    ${c.clue.note ? `<p style="font-size:18px">“${esc(c.clue.note)}”</p>` : ''}
-    <p class="muted">${icon('map-pin')} ${esc(zoneName(c.clue.zone))} · ${esc(fmtDate(c.clue.at, getLang()))} · ${icon('star', { cls: 'on' }).repeat(p.rarity)}</p>
-    <div class="btns"><a class="btn p" href="#/find" id="go">${t('map_clue_go')}</a><button class="btn" id="cl">${t('close')}</button></div>`, { onClose: () => {} });
-  document.getElementById('cl').onclick = closeModal;
-  document.getElementById('go').onclick = closeModal;
+// Plants nobody has found yet, as shadows. Tap one for a hint on how to spot it.
+export function todoBox() {
+  const todo = PLANTS.filter(p => !foundPlants().includes(p.id));
+  return `<div class="box" style="margin-top:12px"><b>${todo.length ? t('di_todo', todo.length) : t('di_all')}</b>${todo.length ? `<div class="todo">${todo.map(p => `<a href="#/album/${p.id}" aria-label="${t('card_unknown_p')}">${plantImg(p.id)}</a>`).join('')}</div>` : ''}</div>`;
 }
-const tileArt = id => tile(id).match(/<div class="art">([\s\S]*?)<\/div>/)?.[1] || '';
 
 function locate(main) {
   if (!navigator.geolocation) return toast(t('find_gps_off'));

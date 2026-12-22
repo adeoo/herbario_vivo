@@ -2,11 +2,11 @@
 import { icon } from '../ui/icons.js';
 import { t, L, getLang } from '../i18n.js';
 import { verdict } from '../core/verdict.js';
-import { PLANTS, plantById, EVOLUTION } from '../data/plants.js';
+import { plantById } from '../data/plants.js';
 import { zoneFor } from '../data/zones.js';
-import { buildCollection } from '../core/collection.js';
 import { identify } from '../services/identify.js';
-import { S, me, refresh, saveCache, partnerName } from '../state.js';
+import { S, refresh, saveCache, plantInfo } from '../state.js';
+import { loadForest } from '../forest/store.js';
 import { header } from '../main.js';
 import { bigCard } from '../ui/card.js';
 import { plantImg } from '../art/index.js';
@@ -94,9 +94,8 @@ export function render(main) {
   };
 
   const stepNote = () => {
-    const c = S.col[f.plant];
-    const leavesClue = S.pairState.pair && (c.state === 'none' || (c.state === 'semente' && c.waitingFor === 'partner'));
-    if (!leavesClue) return save();
+    // a note for the partner, the first time this plant is found
+    if (!S.pairState.pair || plantInfo(f.plant).kind) return save();
     main.innerHTML = `${header(L(plantById[f.plant].name))}<div class="find-step">
       <div style="width:160px;height:160px;margin:0 auto">${plantImg(f.plant, 'broto')}</div>
       <div class="box pink"><h3>${icon('envelope-simple')} ${t('find_note')}</h3><label class="field"><textarea id="note" maxlength="140" placeholder="${esc(t('find_note_ph'))}"></textarea></label></div>
@@ -108,43 +107,35 @@ export function render(main) {
     if (!f.thumb) return stepPhoto();
     main.innerHTML = `${header(t('find_title'))}<div class="loading-screen" style="min-height:50svh"><div class="spinner"></div><p class="b">${f.gps === 'busy' ? t('find_gps') : t('find_saving')}</p></div>`;
     await Promise.race([gpsPromise || Promise.resolve(), new Promise(r => setTimeout(r, 12000))]);
-    const before = S.col[f.plant] ? { ...S.col[f.plant] } : null;
+    let got = [];
     try {
       await S.api.recordFind({ plant_id: f.plant, lat: f.lat, lng: f.lng, zone: zoneFor(f.lat, f.lng), confidence: f.confidence, note: f.note, thumb: f.thumb });
       await refresh(['finds', 'pair']);
       saveCache();
+      got = await loadForest();
     } catch (e) {
       main.innerHTML = `${header(t('find_title'))}<div class="box pink center"><p class="b">${esc(errText(e))}</p><button class="btn y" id="retry" style="margin-top:12px">${t('retry')}</button></div>`;
       main.querySelector('#retry').onclick = save;
       return;
     }
-    reveal(before);
+    reveal(got[0]);
   };
 
-  const reveal = before => {
+  const reveal = got => {
     if (f.plant === 'other') {
       main.innerHTML = `${header(t('find_title'))}<div class="reveal"><div class="big-ic">${icon('leaf')}</div><h2>${t('find_compost')}</h2><p class="muted">${t('find_other_p')}</p>${buttons()}</div>`;
       return bindButtons();
     }
-    const after = S.col[f.plant];
-    let title, sub = '', party = true;
-    if (after.state === 'semente') { title = t('find_seed_t'); sub = partnerName() ? t('find_seed_p', partnerName()) : t('find_seed_solo'); party = false; }
-    else if (before.state !== 'card') {
-      title = after.dupla ? t('find_dupla_t') : after.eco ? t('find_eco_t') : t('find_card_t');
-      sub = after.dupla ? t('find_dupla_p') : t('find_eco_p');
-    } else if (after.stage !== before.stage) { title = t('find_evolved', t('st_' + after.stage)); }
-    else if (after.count === before.count) { title = t('find_again_t'); sub = t('find_same_tree'); party = false; }
-    else {
-      title = !before.dupla && after.dupla ? t('find_dupla_t') : t('find_again_t');
-      const goal = after.stage === 'broto' ? EVOLUTION.florida.finds : EVOLUTION.ancestral.finds;
-      sub = after.stage === 'ancestral' ? t('card_full') : t('find_again_p', after.count, goal);
-    }
+    const name = plantById[f.plant].short;
+    const title = got ? t('di_seeds_t', got.n, name) : t('di_none_t');
+    const sub = got ? `${t('fo_kind_' + got.kind)}: ${t(`fo_kind_${got.kind}_p`)}` : t('di_none_p');
+    const party = !!got;
     main.innerHTML = `${header(t('find_title'))}<div class="reveal"><h2>${title}</h2><p class="b" style="margin:6px 0 14px">${esc(sub)}</p>${bigCard(f.plant)}${f.idName ? `<p class="muted" style="margin-top:18px">${icon('magnifying-glass')} ${esc(t('find_found_as', f.idName, Math.round(f.confidence * 100)))}</p>` : ''}${buttons()}</div>`;
     if (party) confetti();
     bindButtons();
   };
 
-  const buttons = () => `<div class="stack" style="margin-top:16px"><a class="btn y" href="#/album/${f.plant === 'other' ? '' : f.plant}">${t('find_to_album')}</a><button class="btn" id="more">${icon('camera')} ${t('find_more')}</button></div>`;
+  const buttons = () => `<div class="stack" style="margin-top:16px"><a class="btn y" href="#/forest">${icon('plant')} ${t('di_plant')}</a><button class="btn" id="more">${icon('camera')} ${t('find_more')}</button></div>`;
   const bindButtons = () => { main.querySelector('#more').onclick = () => render(main); };
 
   stepPhoto();

@@ -3,7 +3,10 @@
 // It copies the server rules (pairs, invites, "together" detection).
 import { distKm } from '../data/zones.js';
 
-const KEY = 'hv_local_db_v1';
+import { CONFIG } from '../config.js';
+
+// The test version has its own drawer, so it can never mix with the live game's demo.
+const KEY = CONFIG.forestTest ? 'hv_foresttest_db_v1' : 'hv_local_db_v1';
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Math.random().toString(36).slice(2));
 
 export function createLocalBackend() {
@@ -89,8 +92,33 @@ export function createLocalBackend() {
     async listRuns() { const p = myPair(); return db.runs.filter(r => r.user_id === user.id || (p && r.pair_id === p.id)); },
     async saveRun(r) { db.runs.push({ id: uid(), user_id: user.id, pair_id: myPair()?.id || null, created_at: new Date().toISOString(), ...r }); save(); },
 
+    // The shared forest (one per pair). Kept apart from the photos, so saving after every tap stays light.
+    async getForest() { try { return JSON.parse(localStorage.getItem(KEY + '_forest_' + (myPair()?.id || user.id))); } catch { return null; } },
+    async saveForest(f) { localStorage.setItem(KEY + '_forest_' + (myPair()?.id || user.id), JSON.stringify(f)); },
+
+    // test version: two ready-made players, already a pair, so there is nothing to sign up for
+    async startTest(names) {
+      if (db.session) { user = db.users.find(u => u.id === db.session); return user; }
+      const [a, b] = names.map((name, i) => {
+        const u = { id: uid(), email: `player${i + 1}@example.com`, password: uid() };
+        db.users.push(u); db.profiles.push({ id: u.id, email: u.email, name, tutorial_done: false, created_at: new Date().toISOString() });
+        return u;
+      });
+      db.pairs.push({ id: uid(), a: a.id, b: b.id, invite_email: b.email, status: 'active', created_at: new Date().toISOString() });
+      db.session = a.id; user = a; save();
+      return a;
+    },
+    // test version: adds finds without walking. who = 'me' | 'partner' | 'both' (same tree, different days) | 'together'
+    async pretendFind({ plant, who, lat, lng, zone, thumb }) {
+      const p = myPair(), other = p.a === user.id ? p.b : p.a, now = Date.now();
+      const row = (user_id, ago, together) => db.finds.push({ id: uid(), user_id, pair_id: p.id, plant_id: plant, lat, lng, zone, confidence: null, together, note: null, thumb, created_at: new Date(now - ago).toISOString() });
+      if (who !== 'partner') row(user.id, who === 'both' ? 86400000 : 0, who === 'together');
+      if (who !== 'me') row(other, 0, who === 'together');
+      save();
+    },
+
     // demo/test helpers
     _db: () => db,
-    _reset() { db = { users: [], profiles: [], pairs: [], finds: [], runs: [], session: null }; save(); }
+    _reset() { localStorage.removeItem(KEY + '_forest_' + (myPair()?.id || user?.id)); db = { users: [], profiles: [], pairs: [], finds: [], runs: [], session: null }; save(); }
   };
 }

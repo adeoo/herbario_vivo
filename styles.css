@@ -336,3 +336,80 @@ svg.ic [opacity] { fill: var(--icon-soft); opacity: 1; }
 .iconbtn svg.ic { width: 24px; height: 24px; }
 #zin svg.ic [opacity], #zout svg.ic [opacity] { fill: none; }
 .bigcard .lock svg.ic { width: 20px; height: 20px; }
+
+/* ---------- forest ---------- */
+.testbar { display: flex; align-items: center; gap: 6px; margin: 0; padding: calc(4px + var(--safe-t)) 10px 4px; background: #fff4c2; border-bottom: 2px solid var(--ink); font-size: 13px; font-weight: 800; }
+.testbar > b { flex: 1; font-size: 14px; white-space: nowrap; }
+.testbar button { min-height: 44px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font-weight: 800; }
+.testbar ~ main .top { padding-top: 6px; }
+body.in-forest #app { height: 100dvh; min-height: 0; overflow: hidden; }
+main.forest { display: flex; flex-direction: column; min-height: 0; padding: 0 0 calc(var(--tabh) + var(--safe-b)); }
+main.forest .top { padding-bottom: 2px; }
+.fstats { display: flex; align-items: stretch; gap: 6px; padding: 4px 12px 8px; }
+.fstats .pill { min-height: 44px; }
+.lifebox { flex: 1; font-size: 13px; font-weight: 800; }
+.lifebox span { display: block; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lifebox .bar { height: 16px; }
+.lifebox.ready span { color: var(--dg); }
+.fworld { flex: 1; min-height: 120px; position: relative; overflow: hidden; background: #cfe9f5; border-top: var(--b); border-bottom: var(--b); touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.fcam { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.fcam > div > * { position: absolute; }
+#ground > *, #things > * { max-width: none; }
+.fcam img { pointer-events: none; -webkit-user-drag: none; }
+.land { --a: #a9da88; --b2: #9fd27d; border: 3px solid var(--ink); border-radius: 14px; background: conic-gradient(var(--b2) 25%, var(--a) 0 50%, var(--b2) 0 75%, var(--a) 0) 0 0 / 120px 104px; }
+.land.river { --a: #b5e0a0; --b2: #abd995; } .land.hills { --a: #d3d79a; --b2: #cacf8e; } .land.oldwood { --a: #86c476; --b2: #7dbb6d; }
+.land.cloudy { background: #dff1f8; border: 3px dashed #7da3b5; display: grid; place-items: center; cursor: pointer; }
+.land.cloudy .cl { position: absolute; inset: 12% 8%; width: 84%; height: 76%; opacity: .95; }
+.land.cloudy .pill { position: relative; font-size: calc(14px * var(--k, 1)); margin-top: 30px; border: 0; background: none; }
+.land.cloudy.ready { border-color: var(--green); background: #e6f8d8; } .land.cloudy.ready .cl path { fill: #f4ffe9; stroke: var(--green); }
+.river { overflow: hidden; border-radius: 12px; }
+.rock { display: flex; align-items: flex-end; justify-content: center; } .rock svg { width: 88%; height: 88%; }
+.cell { border: 3px solid #fff; border-radius: 12px; background: #ffffff66; display: grid; place-items: center; }
+.cell.good { background: #ffe58a; border-color: var(--ink); }
+.cell.good .ic { width: 28px; height: 28px; }
+.tree { transform-origin: 50% 88%; } .tree img, .tree > svg { width: 100%; height: 100%; }
+.fworld.picking .tree, .fworld.picking .critter { opacity: .5; }
+/* animals: a round white badge, so they stand out on busy trees */
+.cface { display: block; width: 100%; height: 100%; border: 2.5px solid var(--ink); border-radius: 50%; background: #fff; overflow: hidden; padding: 3px; } .cface svg { width: 100%; height: 100%; }
+.critter.gift { animation: bob 1.4s ease-in-out infinite; }
+@keyframes bob { 50% { translate: 0 -5px; } }
+.giftb { position: absolute; right: -8px; top: -10px; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); display: grid; place-items: center; }
+.giftb .ic { width: 17px; height: 17px; }
+.airp { position: absolute; left: 22%; top: 8%; width: 34%; height: 34%; }
+.kind { position: absolute; left: 4%; bottom: 6%; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--ink); background: #ffd25e; display: grid; place-items: center; }
+.kind.t { background: #ffd9e3; } .kind .ic { width: 13px; height: 13px; } .kind.s .ic [opacity] { fill: #fff; } .kind.t .ic [opacity] { fill: var(--pink); }
+.gspot button { width: 48px; height: 48px; border-radius: 50%; border: var(--b); background: #fff4c2; box-shadow: 2px 2px 0 var(--ink); display: grid; place-items: center; animation: bob 1.4s ease-in-out infinite; }
+.gspot .ic { width: 28px; height: 28px; } .gspot .ic [opacity] { fill: #ffd25e; }
+.pop { animation: grow .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes grow { from { scale: .3; opacity: 0; } }
+.fworld .mapctl { z-index: 3; }
+.collect { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: auto; z-index: 3; white-space: nowrap; }
+.collect:active { transform: translate(calc(-50% + 2px), 2px); } .collect[hidden] { display: none; }
+.wish { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 56px; padding: 4px 12px; text-align: left; font-size: 14px; font-weight: 700; line-height: 1.25; background: var(--paper); }
+.wish .wa { flex: none; width: 44px; height: 44px; display: grid; place-items: center; } .wish .wa svg { width: 42px; height: 42px; } .wish .wa svg.ic { width: 32px; height: 32px; }
+.tray { display: flex; gap: 8px; overflow-x: auto; padding: 6px 12px 28px; min-height: 126px; background: var(--paper); scrollbar-width: none; align-items: flex-start; }
+.tray > p { margin: 24px auto; }
+.seed { flex: none; width: 88px; height: 92px; position: relative; border: var(--b); border-radius: 14px; background: #ffd9b8; box-shadow: 2px 2px 0 var(--ink); padding: 2px; }
+.seed.flower { background: #ecd6ff; } .seed.twin { background: linear-gradient(110deg, #ffd9b8 50%, #ecd6ff 50%); } .seed.air { background: #d5f0dc; }
+.seed img { width: 58px; height: 58px; object-fit: contain; margin: 6px auto 0; }
+.seed > b { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seed .fam { position: absolute; left: 3px; top: 2px; display: flex; } .seed .fam .ic { width: 17px; height: 17px; } .seed .fam .ic [opacity] { fill: #fff; }
+.seed .n { position: absolute; right: -5px; top: -5px; min-width: 24px; height: 24px; padding: 0 4px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font: 800 14px/20px 'Baloo 2', sans-serif; text-align: center; }
+.seed .kind { left: 3px; bottom: 18px; }
+.seed.on { outline: 4px solid var(--green); outline-offset: 1px; }
+.sheetart { width: 130px; height: 130px; margin: 4px auto; } .sheetart img { width: 100%; height: 100%; }
+.animal-big { width: 150px; height: 150px; margin: 8px auto; } .animal-big svg { width: 100%; height: 100%; }
+.abook { display: grid; gap: 8px; margin-top: 10px; text-align: left; }
+.abrow { display: flex; align-items: center; gap: 10px; border: 2px solid var(--ink); border-radius: 14px; background: #fff; padding: 8px; }
+.abrow .an { flex: none; width: 56px; } .abrow b { font-size: 16px; } .abrow p { margin: 0; font-size: 14px; line-height: 1.25; } .abrow .g { color: var(--dg); margin-top: 2px; }
+.abrow.new { background: #f1efe8; } .abrow.new .an { filter: grayscale(1) opacity(.45); }
+.walkgrid { margin-top: 10px; } .whobtn { justify-content: space-between; } .whobtn small { font: 700 13px Nunito, sans-serif; }
+.tutseed { text-align: center; font-size: 14px; }
+body.in-forest .toast { bottom: auto; top: calc(var(--safe-t) + 176px); width: max-content; max-width: 78vw; font-size: 14px; z-index: 20; pointer-events: none; }
+#fin svg.ic [opacity], #fout svg.ic [opacity] { fill: none; }
+/* map diary */
+.mk.pin.tree { width: 56px; height: 56px; } .mtree { width: 56px; height: 56px; display: block; } .mtree img { width: 100%; height: 100%; filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff); }
+.mk.pin.tree .pinwho { top: -2px; right: -2px; } .pinwho.me { background: var(--sky); } .pinwho.pa { background: var(--pink); } .pinwho.both { background: #ffd25e; }
+.zbadge.parkb { margin: 0; padding: 2px 6px; background: #e3f4d7; }
+.todo { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; } .todo a { flex: none; width: 60px; height: 60px; } .todo img { filter: brightness(0) opacity(.28); }
+@media (max-height: 700px) { main.forest .top { display: none; } .testbar ~ main .fstats { padding-top: 8px; } .tray { min-height: 118px; padding-bottom: 20px; } }
