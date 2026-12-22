@@ -35,7 +35,7 @@ export function renderAuth(root, onDone) {
     root.querySelectorAll('[data-m]').forEach(b => (b.onclick = () => { mode = b.dataset.m; draw(); }));
     root.querySelector('#demo').onclick = () => { localStorage.setItem('hv_mode', 'demo'); location.reload(); };
     const err = root.querySelector('#err'), gb = root.querySelector('#google');
-    if (S.api.signInTrouble) { err.textContent = t('err_' + S.api.signInTrouble); S.api.signInTrouble = null; }
+    if (S.api.signInTrouble) { err.textContent = t('err_' + S.api.signInTrouble); S.api.signInTrouble = null; err.scrollIntoView({ block: 'center' }); }
     if (gb) gb.onclick = async () => { err.textContent = ''; gb.disabled = true; try { await S.api.signInGoogle(); } catch (e) { err.textContent = errText(e); gb.disabled = false; } };
     const fg = root.querySelector('#forgot');
     if (fg) fg.onclick = async () => {
@@ -72,7 +72,7 @@ export function renderAuth(root, onDone) {
     const typed = Object.fromEntries(new FormData(root.querySelector('#f'))), at = document.activeElement?.name, said = root.querySelector('#err').textContent;
     google = true; draw();
     for (const [k, v] of Object.entries(typed)) { const el = root.querySelector(`[name="${k}"]`); if (el) el.value = v; }
-    root.querySelector('#err').textContent = said; if (at) root.querySelector(`[name="${at}"]`)?.focus({ preventScroll: true });
+    if (said) { const e = root.querySelector('#err'); e.textContent = said; e.scrollIntoView({ block: 'center' }); } if (at) root.querySelector(`[name="${at}"]`)?.focus({ preventScroll: true });
   });
   addEventListener('pageshow', e => { const b = root.querySelector('#google'); if (e.persisted && b) b.disabled = false; });   // came back with the phone's back button
 }
