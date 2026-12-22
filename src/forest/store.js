@@ -3,7 +3,7 @@ import { S, foundPlants } from '../state.js';
 import * as E from './engine.js';
 
 export async function loadForest() {
-  S.forest ||= (await S.api.getForest()) || E.newForest();
+  S.forest ||= E.upgrade(await S.api.getForest()) || E.newForest();
   const got = E.claimFinds(S.forest, S.finds);
   if (got.length) await saveForest();
   return got;

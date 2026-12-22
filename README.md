@@ -13,9 +13,9 @@ This branch replaces the Clareira card game with a shared forest to plant in. It
 
 - **Map** = diary: each real tree you found is a small tree standing where it was found.
 - **Seeds:** found by one = common; the same tree found by both = strong (grows at once); found together = twin (counts as fruit and flower tree).
-- **Forest:** 5 x 5 lands, endless. Animals move in when the right trees touch, leave a gift every day, and add life. Life opens new land.
+- **Forest:** endless land of hexagon tiles (pieces of 7) with rivers, ponds, rocks, logs and wildflowers. Animals move in when the right trees touch, leave one gift per kind every day, and add life. Life opens new land.
 - **Tune it:** all numbers, families, animals and wishes are in `src/data/forest.js`. A new plant needs one line there. Rules: `src/forest/engine.js`. Screen: `src/screens/forest.js`. Test tools (pretend walk, next day): `src/forest/testmode.js`.
-- **Check it:** `npm test`, `node tools/sim-forest.js` (bots play 45 days), `node tests/e2e/run.js --device=android`.
+- **Check it:** `npm test`, `node tools/sim-forest.js` (bots play 90 days), `node tests/e2e/run.js --device=android`.
 - **Where it runs:** on its own test website (the Cloudflare Worker `herbario-vivo`, settings in `wrangler.jsonc`, rebuilt on every push to this branch). Never inside the live site.
 - **One-file copy:** `npm run onefile` writes `dist/forest-test.html`.
 

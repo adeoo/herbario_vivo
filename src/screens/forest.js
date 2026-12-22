@@ -1,19 +1,20 @@
 // The forest: one big shared place to plant for ever.
 // Rules: src/forest/engine.js. Numbers: src/data/forest.js.
-// The world is a set of 5 x 5 lands drawn as normal page elements, moved and zoomed with one CSS transform.
+// The world is made of hexagon tiles (src/art/tiles.js), moved and zoomed with one CSS transform.
 import { icon } from '../ui/icons.js';
 import { t, L } from '../i18n.js';
 import { S } from '../state.js';
 import { plantById } from '../data/plants.js';
-import { FAMILY, FAMILY_ICON, LAND, BASKET, BOOK, animalById } from '../data/forest.js';
+import { FAMILY, FAMILY_ICON, BOOK, animalById } from '../data/forest.js';
 import * as E from '../forest/engine.js';
 import { loadForest, saveForest, nextDay, known } from '../forest/store.js';
 import { treeImg, treeLive } from '../art/index.js';
-import { ANIMAL_ART, rockArt } from '../art/draw.js';
+import { ANIMAL_ART } from '../art/draw.js';
+import { TW, TH, tilePos, tileAt, groundArt, cellArt } from '../art/tiles.js';
 import { esc, openModal, closeModal, modalOpen, ask, toast, confetti } from '../ui/dom.js';
 
-const CW = 60, CH = 52;                       // size of a square before zoom
-const LAND_ICON = { meadow: 'sun', river: 'waves', hills: 'mountains', oldwood: 'tree-evergreen' };
+const CALM = 150;                             // with more trees than this they stand still, so phones stay cool
+const LAND_ICON = { meadow: 'sun', river: 'waves', hills: 'mountains', lake: 'drop', oldwood: 'tree-evergreen' };
 export const KIND_ICON = { s: 'arrow-fat-lines-up', t: 'heart' };
 let cam = null;                               // remembered position and zoom
 let sel = null;                               // selected seed: { p, k }
@@ -49,47 +50,41 @@ export async function render(main) {
     q('collect').hidden = !gifts || !!sel;
     q('collect').innerHTML = `${icon('gift')} ${t('fo_collect', gifts)}`;
   };
-  const box = (x, y, w, h) => `left:${x * CW}px;top:${y * CH}px;width:${w * CW}px;height:${h * CH}px`;
+  let groundSig = '';
   const drawGround = () => {
-    const ready = E.canOpen(f);
-    let h = '';
-    for (const key of f.lands) {
-      const [lx, ly] = key.split(',').map(Number), type = E.landType(key);
-      h += `<div class="land ${type}" style="${box(lx * LAND, ly * LAND, LAND, LAND)}"></div>`;
-    }
-    for (const key of f.lands) {
-      const [lx, ly] = key.split(',').map(Number), type = E.landType(key);
-      if (type === 'river') h += river(lx, ly);
-      if (type === 'hills') for (let x = lx * LAND; x < (lx + 1) * LAND; x++) for (let y = ly * LAND; y < (ly + 1) * LAND; y++) if (E.terrain(x, y) === 'rock') h += `<div class="rock" style="${box(x, y, 1, 1)}">${rockArt()}</div>`;
-    }
-    for (const key of E.nextLands(f)) {
-      const [lx, ly] = key.split(',').map(Number), type = E.landType(key);
-      h += `<div class="land cloudy ${ready ? 'ready' : ''}" data-land="${key}" style="${box(lx * LAND, ly * LAND, LAND, LAND)}">${cloudArt}<span class="pill">${icon(ready ? 'island' : LAND_ICON[type])} ${t('fo_land_' + type)}</span></div>`;
-    }
-    q('ground').innerHTML = h;
+    const ready = E.canOpen(f), sig = f.lands.length + ':' + ready;
+    if (sig === groundSig) return;
+    groundSig = sig;
+    const next = E.nextLands(f);
+    q('ground').innerHTML = groundArt(f.lands, next, ready) + next.map(key => {
+      const [px, py] = tilePos(...E.landCentre(key)), type = E.landType(key);
+      return `<div class="landtag ${ready ? 'ready' : ''}" style="left:${px}px;top:${py}px">${icon(LAND_ICON[type], { label: t('fo_land_' + type) })}</div>`;
+    }).join('');
   };
   // Trees are redrawn one by one, so pictures never blink.
   const nodes = new Map();
   const drawThings = () => {
     const want = new Map();
-    const homeOf = new Map(f.homes.map(h => [h.t, h]));
+    const calm = f.trees.length > CALM, homeOf = new Map(f.homes.map(h => [h.t, h]));
     for (const tr of f.trees) {
-      const s = E.size(tr), h = homeOf.get(tr.id);
-      const w = tr.big ? 168 : tr.grown ? 88 : 62;
-      const cx = (tr.x + s / 2) * CW, base = (tr.y + s) * CH - (tr.big ? 20 : 12);
+      const h = homeOf.get(tr.id), at = E.cellsOf(tr).map(c => tilePos(...c)), w = tr.big ? 150 : tr.grown ? 78 : 54;
+      const cx = at.reduce((a, p) => a + p[0], 0) / at.length, low = Math.max(...at.map(p => p[1])), base = low + (tr.big ? 8 : 12);
       const badge = tr.k !== 'c' ? `<span class="kind ${tr.k}">${icon(KIND_ICON[tr.k])}</span>` : '';
       want.set('t' + tr.id, {
-        cls: `tree ${tr.big ? 'big' : ''} ${tr.grown ? '' : 'sprout'}`, id: tr.id, z: (tr.y + s) * 10,
+        cls: `tree ${tr.big ? 'big' : ''} ${tr.grown ? '' : 'sprout'}`, id: tr.id, z: Math.round(low),
         style: `left:${cx - w / 2}px;top:${base - w * 0.88}px;width:${w}px;height:${w}px`,
-        html: treeLive(tr.p, tr.big ? 'ancestral' : tr.grown ? 'florida' : 'broto', tr.id).replace('loading="lazy"', '') + (tr.air ? `<span class="airp">${airArt}</span>` : '') + badge
+        html: (calm ? treeImg : treeLive)(tr.p, tr.big ? 'ancestral' : tr.grown ? 'florida' : 'broto', tr.id).replace('loading="lazy"', '') + (tr.air ? `<span class="airp">${airArt}</span>` : '') + badge
       });
       if (h) want.set('a' + tr.id + h.a, {
-        cls: `critter ${h.gift ? 'gift' : ''}`, id: tr.id, z: (tr.y + s) * 10 + 5,
+        cls: `critter ${h.gift ? 'gift' : ''}`, id: tr.id, z: Math.round(low) + 5,
         style: `left:${cx + w * 0.12}px;top:${base - w * (tr.big ? 0.42 : 0.5)}px;width:${tr.big ? 54 : 44}px;height:${tr.big ? 54 : 44}px`,
         html: `<span class="cface">${ANIMAL_ART[h.a]()}</span>${h.gift ? `<span class="giftb">${icon('gift')}</span>` : ''}`
       });
     }
-    for (const s of sel ? [] : E.giantSpots(f)) want.set(`g${s.x},${s.y}`, { cls: 'gspot', giant: `${s.x},${s.y}`, z: 9000, style: `left:${(s.x + 1) * CW - 24}px;top:${(s.y + 1) * CH - 40}px`, html: `<button aria-label="${esc(t('fo_giant_yes'))}">${icon('sparkle')}</button>` });
+    for (const s of sel ? [] : E.giantSpots(f)) {
+      const at = E.cellsOf({ ...s, big: true }).map(c => tilePos(...c)), mid = i => at.reduce((a, p) => a + p[i], 0) / 3;
+      want.set(`g${s.x},${s.y},${s.tri}`, { cls: 'gspot', giant: `${s.x},${s.y},${s.tri}`, z: 90000, style: `left:${mid(0) - 24}px;top:${mid(1) - 38}px`, html: `<button aria-label="${esc(t('fo_giant_yes'))}">${icon('sparkle')}</button>` });
+    }
     for (const [k, n] of nodes) if (!want.has(k)) { n.el.remove(); nodes.delete(k); }
     for (const [k, w] of want) {
       let n = nodes.get(k);
@@ -98,7 +93,7 @@ export async function render(main) {
       if (!n) { n = { el: document.createElement('div') }; nodes.set(k, n); q('things').appendChild(n.el); if (drawn) n.el.classList.add('pop'); }
       const pop = n.el.classList.contains('pop');
       n.el.className = w.cls + (pop || (drawn && n.sig) ? ' pop' : '');
-      n.el.style.cssText = w.style + ';z-index:' + (w.z + 5000);
+      n.el.style.cssText = w.style + ';z-index:' + (w.z + 50000);
       n.el.innerHTML = w.html;
       if (w.id != null) n.el.dataset.t = w.id;
       if (w.giant) n.el.dataset.giant = w.giant;
@@ -109,7 +104,7 @@ export async function render(main) {
   const drawCells = () => {
     fw.classList.toggle('picking', !!sel && FAMILY[sel.p] !== 'air');
     const cells = sel ? E.hints(f, sel.p, sel.k) : [];
-    q('cells').innerHTML = cells.map(c => `<div class="cell ${c.animals > 0 ? 'good' : ''}" style="${box(c.x, c.y, 1, 1)}">${c.animals > 0 ? icon('paw-print') : ''}</div>`).join('');
+    q('cells').innerHTML = cells.length ? `<svg class="tiles" width="1" height="1" aria-hidden="true">${cells.map(c => cellArt(c.x, c.y, c.animals > 0)).join('')}</svg>` + cells.filter(c => c.animals > 0).map(c => { const [px, py] = tilePos(c.x, c.y); return `<span class="paw" style="left:${px}px;top:${py}px">${icon('paw-print')}</span>`; }).join('') : '';
     return cells.length;
   };
   const drawWish = () => {
@@ -160,7 +155,7 @@ export async function render(main) {
   // ---------- taps ----------
   const tap = (cx, cy, target) => {
     const r = fw.getBoundingClientRect();
-    const x = Math.floor((cx - r.left - cam.x) / cam.s / CW), y = Math.floor((cy - r.top - cam.y) / cam.s / CH);
+    const [x, y] = tileAt((cx - r.left - cam.x) / cam.s, (cy - r.top - cam.y) / cam.s);
     if (sel) {
       // an air plant goes on a tree: tapping anywhere on the tree's picture works too
       if (FAMILY[sel.p] === 'air' && !E.treeAt(f, x, y)) { const el = target.closest?.('[data-t]'), tr = el && f.trees.find(o => o.id === +el.dataset.t); if (tr) return put(tr.x, tr.y); }
@@ -183,11 +178,11 @@ export async function render(main) {
     if (!r) return toast(t('fo_bad'));
     after(r);
   };
-  const giant = async (x, y) => {
-    const s = E.giantSpots(f).find(o => o.x === x && o.y === y); if (!s) return;
+  const giant = async (x, y, tri) => {
+    const s = E.giantSpots(f).find(o => o.x === x && o.y === y && o.tri === tri); if (!s) return;
     const n = f.homes.filter(h => s.ids.includes(h.t)).length;
     if (!(await ask(`<h2>${t('fo_giant_t')}</h2><div class="sheetart">${treeImg(s.p, 'ancestral')}</div><p>${esc(t('fo_giant_p', plantName(s.p)))}</p>${n ? `<p>${icon('warning')} ${t('fo_giant_warn', n)}</p>` : ''}`, [{ t: t('fo_giant_yes'), v: 1, cls: 'y' }, { t: t('not_now'), v: 0 }]))) return;
-    const r = E.makeGiant(f, x, y); if (r) { confetti(); after(r); }
+    const r = E.makeGiant(f, x, y, tri); if (r) { confetti(); after(r); }
   };
   const treeSheet = async tr => {
     const home = f.homes.find(h => h.t === tr.id), fam = familyOf(tr.p, tr.k), nm = tr.big ? t('fo_giant', plantName(tr.p)) : plantName(tr.p);
@@ -208,7 +203,7 @@ export async function render(main) {
     if (!v) return;
     const r = E.openLand(f, key); if (!r) return;
     confetti(); after(r);
-    const [lx, ly] = key.split(',').map(Number); lookAt((lx + 0.5) * LAND, (ly + 0.5) * LAND);
+    lookAt(...tilePos(...E.landCentre(key)));
   };
   const bookSheet = () => {
     const count = a => f.homes.filter(h => h.a === a).length;
@@ -219,24 +214,24 @@ export async function render(main) {
 
   // ---------- camera: drag, pinch, wheel ----------
   const apply = () => { fc.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`; fc.style.setProperty('--k', Math.min(2.2, 1 / cam.s)); };
-  const bounds = () => {
-    const ks = f.lands.map(k => k.split(',').map(Number)), xs = ks.map(k => k[0]), ys = ks.map(k => k[1]);
-    return { x0: Math.min(...xs) * LAND * CW, x1: (Math.max(...xs) + 1) * LAND * CW, y0: Math.min(...ys) * LAND * CH, y1: (Math.max(...ys) + 1) * LAND * CH };
+  const bounds = (lands = f.lands) => {
+    const at = lands.map(k => tilePos(...E.landCentre(k))), xs = at.map(p => p[0]), ys = at.map(p => p[1]);
+    return { x0: Math.min(...xs) - TW * 1.5, x1: Math.max(...xs) + TW * 1.5, y0: Math.min(...ys) - TH * 1.7, y1: Math.max(...ys) + TH * 1.7 };
   };
   const clamp = () => {
     const W = fw.clientWidth, H = fw.clientHeight, b = bounds();
-    cam.s = Math.max(0.3, Math.min(2.2, cam.s));
+    cam.s = Math.max(0.2, Math.min(2.2, cam.s));
     cam.x = Math.min(W * 0.7 - b.x0 * cam.s, Math.max(W * 0.3 - b.x1 * cam.s, cam.x));
     cam.y = Math.min(H * 0.7 - b.y0 * cam.s, Math.max(H * 0.3 - b.y1 * cam.s, cam.y));
     apply();
   };
-  const lookAt = (x, y, s = cam.s) => { cam.s = s; cam.x = fw.clientWidth / 2 - x * CW * s; cam.y = fw.clientHeight / 2 - y * CH * s; clamp(); };
-  const zoomAt = (k, px = fw.clientWidth / 2, py = fw.clientHeight / 2) => { const s = Math.max(0.3, Math.min(2.2, cam.s * k)), r = s / cam.s; cam.x = px - (px - cam.x) * r; cam.y = py - (py - cam.y) * r; cam.s = s; clamp(); };
-  // the first land in the middle, clear of the zoom buttons on the right
+  const lookAt = (x, y, s = cam.s) => { cam.s = s; cam.x = fw.clientWidth / 2 - x * s; cam.y = fw.clientHeight / 2 - y * s; clamp(); };
+  const zoomAt = (k, px = fw.clientWidth / 2, py = fw.clientHeight / 2) => { const s = Math.max(0.2, Math.min(2.2, cam.s * k)), r = s / cam.s; cam.x = px - (px - cam.x) * r; cam.y = py - (py - cam.y) * r; cam.s = s; clamp(); };
+  // the first three pieces of land in the middle, under the top row
   const middle = () => {
-    lookAt(LAND / 2, LAND / 2 - 0.55, Math.min(1.3, (fw.clientWidth - 76) / (LAND * CW), fw.clientHeight / (LAND * CH * 1.12)));
-    cam.y = Math.min(cam.y, 104);   // tall phones: keep the land just under the top row
-    cam.x -= Math.max(0, 30 - (fw.clientWidth - 76 - LAND * CW * cam.s) / 2); clamp();
+    const b = bounds(f.lands.slice(0, 3)), top = 66;
+    lookAt((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, Math.min(1.35, (fw.clientWidth - 76) / (b.x1 - b.x0), (fw.clientHeight - top - 20) / (b.y1 - b.y0)));
+    cam.y += top / 2 - 6; cam.x -= 26; clamp();   // clear of the zoom buttons on the right
   };
 
   const pts = new Map(); let moved = 0, startTarget = null, dist = 0;
@@ -273,20 +268,10 @@ export async function render(main) {
 
   draw();
   cam ? clamp() : ((cam = { x: 0, y: 0, s: 1 }), middle());
-  if (f.date !== E.dateKey()) morning();
+  if (f.date < E.dateKey()) morning();   // only forward: turning the phone's clock back gives nothing
   return () => cleanup?.();
 }
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-// The river is one smooth line through its squares, so it joins up from land to land.
-function river(lx, ly) {
-  const pts = [];
-  for (let y = ly * LAND - 1; y <= (ly + 1) * LAND; y++) pts.push([(E.riverX(y) - lx * LAND + 0.5) * CW, (y - ly * LAND + 0.5) * CH]);
-  let d = `M${pts[0]}`;
-  for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]], m = (a[1] + b[1]) / 2; d += ` C${a[0]},${m} ${b[0]},${m} ${b}`; }
-  const w = LAND * CW, h = LAND * CH;
-  return `<svg class="river" style="left:${lx * LAND * CW}px;top:${ly * LAND * CH}px" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${d}" fill="none" stroke="#e3cf97" stroke-width="52"/><path d="${d}" fill="none" stroke="#7fd0d6" stroke-width="42"/><path d="${d}" fill="none" stroke="#c4eeee" stroke-width="4" stroke-dasharray="16 26" stroke-linecap="round"/></svg>`;
-}
-const cloudArt = `<svg class="cl" viewBox="0 0 300 200" aria-hidden="true"><path d="M60 170 a44 44 0 0 1 -6 -86 a56 56 0 0 1 100 -34 a50 50 0 0 1 84 34 a43 43 0 0 1 2 86 Z" fill="#fff"/></svg>`;
 const airArt = `<svg viewBox="0 0 60 60" aria-hidden="true">${[-60, -35, 35, 60].map(a => `<path d="M30 52 Q${30 + a * 0.3} 34 ${30 + a * 0.42} 26" fill="none" stroke="#2b2b2b" stroke-width="8" stroke-linecap="round"/><path d="M30 52 Q${30 + a * 0.3} 34 ${30 + a * 0.42} 26" fill="none" stroke="#a9cdb4" stroke-width="5" stroke-linecap="round"/>`).join('')}<path d="M30 52 L21 28 L30 6 L39 28Z" fill="#ff5d9e" stroke="#2b2b2b" stroke-width="2.5" stroke-linejoin="round"/></svg>`;

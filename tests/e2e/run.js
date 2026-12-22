@@ -33,9 +33,9 @@ const shot = async name => { await page.waitForTimeout(500); await page.screensh
 const step = async (name, fn) => { try { await fn(); console.log('✔', name); } catch (e) { console.log('✘', name, '\n   ', e.message.split('\n')[0]); problems.push(name + ': ' + e.message.split('\n')[0]); await shot('FAIL-' + name.replace(/\W+/g, '_')); await page.evaluate(() => document.getElementById('modal').classList.remove('on')); } };
 const noOverflow = async () => { const w = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); assert.ok(w[0] <= w[1] + 1, `page is wider than the screen (${w[0]} > ${w[1]})`); };
 const F = () => page.evaluate(() => JSON.parse(JSON.stringify(window.HV.S.forest)));
-// a real tap in the middle of a square
+// a real tap in the middle of a tile
 const tapSq = async (x, y) => {
-  const p = await page.evaluate(([x, y]) => { const c = document.getElementById('fc'), r = document.getElementById('fw').getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(c).transform); return [r.left + m.e + (x + 0.5) * 60 * m.a, r.top + m.f + (y + 0.6) * 52 * m.a]; }, [x, y]);
+  const p = await page.evaluate(([x, y]) => { const c = document.getElementById('fc'), r = document.getElementById('fw').getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(c).transform); return [r.left + m.e + 60 * (x + y / 2) * m.a, r.top + m.f + 42 * y * m.a]; }, [x, y]);
   await page.touchscreen.tap(...p); await page.waitForTimeout(120);
 };
 const seed = k => page.locator(`[data-seed="${k}"]`).tap();
@@ -52,19 +52,22 @@ await step('starts without an account, with a short tutorial', async () => {
   await page.waitForSelector('.seed'); await shot('forest-start'); await noOverflow();
   assert.equal(await page.locator('.seed').count(), 4);
 });
+await step('closed land explains itself', async () => {
+  await tapSq(3, -2); await page.waitForSelector('#modal.on'); await shot('land-closed'); assert.equal(await page.locator('#mbox [data-k]').count(), 1, 'only a close button'); await ok();
+});
 await step('plant 3 fruit trees side by side: the third shows a paw', async () => {
   await seed('pitanga:c'); await tapSq(0, 0); await tapSq(1, 0);
   assert.ok(await page.locator('.cell.good').count() > 0); await shot('paw-hint');
   await tapSq(9, 9); assert.equal((await F()).trees.length, 2, 'tap outside plants nothing');
-  await tapSq(1, 1); assert.equal((await F()).trees.length, 3); await shot('sprouts');
+  await tapSq(0, 1); assert.equal((await F()).trees.length, 3); await shot('sprouts');
 });
 await step('next day: they grow and the thrush moves in', async () => {
   await nextDay(); await page.waitForSelector('#modal.on .animal-big'); await shot('new-animal'); await ok();
   assert.equal((await F()).homes.length, 1);
 });
 await step('strong seeds grow at once; honey grows a sprout', async () => {
-  await seed('quaresmeira:s'); await tapSq(3, 3); await tapSq(4, 3); assert.ok((await F()).trees.at(-1).grown);
-  await tapSq(3, 4); await ok(); assert.ok((await F()).seen.includes('jatai'));
+  await seed('quaresmeira:s'); await tapSq(-2, 3); await tapSq(-1, 1); assert.ok((await F()).trees.at(-1).grown);
+  await tapSq(-1, 2); await ok(); assert.ok((await F()).seen.includes('tatu'));
   await seed('ipe-amarelo:c'); await tapSq(0, 3); await seed('ipe-amarelo:c'); await tapSq(0, 3); await shot('tree-sheet');
   const h = (await F()).honey; await page.locator('#mbox [data-k]').first().tap(); await page.waitForTimeout(200); await ok();
   const f = await F(); assert.equal(f.honey, h - 1); assert.ok(f.trees.at(-1).grown);
@@ -82,29 +85,28 @@ await step('pretend walks: one, both, together, and an air plant', async () => {
   await page.locator('#te-walk').tap(); await shot('pretend-walk'); await page.locator('#cl').tap();
   await walk('paineira', 'both'); await walk('paineira', 'partner'); await walk('cravo-do-mato', 'me'); await walk('embauba', 'together');
   const f = await F(); assert.equal(f.bag['paineira:c'], 3); assert.equal(f.bag['paineira:s'], 3); assert.equal(f.bag['embauba:t'], 3); await shot('basket');
-  await seed('cravo-do-mato:c'); await shot('air-plant-pick'); await tapSq(3, 3); await ok(); assert.equal((await F()).trees.find(t => t.x === 3 && t.y === 3).air, 'cravo-do-mato');
+  await seed('cravo-do-mato:c'); await shot('air-plant-pick'); await tapSq(-1, 2); await ok(); assert.equal((await F()).trees.find(t => t.x === -1 && t.y === 2).air, 'cravo-do-mato');
   await page.locator('.seed.on').tap();
 });
-await step('four of a kind become a giant', async () => {
-  await seed('paineira:s'); await tapSq(2, 1); await tapSq(3, 1); await tapSq(2, 2); await ok();
-  await seed('paineira:c'); await tapSq(3, 2); await ok(); await page.locator('.seed.on').tap(); await nextDay(); await ok();
+await step('three of a kind become a giant', async () => {
+  await seed('paineira:s'); await tapSq(1, 1); await tapSq(1, 2); await ok();
+  await seed('paineira:c'); await tapSq(0, 2); await ok(); await page.locator('.seed.on').tap(); await nextDay(); await ok();
   await page.locator('[data-giant]').first().tap(); await page.waitForTimeout(200); await shot('giant-question');
   await page.locator('#mbox [data-k]').first().tap(); await page.waitForTimeout(400); await ok(); await shot('giant');
   assert.equal((await F()).trees.filter(t => t.big).length, 1);
 });
-await step('new land: closed land explains itself, ready land opens', async () => {
-  await page.evaluate(() => { const f = window.HV.S.forest; for (let x = 0; x < 5; x++) for (const y of [3, 4]) if (!f.trees.some(t => t.x === x && t.y === y)) f.trees.push({ id: f.nextId++, x, y, p: x % 2 ? 'jeriva' : 'aroeira', k: 'c', grown: true }); window.HV.route(); });
+await step('new land: ready land opens', async () => {
+  await page.evaluate(() => { const f = window.HV.S.forest; f.found.push(...Array.from({ length: 12 }, () => ({ p: 'pitanga', k: 'c' }))); for (const [x, y] of [[-1, 0], [0, -1], [2, 0], [-1, 4], [-2, 4]]) if (!f.trees.some(t => t.x === x && t.y === y)) f.trees.push({ id: f.nextId++, x, y, p: x % 2 ? 'jeriva' : 'aroeira', k: 'c', grown: true }); window.HV.route(); });
   await page.waitForTimeout(400); await page.locator('#fout').tap(); await page.locator('#fout').tap(); await page.waitForTimeout(200); await shot('land-ready');
-  await tapSq(5.5, 2); await shot('land-sheet'); await page.locator('#mbox [data-k]').first().tap(); await page.waitForTimeout(400); await ok();
-  await page.waitForTimeout(2800); await shot('river-open'); assert.deepEqual((await F()).lands, ['0,0', '1,0']);
-  await page.locator('#fmid').tap(); await page.locator('#fout').tap(); await tapSq(2, -1); await page.waitForSelector('#modal.on'); await shot('land-closed'); await ok();
+  await tapSq(3, -2); await shot('land-sheet'); await page.locator('#mbox [data-k]').first().tap(); await page.waitForTimeout(400); await ok();
+  await page.waitForTimeout(2800); await shot('hills-open'); assert.deepEqual((await F()).lands, ['0,0', '1,0', '0,1', '1,-1']);
 });
 await step('drag moves the forest without planting or opening anything', async () => {
   const before = await F(), a = await page.evaluate(() => document.getElementById('fc').style.transform);
   await page.evaluate(() => { const w = document.getElementById('fw'), r = w.getBoundingClientRect(), ev = (k, x, y) => w.dispatchEvent(new PointerEvent(k, { pointerId: 5, clientX: r.left + x, clientY: r.top + y, bubbles: true })); ev('pointerdown', 100, 100); for (let i = 1; i < 8; i++) ev('pointermove', 100 - i * 8, 100 + i * 5); ev('pointerup', 44, 135); });
   assert.notEqual(await page.evaluate(() => document.getElementById('fc').style.transform), a); assert.equal((await F()).trees.length, before.trees.length); assert.equal(await page.locator('#modal.on').count(), 0);
 });
-await step('animal book', async () => { await page.locator('#book').tap(); await page.waitForSelector('.abook'); await shot('animal-book'); assert.equal(await page.locator('.abrow').count(), 9); await noOverflow(); await page.locator('#cl').tap(); });
+await step('animal book', async () => { await page.locator('#book').tap(); await page.waitForSelector('.abook'); await shot('animal-book'); assert.equal(await page.locator('.abrow').count(), 12); await noOverflow(); await page.locator('#cl').tap(); });
 await step('everything is still there after closing the game', async () => { const a = await F(); await page.reload(); await page.waitForSelector('.tray'); const b = await F(); assert.equal(b.trees.length, a.trees.length); assert.deepEqual(b.bag, a.bag); assert.equal(b.day, a.day); });
 await step('map diary: small trees where they were found, and what is missing', async () => {
   await page.locator('a[href="#/map"]').tap(); await page.waitForSelector('.pin'); await page.waitForTimeout(file ? 1500 : 4000); await shot('map'); await noOverflow();
