@@ -395,6 +395,8 @@ export const treesOf = (f, p) => f.found.reduce((n, o) => n + (o.p === p), 0);
 export const owned = f => [...new Set(f.found.map(o => o.p))];
 // 0 no card, 1 Sprout, 2 Bloom, 3 Ancestral
 export function level(f, p) { const n = treesOf(f, p), [b, a] = D.LEVELS[D.FREQ[p]]; return !n ? 0 : n >= a ? 3 : n >= b ? 2 : 1; }
+// The Dupla card of a plant: opens the first time the two of you find that plant together.
+export const hasDupla = (f, p) => f.found.some(o => o.p === p && o.k.includes('t'));
 export function levelGoal(f, p) { const l = level(f, p); return l === 3 ? null : { n: treesOf(f, p), goal: D.LEVELS[D.FREQ[p]][l === 2 ? 1 : 0], next: l === 2 ? 3 : 2 }; }
 // Surprise seeds come only from these plants: the walking deck, or every plant you know. Never a rare plant.
 export function pool(f) {
@@ -495,6 +497,7 @@ function claimTree(f, o) {
   const pay = (k, n) => { const x = D.isRare(p) ? 1 : n; addSeed(f, p, k, x); r.kind = k; r.n += x; };
   const now = level(f, p);
   if (!tree.k.includes(kind)) {
+    if (kind === 't' && !hasDupla(f, p)) r.dupla = true;
     tree.k += kind; r.why = isNew ? 'new' : kind === 't' ? 'together' : 'both';
     const twice = isNew && !D.isRare(p) && (f.once.finds || 0) < D.DOUBLE_FINDS; if (twice) f.once.finds = (f.once.finds || 0) + 1;
     pay(kind, (D.SEEDS[kind] + (now >= 2 ? D.BLOOM_BONUS : 0)) * (twice ? 2 : 1)); tree.last = day;

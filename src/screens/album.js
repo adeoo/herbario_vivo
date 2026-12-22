@@ -8,7 +8,7 @@ import { S, me, refresh, saveCache, initial, myName, partnerName } from '../stat
 import * as E from '../forest/engine.js';
 import { loadForest, act, today } from '../forest/store.js';
 import { header } from '../main.js';
-import { tile, bigCard, zoneName } from '../ui/card.js';
+import { tile, bigCard, duplaCard, zoneName } from '../ui/card.js';
 import { otherName } from '../ui/result.js';
 import { plantFile } from '../art/index.js';
 import { esc, confirmBox, toast, errText, fmtDate } from '../ui/dom.js';
@@ -62,6 +62,7 @@ function detail(main, id) {
   main.innerHTML = `<header class="top"><a class="iconbtn" href="#/album" aria-label="${t('back')}" style="display:flex;align-items:center;text-decoration:none;color:inherit">${icon('caret-left')}</a><div class="ttl"><h1>${esc(L(p.name))}</h1><small>${esc(p.sci)}</small></div></header>
     ${bigCard(id)}
     <div class="stack" style="margin-top:16px">
+    ${found ? duplaCard(id) : ''}
     ${found ? `<div class="box"><h3>${icon('cards')} ${t('al_deck')} ${f.deck.length}/${E.DECK}</h3><p class="muted">${isRare(id) ? `${t('al_deck_rare')} ${t('al_rare_p')}` : t('al_deck_p') + (l > 1 ? ' ' + t('al_bloom_p') : '')}</p>${isRare(id) ? '' : `<button class="btn sm" id="deck" style="margin-top:10px">${t(inDeck ? 'al_deck_out' : 'al_deck_in')}</button>`}</div>` : ''}
     ${!found ? `<div class="box yel"><h3>${icon('magnifying-glass')} ${t('card_unknown_p')}</h3><p>${esc(L(p.hint))}</p></div>` : `<div class="box green"><h3>${icon('magnifying-glass')} ${t('card_hint')}</h3><p>${esc(L(p.hint))}</p></div><div class="box yel"><h3>${icon('lightbulb')} ${t('card_fact')}</h3><p>${esc(L(p.fact))}</p></div>`}
     <div class="box">${season(p)}</div>

@@ -83,7 +83,7 @@ await step('an opossum tries the tree for some nights; honey makes it faster', a
 await step('pretend walks: one, both, together', async () => {
   await page.locator('#te-walk').tap(); await shot('pretend-walk'); await page.locator('#cl').tap();
   await page.locator('#te-walk').tap(); await page.locator('[data-w="paineira"]').tap(); await shot('pretend-who'); await noOverflow(); await page.locator('[data-stage="fl"]').tap(); await page.locator('[data-who="both"]').tap(); await page.waitForSelector('#modal.on .bigcard'); await shot('walk-result'); await ok();
-  await walk('embauba', 'together'); await walk('jeriva', 'partner'); await walk('paineira', 'partner');
+  await walk('embauba', 'together'); assert.ok(await page.evaluate(async () => (await import('./src/forest/engine.js')).hasDupla(window.HV.S.forest, 'embauba'))); await walk('jeriva', 'partner'); await walk('paineira', 'partner');
   const f = await F(); assert.equal(f.bag['paineira:s'], 2); assert.equal(f.bag['paineira:c'], 6 + 3); assert.equal(f.bag['embauba:t'], 4); assert.ok(f.pages.paineira.st.fl); await shot('basket');
 });
 await step('plants without a card: traveller, sleeping page, mystery', async () => {

@@ -7,7 +7,7 @@ import { stampsOf, STAGE_ICON } from '../data/seasons.js';
 import { ZONES } from '../data/zones.js';
 import { S, me, myName, partnerName, initial, plantInfo } from '../state.js';
 import * as E from '../forest/engine.js';
-import { plantImg, plantScene } from '../art/index.js';
+import { hasScene, plantImg, plantScene } from '../art/index.js';
 import { silhouette } from '../art/draw.js';
 import { esc } from './dom.js';
 
@@ -37,4 +37,13 @@ export function bigCard(id) {
     <div class="stamps" aria-label="${t('al_stamps')}">${stampsOf(id).map(s => `<span class="stamp ${page.st[s] ? 'on' : ''}">${icon(STAGE_ICON[s])}${t('st_' + s)}</span>`).join('')}</div>
     ${goal ? `<div class="bar"><i style="width:${(100 * goal.n) / goal.goal}%"></i></div>` : ''}
     <div class="foot">${who}<span>${goal ? esc(t('al_next', goal.n, goal.goal, levelName(goal.next))) : t('al_top')}</span><span class="grow"></span><span class="muted">${isRare(id) ? icon('crown-simple') + ' ' : ''}${t('fq_' + FREQ[id])}</span></div></div>`;
+}
+
+// The fourth card of every plant. Its picture stays a secret until the pair has found the plant together.
+export function duplaCard(id) {
+  const p = plantById[id], open = E.hasDupla(S.forest, id), painted = open && hasScene(id, 'dupla');
+  return `<div class="bigcard dupla ${painted ? '' : 'shut'}">
+    <div class="hd"><h2>${esc(p.short)}</h2><span class="stage dupla">${icon('heart')} ${t('du_name')}</span></div>
+    <div class="pic">${painted ? plantScene(id, 'dupla') : plantImg(id)}</div>
+    <p class="b" style="margin-top:8px">${t(painted ? 'du_open_p' : open ? 'du_ink_p' : 'du_shut_p')}</p></div>`;
 }

@@ -122,6 +122,9 @@ main.full { padding: 0; }
 .bigcard { border: var(--b); border-radius: 22px; padding: 10px; background: var(--paper); box-shadow: var(--sh); position: relative; max-width: 340px; margin: 0 auto; }
 .bigcard.broto { border-color: #2e7d32; background: #fbfff4; } .bigcard.florida { border-color: #8e5bd6; background: #fdf8ff; } .bigcard.ancestral { border-color: var(--gold); background: #fffbe8; }
 .bigcard.semente { border-color: #9e9e9e; background: #f2f0ec; }
+/* the Dupla card: terracotta frame; its picture is only a shadow until the pair finds the plant together */
+.bigcard.dupla { border-color: #cf6a45; background: #fff6ef; } .bigcard.dupla .pic { background: linear-gradient(#ffe6d2, #ffd2b4); } .stage.dupla { background: #b9552f; color: #fff; display: inline-flex; align-items: center; gap: 4px; } .stage.dupla .ic { width: 16px; height: 16px; }
+.bigcard.shut .pic img { filter: brightness(0) opacity(.16); }
 .bigcard .hd { display: flex; align-items: center; gap: 6px; }
 .bigcard .hd h2 { flex: 1; font-size: 24px; }
 .bigcard .ribbon + .hd h2 { padding-left: 40px; }
