@@ -374,7 +374,7 @@ export function newDay(f, today = addDays(f.date, 1), rnd = Math.random) {
   for (const h of f.homes) h.gift = false;
   for (const a of ANIMALS) { const kin = f.homes.filter(h => h.a === a.id && !r.came.includes(h) && isHome(h)); if (kin.length) kin[f.day % kin.length].gift = true; }
   const wind = oneOf(pool(f), rnd); if (wind) addSeed(f, wind);
-  const week = endWeek(f), letter = nights >= D.AWAY_DAYS && f.day > 8 ? { away: true } : D.LETTERS[f.day] && !f.once['l' + f.day] ? { day: f.day } : null;
+  const week = endWeek(f, rnd), letter = nights >= D.AWAY_DAYS && f.day > 8 ? { away: true } : D.LETTERS[f.day] && !f.once['l' + f.day] ? { day: f.day } : null;
   if (letter?.away) letter.seeds = Array.from({ length: D.AWAY_SEEDS }, () => { const p = oneOf(pool(f), rnd); addSeed(f, p); return p; });
   if (letter?.day) { const [p, k, n] = D.LETTERS[f.day]; f.once['l' + f.day] = 1; addSeed(f, p, k, n); Object.assign(letter, { p, k, n }); }
   let hint = false;
@@ -456,7 +456,7 @@ export function takeWeek(f, rnd = Math.random) {
   return { honey: D.WEEK_HONEY, p };
 }
 // A finished wish is never lost: if you forgot to take the reward, it comes with the new week.
-function endWeek(f) { if (Math.floor((f.day - 1) / 7) === f.week.n) return null; const r = takeWeek(f); newWeek(f); return { reward: r }; }
+function endWeek(f, rnd) { if (Math.floor((f.day - 1) / 7) === f.week.n) return null; const r = takeWeek(f, rnd); newWeek(f); return { reward: r }; }
 
 // ---------- real finds -> trees, seeds, stamps ----------
 const near = (a, b) => a.lat != null && b.lat != null && distKm(a.lat, a.lng, b.lat, b.lng) < Math.max(SAME_TREE_KM, Math.min(0.15, (b.acc || 0) / 1000));

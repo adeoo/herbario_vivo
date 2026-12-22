@@ -8,10 +8,10 @@ import { OTHERS, otherById } from '../data/others.js';
 import { STAGE_ICON, stampsOf } from '../data/seasons.js';
 import { PARKS, zoneFor } from '../data/zones.js';
 import { plantImg } from '../art/index.js';
-import { ask, openModal, closeModal, esc, confirmBox } from '../ui/dom.js';
+import { ask, openModal, closeModal, esc, confirmBox, toast, errText } from '../ui/dom.js';
 import { resultHtml, otherName } from '../ui/result.js';
 import { route } from '../main.js';
-import { loadForest, today } from './store.js';
+import { loadForest, today, isShared, restartForest } from './store.js';
 
 const PLAYERS = ['Adel', 'Carol'];
 export const startTest = () => S.api.startTest(PLAYERS);
@@ -45,7 +45,8 @@ function pickWalk() {
 }
 function pickWho(plant) {
   let stage = 'le';
-  const opts = [['me', t('te_me'), 'c'], ['partner', t('te_partner', partnerName()), 'c'], ['both', t('te_both'), 's'], ['together', t('te_together'), 't']];
+  // in a shared forest the partner's finds come from the partner's own phone
+  const opts = [['me', t('te_me'), 'c'], ['partner', t('te_partner', partnerName()), 'c'], ['both', t('te_both'), 's'], ['together', t('te_together'), 't']].slice(0, isShared() ? 1 : 4);
   openModal(`<h2>${esc(L(plantById[plant].name))}</h2>${stagePick(plant)}<p class="b" style="margin-top:14px">${t('te_who')}</p>
     <div class="btns" style="margin-top:6px">${opts.map(([k, l, s]) => `<button class="btn whobtn" data-who="${k}"><span>${esc(l)}</span><small>${t('di_kinds')}: ${t('fo_kind_' + s)}</small></button>`).join('')}<button class="btn ghost" id="cl">${t('cancel')}</button></div>`, { onClose: () => {} });
   document.getElementById('cl').onclick = closeModal;
@@ -64,7 +65,8 @@ async function found(o) {
 }
 
 export async function resetTest() {
-  if (!(await confirmBox(`<h2>${t('te_reset')}</h2><p>${t('te_reset_p')}</p>`, t('te_reset_yes')))) return;
-  S.api._reset(); S.forest = null;
+  if (!(await confirmBox(`<h2>${t('te_reset')}</h2><p>${t(isShared() ? 'te_reset_two' : 'te_reset_p')}</p>`, t('te_reset_yes')))) return;
+  if (isShared()) { try { await restartForest(); } catch (e) { return toast(errText(e)); } } else S.api._reset();
+  S.forest = null;
   location.hash = ''; location.reload();
 }

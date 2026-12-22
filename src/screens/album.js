@@ -6,7 +6,7 @@ import { otherById } from '../data/others.js';
 import { isRare } from '../data/forest.js';
 import { S, me, refresh, saveCache, initial, myName, partnerName } from '../state.js';
 import * as E from '../forest/engine.js';
-import { loadForest, saveForest, today } from '../forest/store.js';
+import { loadForest, act, today } from '../forest/store.js';
 import { header } from '../main.js';
 import { tile, bigCard, zoneName } from '../ui/card.js';
 import { otherName } from '../ui/result.js';
@@ -69,7 +69,7 @@ function detail(main, id) {
       <div style="margin-top:8px">${myFinds.map(q => `<div class="row" style="font-size:13px;border-top:2px dashed #ddd;padding:6px 0"><span class="av sm ${q.user_id === me() ? 'me' : 'pa'}">${esc(initial(q.user_id === me() ? myName() : partnerName()))}</span><span class="grow">${esc(fmtDate(q.day ? q.day + 'T12:00' : q.created_at, getLang()))} · ${esc(zoneName(q.zone) || '—')}${q.together ? ' · ' + icon('heart', { label: 'Dupla' }) : ''}${q.note ? ` · “${esc(q.note)}”` : ''}</span>${q.user_id === me() ? `<button class="link danger iconlink" data-del="${esc(q.id)}" aria-label="${t('delete_find')}">${icon('trash')}</button>` : ''}</div>`).join('')}</div></div>` : ''}
     </div>`;
   const deck = main.querySelector('#deck');
-  if (deck) deck.onclick = () => { if (!E.toggleDeck(f, id)) return toast(t('al_deck_full')); saveForest(); const y = scrollY; detail(main, id); scrollTo(0, y); };
+  if (deck) deck.onclick = () => { if (!act('deck', id, !inDeck)) return toast(t('al_deck_full')); const y = scrollY; detail(main, id); scrollTo(0, y); };
   main.querySelectorAll('[data-del]').forEach(b => (b.onclick = async () => {
     if (!(await confirmBox(`<h2>${t('delete_find')}</h2><p>${t('delete_q')}</p>`, t('delete_find')))) return;
     try { await S.api.deleteFind(b.dataset.del); await refresh(['finds']); saveCache(); detail(main, id); } catch (e) { toast(errText(e)); }

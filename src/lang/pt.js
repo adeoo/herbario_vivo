@@ -17,6 +17,7 @@ export default {
   err_bad_login: 'E-mail ou senha não conferem.', err_exists: 'Esse e-mail já tem conta. Tente entrar.',
   err_bad_email: 'Confira o e-mail.', err_bad_name: 'Digite seu nome.',
   err_weak_password: 'A senha precisa de pelo menos 6 caracteres.', err_not_confirmed: 'Abra primeiro o link de confirmação no seu e-mail.',
+  auth_same: 'Use o mesmo e-mail e senha do jogo de verdade.', err_pair_live: 'Convide sua parceria primeiro no jogo de verdade. Aí esta floresta também fica dividida.',
   err_offline: 'Sem internet agora. Tente daqui a pouco.', err_generic: 'Algo deu errado. Tente de novo.',
   err_self_invite: 'Esse é o seu próprio e-mail', err_already_paired: 'Você já tem uma parceria.', err_invite_not_found: 'Esse convite não está mais disponível.',
 
@@ -218,7 +219,7 @@ export default {
   fo_wish: 'quer', fo_wish_done: 'Todos os bichos deste capítulo já moram aqui!', fo_wish_all: 'Todos os bichos moram aqui. Que floresta!',
   fo_wish_stay: n => `está testando a floresta. Mais ${n} ${n === 1 ? 'noite' : 'noites'} e fica de vez.`,
   fo_pick: 'Toque em um espaço brilhando para plantar.', fo_pick_air: 'Toque em uma árvore brilhando para colocar em cima.', fo_pick_anc: 'Precisa de 3 espaços livres que se encostam. Toque em um brilhando.',
-  fo_pick_none: 'Não há espaço livre para esta.', fo_paw: 'Patinha = vem um bicho', fo_bad: 'Escolha um espaço brilhando',
+  fo_pick_none: 'Não há espaço livre para esta.', fo_paw: 'Patinha = vem um bicho', fo_bad: 'Escolha um espaço brilhando', fo_lost: 'Sua parceria foi mais rápida desta vez.',
   fo_empty: 'Acabaram as sementes. Amanhã chegam presentes, ou saia para passear.',
   fo_fam_fruit: 'Árvore de fruta', fo_fam_flower: 'Árvore de flor', fo_fam_air: 'Planta do ar', fo_fam_twin: 'Árvore de fruta e flor',
   fo_kind_c: 'Comum', fo_kind_s: 'Forte', fo_kind_t: 'Gêmea', fo_kind_a: 'Ancestral',
@@ -327,5 +328,6 @@ export default {
   te_me: 'Só eu', te_partner: n => `Só ${n}`, te_both: 'Os dois, em dias diferentes', te_together: 'Os dois, juntos',
   te_stage: 'O que a foto mostra?', te_stage_p: 'No jogo de verdade, o Pl@ntNet vê isso sozinho.',
   te_date: d => `Para o jogo, hoje é ${d}`,
+  te_reset_two: 'Vocês dois recomeçam com uma floresta nova e sem achados.',
   te_reset: 'Recomeçar o teste', te_reset_p: 'Isto apaga a floresta de teste e os achados neste celular. Não dá para desfazer.', te_reset_yes: 'Apagar floresta de teste',
 };

@@ -19,6 +19,7 @@ export default {
   err_bad_login: 'Email or password doesn’t match.', err_exists: 'That email already has an account. Try signing in.',
   err_bad_email: 'Please check the email address.', err_bad_name: 'Please type your name.',
   err_weak_password: 'Password needs at least 6 characters.', err_not_confirmed: 'Please open the confirmation link in your email first.',
+  auth_same: 'Use the same email and password as in the live game.', err_pair_live: 'Invite your partner in the live game first. Then this forest is shared too.',
   err_offline: 'No internet right now. Try again in a moment.', err_generic: 'Something went wrong. Please try again.',
   err_self_invite: 'That’s your own email', err_already_paired: 'You already have a partner.', err_invite_not_found: 'This invite is no longer available.',
 
@@ -224,7 +225,7 @@ export default {
   fo_wish: 'wants', fo_wish_done: 'Every animal of this chapter has moved in!', fo_wish_all: 'Every animal has moved in. What a forest!',
   fo_wish_stay: n => `is trying your forest. ${n} more ${n === 1 ? 'night' : 'nights'} and it stays.`,
   fo_pick: 'Tap a glowing tile to plant.', fo_pick_air: 'Tap a glowing tree to put it on top.', fo_pick_anc: 'Needs 3 free tiles that touch. Tap a glowing one.',
-  fo_pick_none: 'No free tile for this one.', fo_paw: 'Paw = an animal will come', fo_bad: 'Choose a glowing tile',
+  fo_pick_none: 'No free tile for this one.', fo_paw: 'Paw = an animal will come', fo_bad: 'Choose a glowing tile', fo_lost: 'Your partner’s hands were faster this time.',
   fo_empty: 'No seeds left. Gifts come tomorrow, or go for a walk.',
   fo_fam_fruit: 'Fruit tree', fo_fam_flower: 'Flower tree', fo_fam_air: 'Air plant', fo_fam_twin: 'Fruit and flower tree',
   fo_kind_c: 'Common', fo_kind_s: 'Strong', fo_kind_t: 'Twin', fo_kind_a: 'Ancestral',
@@ -333,6 +334,7 @@ export default {
   te_me: 'Only me', te_partner: n => `Only ${n}`, te_both: 'Both, on different days', te_together: 'Both, together',
   te_stage: 'What does the photo show?', te_stage_p: 'In the real game, Pl@ntNet sees this by itself.',
   te_date: d => `The game thinks it is ${d}`,
+  te_reset_two: 'You and your partner both start again with a new forest and no finds.',
   te_reset: 'Start the test over', te_reset_p: 'This deletes the test forest and its finds on this phone. This can’t be undone.', te_reset_yes: 'Delete test forest',
 
   // pwa / misc

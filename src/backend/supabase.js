@@ -10,6 +10,7 @@ export function createSupabaseBackend() {
 
   return {
     kind: 'online',
+    client: sb,
     async init() {
       const { data } = await sb.auth.getSession();
       user = data.session?.user || null;

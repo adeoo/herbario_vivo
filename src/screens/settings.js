@@ -9,7 +9,7 @@ import { partnerForm, bindPartnerForm, renderTutorial } from './tutorial.js';
 import { esc, confirmBox, toast, errText, info } from '../ui/dom.js';
 
 export function render(main) {
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const solo = CONFIG.forestTest && S.api.kind === 'local', ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   main.innerHTML = `<header class="top"><a class="iconbtn back" href="#/week" aria-label="${t('back')}">${icon('caret-left')}</a><div class="ttl"><h1>${t('wk_settings')}</h1></div></header>
     <div class="box">
       <label class="field"><span>${t('set_name')}</span><div class="row"><input id="nm" value="${esc(myName())}" maxlength="30"><button class="btn sm y" id="nmsave" style="width:auto">${t('save')}</button></div></label>
@@ -18,7 +18,7 @@ export function render(main) {
         <button class="btn sm" id="inst">${icon('device-mobile')} ${t('set_install')}</button>
         <button class="btn sm" id="tut">${icon('graduation-cap')} ${t('set_tutorial')}</button>
         <button class="btn sm" id="about">${icon('info')} ${t('set_about')}</button>
-        ${CONFIG.forestTest ? '' : `<button class="btn sm" id="out">${icon('sign-out')} ${t('set_signout')}</button>`}
+        ${CONFIG.forestTest && !CONFIG.sharedForest ? '' : `<button class="btn sm" id="out">${icon('sign-out')} ${t(solo ? 'auth_signin' : 'set_signout')}</button>`}
       </div>
       <p class="muted center" style="margin-top:8px">${CONFIG.forestTest ? '' : esc(S.user?.email || '') + ' · '}v${window.HV?.CONFIG.version || ''}</p>
     </div>
@@ -42,8 +42,8 @@ export function render(main) {
   main.querySelector('#inst').onclick = () => info(`<h2>${t('set_install')}</h2><p>${ios ? t('install_ios') : t('install_android')}</p>`);
   main.querySelector('#tut').onclick = () => renderTutorial(document.getElementById('app'), () => route(), { skipPartner: true });
   main.querySelector('#about').onclick = () => info(`<h2>Herbário Vivo</h2><p>${t('about_p')}</p>`);
-  if (CONFIG.forestTest) { main.querySelector('#tereset').onclick = resetTest; return; }
-  main.querySelector('#reset').onclick = async () => {
+  if (CONFIG.forestTest) main.querySelector('#tereset').onclick = resetTest;
+  else main.querySelector('#reset').onclick = async () => {
     const mine = S.finds.filter(f => f.user_id === S.user?.id);
     if (!(await confirmBox(`<h2>${t('set_reset')}</h2><p>${t('set_reset_p', mine.length)}</p>`, t('set_reset_yes')))) return;
     try {
@@ -51,7 +51,9 @@ export function render(main) {
       await refresh(['finds', 'pair']); saveCache(); toast(t('set_reset_done')); route();
     } catch (e) { toast(errText(e)); }
   };
-  main.querySelector('#out').onclick = async () => {
+  const out = main.querySelector('#out');
+  if (out) out.onclick = async () => {
+    if (solo) return setDemo(false);   // the forest without an account stays on this phone
     const demo = S.api.kind === 'local';
     await S.api.signOut();
     localStorage.removeItem('hv_cache_v1');

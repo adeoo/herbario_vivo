@@ -5,7 +5,7 @@ import { weeklyStats, revealedZones } from '../core/collection.js';
 import { ZONES } from '../data/zones.js';
 import { S } from '../state.js';
 import { header } from '../main.js';
-import { loadForest, saveForest, today } from '../forest/store.js';
+import { loadForest, act, newSeed, today } from '../forest/store.js';
 import * as E from '../forest/engine.js';
 import { plantById } from '../data/plants.js';
 import { CONFIG } from '../config.js';
@@ -19,7 +19,7 @@ export function weekBox(f) {
 }
 export function bindWeek(f, then) {
   const b = document.getElementById('wkgo');
-  if (b) b.onclick = () => { const r = E.takeWeek(f); saveForest(); then(); if (r) { confetti(); toast(t('wi_reward', r.honey, plantById[r.p].short)); } };
+  if (b) b.onclick = () => { const r = act('takeWeek', newSeed()); then(); if (r) { confetti(); toast(t('wi_reward', r.honey, plantById[r.p].short)); } };
 }
 
 export async function render(main) {
