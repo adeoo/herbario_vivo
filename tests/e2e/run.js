@@ -13,13 +13,13 @@ const DEVICES = {
   android: { viewport: { width: 412, height: 785 }, deviceScaleFactor: 2, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36' },
   small: { viewport: { width: 360, height: 600 }, deviceScaleFactor: 2 }
 };
-const device = arg('device') || 'iphone', lang = arg('lang') || 'en', file = arg('file');
+const device = arg('device') || 'iphone', lang = arg('lang') || 'en', file = arg('file'), url = arg('url');   // --url tests a page that is already online or served elsewhere
 const OUT = `test-results/${device}-${lang}${file ? '-file' : ''}`;
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 const PORT = 8000 + Math.floor(Math.random() * 1900);
-const server = file ? null : spawn(process.execPath, ['tools/serve.js', String(PORT)], { stdio: 'ignore' });
+const server = file || url ? null : spawn(process.execPath, ['tools/serve.js', String(PORT)], { stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 600));
-const URL_ = file ? 'file://' + path.resolve(file) : `http://localhost:${PORT}/`;
+const URL_ = url || (file ? 'file://' + path.resolve(file) : `http://localhost:${PORT}/`);
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'], ...(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {}) });
 const ctx = await browser.newContext({ ...DEVICES[device], isMobile: true, hasTouch: true, ignoreHTTPSErrors: true, geolocation: { latitude: -23.5614, longitude: -46.6566 }, permissions: ['geolocation'], locale: lang === 'pt' ? 'pt-BR' : 'en-GB' });
