@@ -9,7 +9,7 @@ import * as D from '../data/forest.js';
 import { FAMILY, FAMILY_ICON, BOOK, animalById } from '../data/forest.js';
 import * as E from '../forest/engine.js';
 import { loadForest, act, newSeed, askDay, isMorning, wakeUp, skipDay, look, isShared, partnersNews } from '../forest/store.js';
-import { treeImg, treeLive } from '../art/index.js';
+import { airImg, treeImg, treeLive } from '../art/index.js';
 import { ANIMALS_ART, RIPPLE, SPOT, CURUPIRA } from '../art/animals.js';
 import { TW, TH, tilePos, tileAt, groundArt, cellArt, decorArt } from '../art/tiles.js';
 import { esc, openModal, closeModal, modalOpen, ask, toast, confetti } from '../ui/dom.js';
@@ -84,7 +84,7 @@ export async function render(main) {
       want.set('t' + tr.id, {
         cls: `tree ${tr.big ? 'big' : ''} ${tr.grown ? '' : 'sprout'}`, id: tr.id, z: Math.round(low),
         style: `left:${cx - w / 2}px;top:${base - w * 0.88}px;width:${w}px;height:${w}px`,
-        html: treeLive(E.hasAnts(f, tr) && !tr.big ? 'embauba-ants' : tr.p, tr.big ? 'ancestral' : tr.grown ? 'florida' : 'broto', tr.id, { animal, still: calm }).replace('loading="lazy"', '') + (tr.air ? `<span class="airp">${airArt}</span>` : '') + badge
+        html: treeLive(E.hasAnts(f, tr) && !tr.big ? 'embauba-ants' : tr.p, tr.big ? 'ancestral' : tr.grown ? 'florida' : 'broto', tr.id, { animal, still: calm }).replace('loading="lazy"', '') + (tr.air ? `<span class="airp">${airImg(tr.air)}</span>` : '') + badge
       });
       if (spot && !animal) {
         const [x, y, z, s] = wet ? [wet[0], wet[1] + 4, wet[1] + 1, 50] : [cx + w * 0.34, base + 4, low + 5, tr.big ? 60 : 40];
@@ -361,4 +361,3 @@ export async function render(main) {
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-const airArt = `<svg viewBox="0 0 60 60" aria-hidden="true">${[-60, -35, 35, 60].map(a => `<path d="M30 52 Q${30 + a * 0.3} 34 ${30 + a * 0.42} 26" fill="none" stroke="#2b2b2b" stroke-width="8" stroke-linecap="round"/><path d="M30 52 Q${30 + a * 0.3} 34 ${30 + a * 0.42} 26" fill="none" stroke="#a9cdb4" stroke-width="5" stroke-linecap="round"/>`).join('')}<path d="M30 52 L21 28 L30 6 L39 28Z" fill="#ff5d9e" stroke="#2b2b2b" stroke-width="2.5" stroke-linejoin="round"/></svg>`;

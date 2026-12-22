@@ -31,8 +31,8 @@ export function bigCard(id) {
   const users = new Set(plantInfo(id).trees.flatMap(o => [...o.users])), cls = LEVEL_CLASS[l], goal = E.levelGoal(f, id), page = f.pages[id] || { st: {}, rings: 0 };
   const who = `${users.has(me()) ? `<span class="av sm me">${esc(initial(myName()))}</span>` : ''}${[...users].some(u => u !== me()) ? `<span class="av sm pa">${esc(initial(partnerName() || '?'))}</span>` : ''}`;
   return `<div class="bigcard ${cls}">
-    <div class="hd"><h2>${esc(p.short)}</h2>${page.rings ? `<span class="pill rings">${icon('circles-three')} ${t('al_rings', page.rings)}</span>` : ''}<span class="stage ${cls}">${levelName(l)}</span></div>
-    <div class="pic">${plantScene(id, cls)}</div>
+    <div class="hd"><h2>${esc(p.short)}</h2><span class="stage ${cls}">${levelName(l)}</span></div>
+    <div class="pic">${plantScene(id, cls)}${page.rings ? `<span class="pill rings">${icon('circles-three')} ${t('al_rings', page.rings)}</span>` : ''}</div>
     <div class="meta"><i>${p.name[getLang()].includes(p.short) ? '' : esc(L(p.name)) + ' · '}${esc(p.sci)}</i><span class="rolechip">${icon(FAMILY_ICON[FAMILY[id]])} ${t('fo_fam_' + FAMILY[id])}</span></div>
     <div class="stamps" aria-label="${t('al_stamps')}">${stampsOf(id).map(s => `<span class="stamp ${page.st[s] ? 'on' : ''}">${icon(STAGE_ICON[s])}${t('st_' + s)}</span>`).join('')}</div>
     ${goal ? `<div class="bar"><i style="width:${(100 * goal.n) / goal.goal}%"></i></div>` : ''}

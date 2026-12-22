@@ -6,71 +6,248 @@
  "ipe-roxo-broto": "ipe-broto",
  "ipe-roxo-florida": "ipe-roxo",
  "ipe-roxo-ancestral": "ipe-roxo",
- "sibipiruna-florida": "tmp-sibipiruna",
- "sibipiruna-ancestral": "tmp-sibipiruna",
+ "sibipiruna-florida": "sibipiruna",
+ "sibipiruna-ancestral": "sibipiruna",
  "sibipiruna-broto": "ipe-broto",
- "primavera-florida": "tmp-primavera",
- "primavera-ancestral": "tmp-primavera",
+ "primavera-florida": "primavera",
+ "primavera-ancestral": "primavera",
  "primavera-broto": "ipe-broto",
- "quaresmeira-florida": "tmp-quaresmeira",
- "quaresmeira-ancestral": "tmp-quaresmeira",
+ "quaresmeira-florida": "quaresmeira",
+ "quaresmeira-ancestral": "quaresmeira",
  "quaresmeira-broto": "ipe-broto",
- "jeriva-florida": "tmp-jeriva",
- "jeriva-ancestral": "tmp-jeriva",
+ "jeriva-florida": "jeriva",
+ "jeriva-ancestral": "jeriva",
  "jeriva-broto": "ipe-broto",
- "clusia-florida": "tmp-clusia",
- "clusia-ancestral": "tmp-clusia",
+ "clusia-florida": "clusia",
+ "clusia-ancestral": "clusia",
  "clusia-broto": "ipe-broto",
- "guaimbe-florida": "tmp-guaimbe",
- "guaimbe-ancestral": "tmp-guaimbe",
+ "guaimbe-florida": "guaimbe",
+ "guaimbe-ancestral": "guaimbe",
  "guaimbe-broto": "ipe-broto",
- "pitanga-florida": "tmp-pitanga",
- "pitanga-ancestral": "tmp-pitanga",
+ "pitanga-florida": "pitanga",
+ "pitanga-ancestral": "pitanga",
  "pitanga-broto": "ipe-broto",
- "pau-ferro-florida": "tmp-pau-ferro",
- "pau-ferro-ancestral": "tmp-pau-ferro",
+ "pau-ferro-florida": "pau-ferro",
+ "pau-ferro-ancestral": "pau-ferro",
  "pau-ferro-broto": "ipe-broto",
- "paineira-florida": "tmp-paineira",
- "paineira-ancestral": "tmp-paineira",
+ "paineira-florida": "paineira",
+ "paineira-ancestral": "paineira",
  "paineira-broto": "ipe-broto",
- "aroeira-florida": "tmp-aroeira",
- "aroeira-ancestral": "tmp-aroeira",
+ "aroeira-florida": "aroeira",
+ "aroeira-ancestral": "aroeira",
  "aroeira-broto": "ipe-broto",
- "manaca-florida": "tmp-manaca",
- "manaca-ancestral": "tmp-manaca",
+ "manaca-florida": "manaca",
+ "manaca-ancestral": "manaca",
  "manaca-broto": "ipe-broto",
- "jabuticaba-florida": "tmp-jabuticaba",
- "jabuticaba-ancestral": "tmp-jabuticaba",
+ "jabuticaba-florida": "jabuticaba",
+ "jabuticaba-ancestral": "jabuticaba",
  "jabuticaba-broto": "ipe-broto",
- "goiabeira-florida": "tmp-goiabeira",
- "goiabeira-ancestral": "tmp-goiabeira",
+ "goiabeira-florida": "goiabeira",
+ "goiabeira-ancestral": "goiabeira",
  "goiabeira-broto": "ipe-broto",
- "ipe-branco-florida": "tmp-ipe-branco",
- "ipe-branco-ancestral": "tmp-ipe-branco",
+ "ipe-branco-florida": "ipe-branco",
+ "ipe-branco-ancestral": "ipe-branco",
  "ipe-branco-broto": "ipe-broto",
- "embauba-florida": "tmp-embauba",
- "embauba-ancestral": "tmp-embauba",
+ "embauba-florida": "embauba",
+ "embauba-ancestral": "embauba",
  "embauba-broto": "ipe-broto",
- "embauba-ants-florida": "tmp-embauba-ants",
- "pau-brasil-florida": "tmp-pau-brasil",
- "pau-brasil-ancestral": "tmp-pau-brasil",
+ "embauba-ants-florida": "embauba-ants",
+ "pau-brasil-florida": "pau-brasil",
+ "pau-brasil-ancestral": "pau-brasil",
  "pau-brasil-broto": "ipe-broto",
- "caliandra-florida": "tmp-caliandra",
- "caliandra-ancestral": "tmp-caliandra",
+ "caliandra-florida": "caliandra",
+ "caliandra-ancestral": "caliandra",
  "caliandra-broto": "ipe-broto",
- "dedaleiro-florida": "tmp-dedaleiro",
- "dedaleiro-ancestral": "tmp-dedaleiro",
+ "dedaleiro-florida": "dedaleiro",
+ "dedaleiro-ancestral": "dedaleiro",
  "dedaleiro-broto": "ipe-broto",
- "cravo-do-mato-florida": "tmp-cravo-do-mato",
- "cravo-do-mato-ancestral": "tmp-cravo-do-mato",
+ "cravo-do-mato-florida": "cravo-do-mato",
+ "cravo-do-mato-ancestral": "cravo-do-mato",
  "cravo-do-mato-broto": "ipe-broto",
- "jucara-florida": "tmp-jucara",
- "jucara-ancestral": "tmp-jucara",
+ "jucara-florida": "jucara",
+ "jucara-ancestral": "jucara",
  "jucara-broto": "ipe-broto",
- "guapuruvu-florida": "tmp-guapuruvu",
- "guapuruvu-ancestral": "tmp-guapuruvu",
+ "guapuruvu-florida": "guapuruvu",
+ "guapuruvu-ancestral": "guapuruvu",
  "guapuruvu-broto": "ipe-broto",
- "jatoba-florida": "tmp-jatoba",
- "jatoba-ancestral": "tmp-jatoba",
- "jatoba-broto": "ipe-broto"
+ "jatoba-florida": "jatoba",
+ "jatoba-ancestral": "jatoba",
+ "jatoba-broto": "ipe-broto",
+ "spots": {
+  "goiabeira": {
+   "pivot": 56.9,
+   "perch": [
+    69,
+    18.4
+   ]
+  },
+  "ipe-amarelo": {
+   "pivot": 60.0,
+   "perch": [
+    69,
+    29.0
+   ]
+  },
+  "ipe-branco": {
+   "pivot": 59.1,
+   "perch": [
+    69,
+    24.6
+   ]
+  },
+  "ipe-roxo": {
+   "pivot": 60.0,
+   "perch": [
+    69,
+    23.2
+   ]
+  },
+  "jabuticaba": {
+   "pivot": 61.9,
+   "perch": [
+    69,
+    18.7
+   ]
+  },
+  "jeriva": {
+   "pivot": 61.9,
+   "perch": [
+    69,
+    19.0
+   ]
+  },
+  "manaca": {
+   "pivot": 61.9,
+   "perch": [
+    69,
+    22.4
+   ]
+  },
+  "paineira": {
+   "pivot": 54.7,
+   "perch": [
+    69,
+    21.2
+   ]
+  },
+  "pau-ferro": {
+   "pivot": 62.0,
+   "perch": [
+    69,
+    18.8
+   ]
+  },
+  "pitanga": {
+   "pivot": 65.6,
+   "perch": [
+    69,
+    15.2
+   ]
+  },
+  "quaresmeira": {
+   "pivot": 61.4,
+   "perch": [
+    69,
+    19.0
+   ]
+  },
+  "sibipiruna": {
+   "pivot": 66.4,
+   "perch": [
+    69,
+    20.7
+   ]
+  },
+  "aroeira": {
+   "pivot": 68.1,
+   "perch": [
+    69,
+    18.7
+   ]
+  },
+  "caliandra": {
+   "pivot": 68.9,
+   "perch": [
+    69,
+    24.0
+   ]
+  },
+  "clusia": {
+   "pivot": 65.5,
+   "perch": [
+    69,
+    21.8
+   ]
+  },
+  "cravo-do-mato": {
+   "pivot": 77.0,
+   "perch": [
+    69,
+    14.2
+   ]
+  },
+  "dedaleiro": {
+   "pivot": 63.9,
+   "perch": [
+    69,
+    19.5
+   ]
+  },
+  "embauba": {
+   "pivot": 54.4,
+   "perch": [
+    69,
+    15.2
+   ]
+  },
+  "guaimbe": {
+   "pivot": 68.8,
+   "perch": [
+    69,
+    29.8
+   ]
+  },
+  "guapuruvu": {
+   "pivot": 51.6,
+   "perch": [
+    69,
+    20.6
+   ]
+  },
+  "jatoba": {
+   "pivot": 63.0,
+   "perch": [
+    69,
+    14.9
+   ]
+  },
+  "jucara": {
+   "pivot": 51.9,
+   "perch": [
+    69,
+    20.2
+   ]
+  },
+  "pau-brasil": {
+   "pivot": 63.3,
+   "perch": [
+    69,
+    20.9
+   ]
+  },
+  "primavera": {
+   "pivot": 67.3,
+   "perch": [
+    69,
+    24.8
+   ]
+  },
+  "embauba-ants": {
+   "pivot": 54.4,
+   "perch": [
+    69,
+    15.2
+   ]
+  }
+ }
 }

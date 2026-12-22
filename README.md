@@ -23,13 +23,13 @@ This branch replaces the Clareira card game with a shared forest to plant in. It
 
 | To add | Edit |
 |---|---|
-| a plant with a card | `src/data/plants.js` (texts, months), one line in `FAMILY` and `FREQ` in `src/data/forest.js`, its picture in `art/trees/manifest.json` |
+| a plant with a card | `src/data/plants.js` (texts, months), one line in `FAMILY` and `FREQ` in `src/data/forest.js`, its picture cut with `python3 tools/art/cut-trees.py <folder>` |
 | a plant without a card | one line in `src/data/others.js` |
-| an animal | one line in `ANIMALS` and its place in `CHAPTERS` (`src/data/forest.js`), a drawing in `src/art/animals.js`, its name in both `src/lang/` files |
+| an animal | one line in `ANIMALS` and its place in `CHAPTERS` (`src/data/forest.js`), a picture in `art/animals/` and its place in the forest in `SPOT` (`src/art/animals.js`), its name in both `src/lang/` files |
 | a seasonal guest | the same, in `GUESTS` with its months |
 | a kind of land, a decoration, a weekly wish, a letter | their lists in `src/data/forest.js` |
 
-All numbers are in `src/data/forest.js`. After changing one, run the simulation: a pair that walks twice a week should meet all 24 animals in about 10 to 12 months. Rules: `src/forest/engine.js`. Screen: `src/screens/forest.js`. Test tools (pretend walk, next day): `src/forest/testmode.js`. Pictures named `tmp-` in `art/trees/` are temporary.
+All numbers are in `src/data/forest.js`. After changing one, run the simulation: a pair that walks twice a week should meet all 24 animals in about 10 to 12 months. Rules: `src/forest/engine.js`. Screen: `src/screens/forest.js`. Test tools (pretend walk, next day): `src/forest/testmode.js`.
 
 - **One forest, two phones** (`sharedForest: true`): both partners sign in with their live account and share the forest, basket, honey, cards, deck and day. "Try it without an account" keeps a separate forest on that phone only.
   - *Database:* `supabase/shared-forest.sql`, applied as migration `shared_forest`. Two closed tables (`forests`, `forest_finds`) that only the `forest_...` functions can reach. The live game's tables are only read, to know who your partner is.
@@ -50,7 +50,7 @@ Plain HTML, CSS and JavaScript. No build step: every file in this folder is what
 | `src/data/plants.js` | The plant cards: role in the puzzle, number of copies, rarity, album set | add or remove a plant |
 | `src/data/catalog.js` | Names, facts, hints, seasons (generated from the art folder) | — (edit the art folder's `data/<id>.json`, then run `node tools/import-art.js`) |
 | `art/plants/` | Painted pictures + `manifest.json` | swap art: overwrite a file with the same name |
-| `art/trees/` | Little toy trees for the map and forest: a still picture plus a `-base` and a `-crown` layer (the crown moves in the breeze), listed in `manifest.json` | add a plant's toy tree; plants without one keep their `art/plants/` picture |
+| `art/trees/` | Little toy trees for the map and forest: a still picture plus a `-base` and a `-crown` layer (the crown moves in the breeze), listed in `manifest.json` | run `tools/art/cut-trees.py` on a folder with painted trees on a plain background: it cuts them, makes the layers and updates the list |
 | `src/data/clareira.js` | Puzzle scenarios (board, threats, star goals) | add a scenario |
 | `src/data/zones.js` | Map: bairros and parks | add a bairro or park |
 | `src/map/style.js` | Colours and what the real street map shows (OpenStreetMap via OpenFreeMap, drawn by MapLibre) | change map colours, show/hide streets or labels |
