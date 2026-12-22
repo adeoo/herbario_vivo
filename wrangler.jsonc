@@ -1,0 +1,9 @@
+// The test website on Cloudflare: plain files, no server code.
+// Every push to the test branch is built by Cloudflare. The live game is on GitHub Pages and does not use this file.
+{
+  "name": "herbario-vivo",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": { "directory": "./" }
+}

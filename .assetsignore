@@ -1,0 +1,9 @@
+# The test website serves only what the game needs (see wrangler.jsonc)
+/*
+!/index.html
+!/styles.css
+!/manifest.webmanifest
+!/src
+!/art
+!/icons
+!/vendor
