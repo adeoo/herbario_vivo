@@ -19,6 +19,7 @@ export default {
   err_bad_login: 'Email or password doesn’t match.', err_exists: 'That email already has an account. Try signing in.',
   err_bad_email: 'Please check the email address.', err_bad_name: 'Please type your name.',
   err_weak_password: 'Password needs at least 6 characters.', err_not_confirmed: 'Please open the confirmation link in your email first.',
+  auth_google: 'Continue with Google', auth_or: 'or', auth_same_google: 'Use the same email as in the live game.', err_google: 'Google sign-in did not finish. Try again, or use your email and password.',
   auth_same: 'Use the same email and password as in the live game.', err_pair_live: 'Invite your partner in the live game first. Then this forest is shared too.',
   err_offline: 'No internet right now. Try again in a moment.', err_generic: 'Something went wrong. Please try again.',
   err_self_invite: 'That’s your own email', err_already_paired: 'You already have a partner.', err_invite_not_found: 'This invite is no longer available.',

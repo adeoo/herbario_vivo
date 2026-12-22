@@ -56,8 +56,15 @@ export async function routeTo(db, ctx, net, seen) {
     if (q.method() === 'OPTIONS') return route.fulfill({ status: 200, headers: cors });
     if (!net.on) return route.abort('internetdisconnected');
     seen.push(q.method() + ' ' + u.pathname);
+    if (u.pathname === '/auth/v1/settings') return route.fulfill({ headers: cors, json: { external: { email: true, google: !!net.google } } });
+    // stands in for Google's own pages: net.google = who signs in there, or 'error' / 'cancel'
+    if (u.pathname === '/auth/v1/authorize') {
+      net.asked = Object.fromEntries(u.searchParams);
+      const back = u.searchParams.get('redirect_to') + (net.google === 'cancel' ? '?error=access_denied&error_description=x' : net.google === 'error' ? '?error=server_error&error_description=x' : '?code=code-of-' + net.google);
+      return route.fulfill({ contentType: 'text/html', body: `<script>location.replace(${JSON.stringify(back)})</script>` });
+    }
     if (u.pathname === '/auth/v1/token') {
-      const name = q.postDataJSON().email?.split('@')[0];
+      const body = q.postDataJSON(), name = body.email?.split('@')[0] || (body.code_verifier && body.auth_code?.replace('code-of-', ''));
       if (!PLAYERS[name]) return route.fulfill({ status: 400, headers: cors, json: { error_code: 'invalid_credentials', msg: 'Invalid login credentials' } });
       return route.fulfill({ headers: cors, json: { access_token: token(name), token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'x', user: { id: PLAYERS[name], email: `${name}@example.com`, aud: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '2026-12-01T00:00:00Z' } } });
     }

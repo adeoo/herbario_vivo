@@ -36,6 +36,7 @@ All numbers are in `src/data/forest.js`. After changing one, run the simulation:
   - *Changing the forest:* screens call `act('plant', ...)`, never the rules directly. A new kind of move is one line in `src/forest/moves.js`: name places (x, y), not tree numbers, and answer null when it is not possible.
   - *Both at once, or no internet:* `src/forest/sync.js` keeps this phone's unsent moves and plays them on top of the newest forest.
   - *Changing what a saved forest looks like:* raise `v` in `newForest` and convert older ones when they load. The database refuses saves from an older `v`.
+  - *Continue with Google:* the button shows by itself once Google is switched on in Supabase (Authentication > Providers) and works only on addresses in Authentication > URL configuration > Redirect URLs. A new address for the game must be added there. The Google client's redirect URI is `https://utjgzmxnyxiqgmtzaeta.supabase.co/auth/v1/callback`. The client secret lives only in Supabase. Same verified email = same account.
   - *Check it:* `npm test`, and `POSTGREST=/path/to/postgrest node tests/e2e/shared.js` (two phones on a practice database).
 - **Where it runs:** on its own test website (the Cloudflare Worker `herbario-vivo`, settings in `wrangler.jsonc`, rebuilt on every push to this branch). Never inside the live site.
 - **One-file copy:** `npm run onefile` writes `dist/forest-test.html`.

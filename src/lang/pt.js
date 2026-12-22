@@ -17,6 +17,7 @@ export default {
   err_bad_login: 'E-mail ou senha não conferem.', err_exists: 'Esse e-mail já tem conta. Tente entrar.',
   err_bad_email: 'Confira o e-mail.', err_bad_name: 'Digite seu nome.',
   err_weak_password: 'A senha precisa de pelo menos 6 caracteres.', err_not_confirmed: 'Abra primeiro o link de confirmação no seu e-mail.',
+  auth_google: 'Continuar com o Google', auth_or: 'ou', auth_same_google: 'Use o mesmo e-mail do jogo de verdade.', err_google: 'O login com o Google não terminou. Tente de novo, ou use seu e-mail e senha.',
   auth_same: 'Use o mesmo e-mail e senha do jogo de verdade.', err_pair_live: 'Convide sua parceria primeiro no jogo de verdade. Aí esta floresta também fica dividida.',
   err_offline: 'Sem internet agora. Tente daqui a pouco.', err_generic: 'Algo deu errado. Tente de novo.',
   err_self_invite: 'Esse é o seu próprio e-mail', err_already_paired: 'Você já tem uma parceria.', err_invite_not_found: 'Esse convite não está mais disponível.',

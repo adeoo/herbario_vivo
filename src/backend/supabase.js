@@ -1,9 +1,9 @@
 // Online backend (Supabase). Same interface as local.js.
 import { CONFIG } from '../config.js';
 
-export function createSupabaseBackend() {
+export function createSupabaseBackend(auth = {}) {
   const sb = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, ...auth }
   });
   let user = null;
   const ok = ({ data, error }) => { if (error) throw friendlyError(error); return data; };

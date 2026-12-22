@@ -19,6 +19,7 @@ These rules come from the standards most app teams follow: Apple's Human Interfa
 2. All icons come from Phosphor Icons, duotone style (phosphoricons.com), through `icon('name')` in `src/ui/icons.js`. To add one, put its name in `tools/build-icons.js` and run `node tools/build-icons.js`. No other icon library, no emojis, no hand-made icons unless Adel draws them.
 3. Icon sizes: 24 px in buttons and lists, 28 px in the bottom tabs.
 4. Icons in the bottom tabs always have a text label under them. An icon alone is allowed only for very well-known actions (close, back, zoom), and it always has an accessible name.
+   Exception: the Google logo on "Continue with Google" keeps Google's own colours on a white button, because Google's branding rules ask for it.
 5. Illustrations (plant art, cards, map trees) are artwork, not icons. They keep the cartoon style.
 
 ## 3. Layout and navigation

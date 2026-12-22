@@ -128,8 +128,16 @@ await step('without an account the game stays on the phone, and you can come bac
   await ana.page.evaluate(() => { location.hash = '#/settings'; }); await ana.page.waitForSelector('#out'); await ana.page.locator('#out').tap(); await ana.page.waitForSelector('#demo'); await ana.page.locator('#demo').tap(); await ana.page.waitForSelector('.slides'); const calls = ana.seen.length;
   await ana.page.locator('#skip').tap(); await ana.page.waitForSelector('.seed'); await ana.page.waitForTimeout(5000); assert.equal(ana.seen.length, calls, 'never online'); await ana.page.evaluate(() => { location.hash = '#/settings'; }); await ana.page.waitForSelector('#out'); await ana.shot('settings-alone'); await ana.page.locator('#out').tap(); await ana.page.waitForSelector('#f');
 });
+await step('Continue with Google: hidden until it is switched on, then the same account and forest', async () => {
+  const p = ana.page, open = async who => { ana.net.google = who; await p.reload(); await p.waitForSelector('#f'); if (who) await p.waitForSelector('#google'); };
+  await open(null); await p.waitForTimeout(500); assert.equal(await p.locator('#google').count(), 0);
+  await open('cancel'); await ana.shot('google'); await p.locator('#google').tap(); await p.waitForSelector('#google:enabled'); assert.equal(await p.locator('#err').textContent(), ''); assert.ok(!p.url().includes('error'));
+  await open('error'); await p.locator('#google').tap(); await p.waitForFunction(() => document.getElementById('err')?.textContent && document.getElementById('google')); await ana.shot('google-error'); assert.ok(!p.url().includes('error'));
+  ana.net.google = 'ana'; await p.locator('#google').tap(); await p.waitForSelector('.tabs, .slides'); assert.ok(!p.url().includes('code='), p.url()); assert.equal(ana.net.asked.code_challenge_method?.toLowerCase(), 's256'); assert.equal(ana.net.asked.provider, 'google');
+  await p.evaluate(() => { location.hash = '#/forest'; }); await p.waitForSelector('.seed'); await equal(); await p.reload(); await p.waitForSelector('.seed');
+});
 await step('the live game\'s tables did not change at all', async () => {
-  assert.equal(liveRows(), liveBefore); const writes = [...ana.seen, ...bia.seen].filter(s => !/^GET|\/rpc\/forest_|\/auth\/v1\/(token|logout)/.test(s)); assert.deepEqual(writes, []);
+  assert.equal(liveRows(), liveBefore); const writes = [...ana.seen, ...bia.seen].filter(s => !/^GET|\/rpc\/forest_|\/auth\/v1\/(token|logout|authorize)/.test(s)); assert.deepEqual(writes, []);
 });
 
 await browser.close(); server.kill(); db.stop();
