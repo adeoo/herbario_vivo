@@ -36,8 +36,6 @@ export function setDemo(on) {
 }
 
 async function boot() {
-  // Test version only: ?look=meadow|toy|blossom compares the colour styles in styles.css. Goes away once one is picked.
-  if (CONFIG.forestTest && params.get('look')) document.documentElement.dataset.look = params.get('look');
   setLang(getLang());
   app.innerHTML = `<div class="loading-screen"><div class="spinner"></div><p class="b">${t('loading')}</p></div>`;
   await loadArtManifest();

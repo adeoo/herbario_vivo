@@ -3,14 +3,16 @@
    Colours and sizes live in the variables below.
    =========================================================== */
 :root {
-  --ink: #2b2b2b; --cream: #fff8e7; --paper: #fffdf6; --green: #3fa34d; --dg: #22512c; --lg: #e3f4d7;
-  --yel: #ffc93c; --pink: #ff8fab; --lpink: #ffe9f0; --sky: #8fd3ff; --lsky: #e5f5ff; --soil: #c49a6c; --grass: #d8e27a;
+  --ink: #4a3424; --cream: #fdf0d2; --paper: #fffaf0; --green: #6cb53a; --dg: #5a3d23; --lg: #e3f4d7;
+  --yel: #ffc93c; --pink: #f7b3cf; --lpink: #ffe9f0; --sky: #a9dcf0; --lsky: #e5f5ff; --soil: #c49a6c; --grass: #d8e27a;
   --purple: #7c4dcc; --lpurple: #efe6ff; --gold: #e0a800; --grey: #8a8a8a;
   /* colour roles (Material 3 style): primary = main action, tonal = selected/secondary, danger = destructive */
-  --primary: #8fce6e; --on-primary: var(--ink); --tonal: #f1dfbf; --tonal-dk: #c9a77a; --danger: #b8352a; --ldanger: #fde9e6;
-  --icon-soft: #8fce6e;
-  --r: 18px; --sh: 3px 3px 0 var(--ink); --b: 3px solid var(--ink);
+  --primary: #8ed04f; --on-primary: #35300f; --tonal: #ffe08a; --tonal-dk: #c9a77a; --danger: #b0402f; --ldanger: #fde9e6;
+  --icon-soft: #ffc94a;
+  --r: 18px; --sh: 0 4px 0 #e2c998; --b: 0 solid transparent;
   --tabh: 68px; --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
+  /* honey toy extras: pressed edge, soft border, forest island and sky */
+  --line: #ecd9b0; --b2: 0 solid transparent; --press: #63a02c; --g1: #b9e573; --g2: #9bd655; --lip: #c98d52; --lip2: #a26a37; --mist: #b5e6f2; --mist2: #90d6e8;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
 html, body { height: 100%; }
@@ -424,25 +426,6 @@ body.in-forest .toast { bottom: auto; top: calc(var(--safe-t) + 176px); width: m
 /* ===========================================================
    The look: soft shapes without dark outlines, to match the toy trees.
    =========================================================== */
-:root {
-  --ink: #3a4632; --cream: #fbf6e4; --paper: #fffdf5; --dg: #2f5d2b; --green: #4f9440; --line: #e9dfc3;
-  --b: 1.5px solid var(--line); --b2: 1.5px solid var(--line); --sh: 0 3px 10px #6b55221f;
-  --primary: #3f7d3a; --on-primary: #fff; --press: #2f6129; --tonal: #e4efcf; --icon-soft: #a9d487;
-  --sky: #a9dcf0; --pink: #f7b3cf; --danger: #b0402f;
-  --g1: #b4dd86; --g2: #98cd6b; --lip: #b98a57; --lip2: #96693d; --mist: #bfe5df; --mist2: #9ed6d2;
-}
-[data-look="toy"] {
-  --ink: #4a3424; --cream: #fdf0d2; --paper: #fffaf0; --dg: #5a3d23; --line: #ecd9b0;
-  --b: 0 solid transparent; --b2: 0 solid transparent; --sh: 0 4px 0 #e2c998;
-  --primary: #8ed04f; --on-primary: #35300f; --press: #63a02c; --tonal: #ffe08a; --icon-soft: #ffc94a; --green: #6cb53a;
-  --g1: #b9e573; --g2: #9bd655; --lip: #c98d52; --lip2: #a26a37; --mist: #b5e6f2; --mist2: #90d6e8;
-}
-[data-look="blossom"] {
-  --ink: #4b3350; --cream: #fdf0ee; --paper: #fffafa; --dg: #7a2f63; --line: #f1d8dd; --green: #c2558f;
-  --b: 1.5px solid var(--line); --b2: 1.5px solid var(--line); --sh: 0 3px 12px #7a2f6320;
-  --primary: #b23f80; --on-primary: #fff; --press: #8c2c62; --tonal: #fbd9e8; --icon-soft: #f3a6cc;
-  --g1: #c4dfa0; --g2: #a9cf87; --lip: #b98573; --lip2: #935f55; --mist: #dcdcf3; --mist2: #c4c6ea;
-}
 body { background: var(--cream); }
 @media (min-width: 520px) { #app { box-shadow: 0 0 0 9999px var(--cream); } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

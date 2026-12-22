@@ -23,8 +23,8 @@ These rules come from the standards most app teams follow: Apple's Human Interfa
 
 ## 3. Layout and navigation
 1. The bottom bar has a maximum of 5 tabs (Material and Apple limit). It stays the same on every main screen.
-2. Each screen has one main action at most, shown as the one yellow (primary) button.
-3. Other actions use secondary (white) or text buttons. Never two yellow buttons on one screen.
+2. Each screen has one main action at most, shown as the one green (primary) button.
+3. Other actions use secondary (white) or text buttons. Never two primary buttons on one screen.
 4. Spacing uses steps of 4 and 8 px (8, 12, 16, 24, 32). Colours, corner radius, borders and shadows come only from the shared values at the top of `styles.css`. No one-off inline styles.
 5. Reuse the existing pieces (button, box, card, tile, modal, toast) before making a new one.
 
@@ -62,11 +62,17 @@ These rules come from the standards most app teams follow: Apple's Human Interfa
 2. Compare the screenshots against these rules.
 3. All tests pass.
 
-## 10. Colours (roles, Material 3 style)
-All colours are variables at the top of `styles.css`. Use the role, not a raw colour.
-- `--primary` leaf green: the one main action per screen (`.btn.y`) and the camera button.
-- `--tonal` light brown: selected chips, highlighted tiles, game cards.
+## 10. Colours and shapes: "Honey toy" (picked by Adel, 22 Dec 2026)
+Made to match the little toy trees: warm, rounded and chunky, with no dark outlines. All colours are variables at the top of `styles.css`. Use the role, not a raw colour.
+- `--cream` and `--paper`: warm backgrounds and panels. `--ink`: brown text and icons.
+- `--primary` leaf green: the one main action per screen (`.btn.y`) and the camera button, with a darker bottom edge (`--press`).
+- `--tonal` honey: selected chips and highlights, never the main action.
 - `--danger` red: destructive actions only (`.btn.danger`, inside `.danger-zone`).
-- Blue = you, pink = your partner, gold = both. Always paired with a letter or icon.
-- `--ink` dark outlines and text, `--cream` background.
-Picked from earthy "cozy nature" palettes and Material 3's colour roles (primary for the main call to action, tonal for selection).
+- Blue = you, pink = your partner. Always paired with a letter, or a heart when it is both of you.
+- Panels and buttons get their shape from a soft lower edge (`--sh`), not from an outline.
+- The map (`src/map/style.js`) uses the same greens as the forest, so the trees belong in both.
+
+## 11. Show only what matters
+1. No permanent notes, legends or explanations on the main screens. If something needs explaining, do it once, at the moment it matters.
+2. Week shows stats only. Settings is its own page, behind the gear on Week.
+3. Trees may sway gently. Movement stops when the phone asks for reduced motion.

@@ -235,6 +235,7 @@ export async function render(main) {
   // the first land in the middle, clear of the zoom buttons on the right
   const middle = () => {
     lookAt(LAND / 2, LAND / 2 - 0.55, Math.min(1.3, (fw.clientWidth - 76) / (LAND * CW), fw.clientHeight / (LAND * CH * 1.12)));
+    cam.y = Math.min(cam.y, 104);   // tall phones: keep the land just under the top row
     cam.x -= Math.max(0, 30 - (fw.clientWidth - 76 - LAND * CW * cam.s) / 2); clamp();
   };
 

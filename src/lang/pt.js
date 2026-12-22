@@ -45,17 +45,14 @@ export default {
   pt_solo_note: 'Você pode explorar sozinho. As sementes viram cartas quando sua parceria também achar.',
 
   map_title: 'Mapa',
-  map_fog: 'Os bairros com névoa clareiam quando vocês acham plantas neles.',
   map_zoom_in: 'Aproximar', map_zoom_out: 'Afastar',
   map_locate: 'Onde estou?', map_locating: 'Procurando você…',
   map_gps_note: 'O GPS só liga quando você pede ou tira uma foto',
-  map_legend_me: 'Você', map_legend_partner: 'Parceria', map_legend_both: 'Os dois', map_legend_clue: 'Pista',
   map_bairros: (n, t) => `${n} de ${t} bairros explorados`,
   map_clue: n => `Pista de ${n}`,
   map_clue_go: 'Bora procurar!',
   map_park: 'Área verde: plantas mais raras moram aqui',
   map_outside: 'Você está fora da área do mapa, mas os achados contam!',
-  map_nofinds: 'Nenhum achado ainda. Toque em Achar no próximo passeio.',
 
   set_danger: 'Não dá para desfazer', saved: 'Salvo',
   set_reset: 'Apagar meus achados', set_reset_p: n => `Isso apaga todos os seus ${n} achados e fotos. Sua parceria mantém os dela. Não dá para desfazer.`, set_reset_yes: 'Apagar meus achados', set_reset_done: 'Seus achados foram apagados',
@@ -135,9 +132,6 @@ export default {
   wk_new: 'achados', wk_together: 'juntos', wk_apart: 'separados',
   wk_chart: 'Achados por semana', wk_this: 'agora',
   wk_streak: n => n ? `${n} semana${n === 1 ? '' : 's'} seguida${n === 1 ? '' : 's'}!` : 'Ache uma planta esta semana para começar uma sequência',
-  wk_streak_p: 'A sequência conta semanas, não dias: uma semana de chuva não atrapalha.',
-  wk_compost: n => `Adubo: ${n}`,
-  wk_clareira: n => `Estrelas na Clareira: ${n}`,
   wk_settings: 'Ajustes',
   set_lang: 'Idioma', set_name: 'Seu nome', set_tutorial: 'Ver o tutorial de novo', set_signout: 'Sair', set_about: 'Sobre',
   about_p: 'Herbário Vivo v1 · feito para Adel & Carol. Dados das plantas: Flora e Funga do Brasil. A arte é provisória até as cartas pintadas ficarem prontas.',
@@ -224,7 +218,7 @@ export default {
   compost: 'Adubo',
 
   // floresta
-  fo_title: 'Nossa floresta', fo_day: n => `Dia ${n}`,
+  fo_title: 'Nossa floresta', 
   fo_life: (a, b) => `Vida ${a} de ${b}`, fo_life_open: 'Abra um terreno novo',
   fo_honey: 'Mel', fo_book: 'Bichos',
   fo_wish: 'quer', fo_wish_done: 'Todos os bichos já vieram! Até onde a floresta vai?',

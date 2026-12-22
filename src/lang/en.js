@@ -51,17 +51,14 @@ export default {
 
   // map
   map_title: 'Map',
-  map_fog: 'Foggy bairros clear up as you find plants in them.',
   map_zoom_in: 'Zoom in', map_zoom_out: 'Zoom out',
   map_locate: 'Where am I?', map_locating: 'Finding you…',
   map_gps_note: 'GPS only turns on when you ask or take a photo',
-  map_legend_me: 'You', map_legend_partner: 'Partner', map_legend_both: 'Both', map_legend_clue: 'Clue',
   map_bairros: (n, t) => `${n} of ${t} bairros explored`,
   map_clue: n => `Clue from ${n}`,
   map_clue_go: 'Let’s find it!',
   map_park: 'Green hotspot: rarer plants live here',
   map_outside: 'You’re outside the map area, but finds still count!',
-  map_nofinds: 'No finds yet. Tap Find on your next walk.',
 
   // find flow
   set_danger: 'Can’t be undone', saved: 'Saved',
@@ -144,9 +141,6 @@ export default {
   wk_new: 'finds', wk_together: 'together', wk_apart: 'apart',
   wk_chart: 'Finds per week', wk_this: 'now',
   wk_streak: n => n ? `${n} week${n === 1 ? '' : 's'} in a row!` : 'Find a plant this week to start a streak',
-  wk_streak_p: 'A streak counts weeks, not days, so a rainy week won’t hurt much.',
-  wk_compost: n => `Compost: ${n}`,
-  wk_clareira: n => `Clearing stars: ${n}`,
   wk_settings: 'Settings',
   set_lang: 'Language', set_name: 'Your name', set_tutorial: 'Show the tutorial again', set_signout: 'Sign out', set_about: 'About',
   about_p: 'Herbário Vivo v1 · made for Adel & Carol. Plant data: Flora e Funga do Brasil. Art is a placeholder until the painted cards are ready.',
@@ -230,7 +224,7 @@ export default {
   ],
 
   // forest
-  fo_title: 'Our forest', fo_day: n => `Day ${n}`,
+  fo_title: 'Our forest', 
   fo_life: (a, b) => `Life ${a} of ${b}`, fo_life_open: 'New land! Tap a cloud',
   fo_honey: 'Honey', fo_book: 'Animals',
   fo_wish: 'wants', fo_wish_done: 'Every animal has visited! How full can the forest get?',
