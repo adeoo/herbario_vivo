@@ -28,6 +28,7 @@ Plain HTML, CSS and JavaScript. No build step: every file in this folder is what
 | `src/data/plants.js` | The plant cards: role in the puzzle, number of copies, rarity, album set | add or remove a plant |
 | `src/data/catalog.js` | Names, facts, hints, seasons (generated from the art folder) | — (edit the art folder's `data/<id>.json`, then run `node tools/import-art.js`) |
 | `art/plants/` | Painted pictures + `manifest.json` | swap art: overwrite a file with the same name |
+| `art/trees/` | Little toy trees for the map and forest: a still picture plus a `-base` and a `-crown` layer (the crown moves in the breeze), listed in `manifest.json` | add a plant's toy tree; plants without one keep their `art/plants/` picture |
 | `src/data/clareira.js` | Puzzle scenarios (board, threats, star goals) | add a scenario |
 | `src/data/zones.js` | Map: bairros and parks | add a bairro or park |
 | `src/map/style.js` | Colours and what the real street map shows (OpenStreetMap via OpenFreeMap, drawn by MapLibre) | change map colours, show/hide streets or labels |

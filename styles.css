@@ -368,6 +368,13 @@ main.forest .top { padding-bottom: 2px; }
 .cell.good { background: #ffe58a; border-color: var(--ink); }
 .cell.good .ic { width: 28px; height: 28px; }
 .tree { transform-origin: 50% 88%; } .tree img, .tree > svg { width: 100%; height: 100%; }
+.toy { position: absolute; inset: 0; } .tree .toy img { position: absolute; inset: 0; }
+.toy .crown { transform-origin: 50% 62%; animation: breeze var(--t) ease-in-out var(--d) infinite alternate; }
+@keyframes breeze { from { transform: rotate(-1.6deg) skewX(1.2deg); } 60% { transform: rotate(.6deg) skewX(-.4deg) scaleY(1.008); } to { transform: rotate(1.8deg) skewX(-1.4deg); } }
+.toy i { position: absolute; left: 30%; top: 45%; width: 4%; height: 3%; border-radius: 60% 0 60% 40%; background: #ffc81e; opacity: 0; animation: petal 6s linear var(--d) infinite; }
+.toy.ipe-roxo i { background: #e86fcb; }
+.toy i:nth-of-type(2) { left: 58%; top: 40%; animation-duration: 7.5s; } .toy i:nth-of-type(3) { left: 74%; top: 48%; animation-duration: 9s; }
+@keyframes petal { 0% { transform: none; opacity: 0; } 6% { opacity: 1; } 25% { transform: translate(180%, 350%) rotate(120deg); } 50% { transform: translate(-60%, 750%) rotate(230deg); } 70% { transform: translate(120%, 1150%) rotate(340deg); opacity: 1; } 80%, 100% { transform: translate(120%, 1150%) rotate(340deg); opacity: 0; } }
 .fworld.picking .tree, .fworld.picking .critter { opacity: .5; }
 /* animals: a round white badge, so they stand out on busy trees */
 .cface { display: block; width: 100%; height: 100%; border: 2.5px solid var(--ink); border-radius: 50%; background: #fff; overflow: hidden; padding: 3px; } .cface svg { width: 100%; height: 100%; }

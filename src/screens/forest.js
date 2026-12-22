@@ -9,7 +9,7 @@ import { plantById } from '../data/plants.js';
 import { FAMILY, FAMILY_ICON, LAND, BASKET, BOOK, animalById } from '../data/forest.js';
 import * as E from '../forest/engine.js';
 import { loadForest, saveForest, nextDay, known } from '../forest/store.js';
-import { plantImg } from '../art/index.js';
+import { treeImg, treeLive } from '../art/index.js';
 import { ANIMAL_ART, rockArt } from '../art/draw.js';
 import { esc, openModal, closeModal, modalOpen, ask, toast, confetti } from '../ui/dom.js';
 
@@ -83,7 +83,7 @@ export async function render(main) {
       want.set('t' + tr.id, {
         cls: `tree ${tr.big ? 'big' : ''} ${tr.grown ? '' : 'sprout'}`, id: tr.id, z: (tr.y + s) * 10,
         style: `left:${cx - w / 2}px;top:${base - w * 0.88}px;width:${w}px;height:${w}px`,
-        html: plantImg(tr.p, tr.big ? 'ancestral' : tr.grown ? 'florida' : 'broto').replace('loading="lazy"', '') + (tr.air ? `<span class="airp">${airArt}</span>` : '') + badge
+        html: treeLive(tr.p, tr.big ? 'ancestral' : tr.grown ? 'florida' : 'broto', tr.id).replace('loading="lazy"', '') + (tr.air ? `<span class="airp">${airArt}</span>` : '') + badge
       });
       if (h) want.set('a' + tr.id + h.a, {
         cls: `critter ${h.gift ? 'gift' : ''}`, id: tr.id, z: (tr.y + s) * 10 + 5,
@@ -130,7 +130,7 @@ export async function render(main) {
     const seeds = Object.keys(f.bag).map(k => { const [p, kind] = k.split(':'); return { p, k: kind, n: f.bag[k], fam: familyOf(p, kind) }; })
       .sort((a, b) => order.indexOf(a.fam) - order.indexOf(b.fam) || a.p.localeCompare(b.p) || a.k.localeCompare(b.k));
     const keep = q('tray').scrollLeft;
-    q('tray').innerHTML = seeds.length ? seeds.map(s => `<button class="seed ${s.fam} ${sel && sel.p === s.p && sel.k === s.k ? 'on' : ''}" data-seed="${s.p}:${s.k}" aria-label="${esc(`${plantName(s.p)}, ${t('fo_fam_' + s.fam)}, ${t('fo_kind_' + s.k)}, ${s.n}`)}"><span class="fam">${icon(FAMILY_ICON[s.fam === 'twin' ? 'fruit' : s.fam])}${s.fam === 'twin' ? icon('flower') : ''}</span><span class="n">${s.n}</span>${plantImg(s.p).replace('loading="lazy"', '')}${s.k !== 'c' ? `<span class="kind ${s.k}">${icon(KIND_ICON[s.k])}</span>` : ''}<b>${esc(plantName(s.p))}</b></button>`).join('') : `<p class="muted center">${t('fo_empty')}</p>`;
+    q('tray').innerHTML = seeds.length ? seeds.map(s => `<button class="seed ${s.fam} ${sel && sel.p === s.p && sel.k === s.k ? 'on' : ''}" data-seed="${s.p}:${s.k}" aria-label="${esc(`${plantName(s.p)}, ${t('fo_fam_' + s.fam)}, ${t('fo_kind_' + s.k)}, ${s.n}`)}"><span class="fam">${icon(FAMILY_ICON[s.fam === 'twin' ? 'fruit' : s.fam])}${s.fam === 'twin' ? icon('flower') : ''}</span><span class="n">${s.n}</span>${treeImg(s.p).replace('loading="lazy"', '')}${s.k !== 'c' ? `<span class="kind ${s.k}">${icon(KIND_ICON[s.k])}</span>` : ''}<b>${esc(plantName(s.p))}</b></button>`).join('') : `<p class="muted center">${t('fo_empty')}</p>`;
     q('tray').scrollLeft = keep;
     main.querySelectorAll('[data-seed]').forEach(b => (b.onclick = () => {
       const [p, k] = b.dataset.seed.split(':');
@@ -188,7 +188,7 @@ export async function render(main) {
   const giant = async (x, y) => {
     const s = E.giantSpots(f).find(o => o.x === x && o.y === y); if (!s) return;
     const n = f.homes.filter(h => s.ids.includes(h.t)).length;
-    if (!(await ask(`<h2>${t('fo_giant_t')}</h2><div class="sheetart">${plantImg(s.p, 'ancestral')}</div><p>${esc(t('fo_giant_p', plantName(s.p)))}</p>${n ? `<p>${icon('warning')} ${t('fo_giant_warn', n)}</p>` : ''}`, [{ t: t('fo_giant_yes'), v: 1, cls: 'y' }, { t: t('not_now'), v: 0 }]))) return;
+    if (!(await ask(`<h2>${t('fo_giant_t')}</h2><div class="sheetart">${treeImg(s.p, 'ancestral')}</div><p>${esc(t('fo_giant_p', plantName(s.p)))}</p>${n ? `<p>${icon('warning')} ${t('fo_giant_warn', n)}</p>` : ''}`, [{ t: t('fo_giant_yes'), v: 1, cls: 'y' }, { t: t('not_now'), v: 0 }]))) return;
     const r = E.makeGiant(f, x, y); if (r) { confetti(); after(r); }
   };
   const treeSheet = async tr => {
@@ -196,7 +196,7 @@ export async function render(main) {
     const btns = [];
     if (!tr.grown && f.honey) btns.push({ t: `${icon('jar')} ${t('fo_use_honey', f.honey)}`, v: 'honey', cls: 'y' });
     btns.push({ t: `${icon('shovel')} ${t('fo_dig')}`, v: 'dig' }, { t: t('close'), v: null });
-    const v = await ask(`<h2>${esc(nm)}</h2><div class="sheetart">${plantImg(tr.p, tr.big ? 'ancestral' : tr.grown ? 'florida' : 'broto')}</div>
+    const v = await ask(`<h2>${esc(nm)}</h2><div class="sheetart">${treeImg(tr.p, tr.big ? 'ancestral' : tr.grown ? 'florida' : 'broto')}</div>
       <p class="b">${icon(fam === 'twin' ? 'cherries' : FAMILY_ICON[fam])}${fam === 'twin' ? icon('flower') : ''} ${t('fo_fam_' + fam)}${tr.air ? ' + ' + esc(plantName(tr.air)) : ''}</p>
       <p>${!tr.grown ? t('fo_sprout') : home ? `${icon('paw-print')} ${t('fo_lives', animalName(home.a))}. ${t('fo_gift')}: ${t(`fa_${home.a}_g`)}` : t('fo_nobody')}</p>
       <p class="muted">${icon('shovel')} ${t('fo_dig_p')}${tr.air ? ' ' + t('fo_dig_air_p') : ''}</p>`, btns);

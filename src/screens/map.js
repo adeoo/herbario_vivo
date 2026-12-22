@@ -14,7 +14,7 @@ import { getLang } from '../i18n.js';
 import { mapStyle } from '../map/style.js';
 import * as Drawn from './map-drawn.js';
 import { showPin, todoBox } from './map-drawn.js';
-import { plantImg } from '../art/index.js';
+import { treeImg } from '../art/index.js';
 
 const START = { center: [-46.655, -23.565], zoom: 11.3 };
 const LIMITS = [[-47.2, -24.1], [-46.0, -23.1]]; // greater São Paulo
@@ -123,7 +123,7 @@ function addOverlays(ml, map, finds, rev, species) {
     // who found it is shown by colour AND a letter/heart (never colour alone)
     const who = p.users.size > 1 ? 'both' : p.users.has(me()) ? 'me' : 'pa';
     const badge = who === 'both' ? icon('heart') : esc(initial(who === 'me' ? myName() : partnerName() || '?'));
-    add(ml, map, el(`<span class="mtree">${plantImg(p.plant)}</span><span class="pinwho ${who}">${badge}</span>`, 'pin tree', () => showPin(p)), p.lng, p.lat, 'bottom');
+    add(ml, map, el(`<span class="mtree">${treeImg(p.plant)}</span><span class="pinwho ${who}">${badge}</span>`, 'pin tree', () => showPin(p)), p.lng, p.lat, 'bottom');
   });
 }
 
