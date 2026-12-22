@@ -63,5 +63,6 @@ export function treeLive(id, stage, n, { animals = [], still = false } = {}) {
 export function plantScene(id, stage = 'florida') {
   const file = manifest[`${id}-${stage}-scene`];
   if (file) return `<img class="scene" src="${src(file)}" alt="" draggable="false">`;
+  if (stage === 'ancestral') return plantScene(id);   // not painted yet: the Bloom picture in the Ancestral frame
   return plantImg(id);   // not painted yet: the plant's own little tree, at every level
 }
