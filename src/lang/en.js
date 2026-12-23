@@ -18,7 +18,7 @@ export default {
   auth_confirm: e => `Almost there! We sent a confirmation link to ${e}. Open it on this phone, then sign in.`,
   auth_demo: 'Try it without an account',
   demo_banner: 'Playing without an account: saved only on this phone',
-  err_bad_login: 'Email or password doesn’t match.', err_exists: 'That email already has an account. Try signing in.',
+  err_bad_login: 'Email or password doesn’t match.', err_exists: 'That email already has an account, but the password doesn’t match.',
   err_bad_email: 'Please check the email address.', err_bad_name: 'Please type your name.',
   err_weak_password: 'Password needs at least 6 characters.', err_not_confirmed: 'Please open the confirmation link in your email first.',
   auth_google: 'Continue with Google', auth_or: 'or', auth_same_google: 'Use the same email as in the live game.', err_google: 'Google sign-in did not finish. Try again, or use your email and password.',

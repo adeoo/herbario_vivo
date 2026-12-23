@@ -16,7 +16,7 @@ const shot = async t => { await page.waitForTimeout(400); await page.screenshot(
 const step = async (name, fn) => { try { await fn(); console.log('✔', name); } catch (e) { console.log('✘', name, '\n   ', e.message.split('\n').slice(0, 6).join('\n    ')); problems.push(name); await shot('FAIL'); } };
 
 const net = { on: true };
-async function phone(who, hash = '') {
+async function phone(who, hash = '', before) {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 785 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', geolocation: { latitude: -23.5614, longitude: -46.6566 }, permissions: ['geolocation'] });
   await ctx.route(/fonts\.|openfreemap/, r => r.abort()); await routeTo(db, ctx, net, []);
   await ctx.route(LIVE + '/functions/v1/identify', r => r.request().method() === 'OPTIONS' ? r.fallback() : r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: answer }));
@@ -25,6 +25,7 @@ async function phone(who, hash = '') {
     if (localStorage.getItem('hv_lang')) return;
     localStorage.setItem('hv_lang', l); if (session) localStorage.setItem(key, session);
   }, [lang, `sb-${new URL(LIVE).host.split('.')[0]}-auth-token`, who && JSON.stringify({ access_token: token(who), refresh_token: 'x', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: PLAYERS[who], email: who + '@example.com' } })]);
+  if (before) await ctx.addInitScript(before);
   const p = await ctx.newPage(); p.setDefaultTimeout(9000);
   p.on('pageerror', e => problems.push(e.message)); p.on('console', m => { if (/missing (text|icon)/.test(m.text())) problems.push(m.text()); });
   await p.goto(`http://localhost:${PORT}/${hash}`); return p;
@@ -82,8 +83,23 @@ await step('invite again and accept: both land in the same new forest', async ()
   assert.equal(db.sql("select count(*) from forests f join pairs p on p.id = f.pair_id where p.status = 'active'"), '1');
   await ana.evaluate(() => window.HV.S.api.getPairState()); assert.deepEqual(ids, [2, 2], 'both see the finds');
 });
-await step('a new player sees sign up, and can try it without an account', async () => {
-  page = await phone(null); await page.waitForSelector('[data-m="signup"].on'); await shot('welcome'); assert.equal(await page.locator('#google').count(), 0); await page.locator('#demo').tap(); await page.waitForTimeout(1500); await shot('demo');
+await step('a new player sees sign up, and can play without an account and come back', async () => {
+  page = await phone(null); await page.waitForSelector('[data-m="signup"].on'); await shot('welcome'); assert.equal(await page.locator('#google').count(), 0);
+  await page.locator('#demo').tap(); await page.waitForSelector('.slides'); await page.locator('#skip').tap(); await page.waitForSelector('.seed'); await shot('no-account');
+  await page.locator('#leave-demo').tap(); await page.waitForSelector('#f'); assert.equal(await page.evaluate(() => window.HV.S.api.kind), 'online');
+});
+await step('a phone stuck between the two: the sign-in form always reaches the real accounts', async () => {
+  await page.evaluate(() => localStorage.setItem('hv_mode', 'demo')); await page.reload(); await page.waitForFunction(() => window.HV?.S.api?.kind === 'online' && document.querySelector('#f'));
+});
+await step('sign up with an email that has an account: the right password signs in, a wrong one moves to sign in with everything kept', async () => {
+  await page.fill('[name=name]', 'Bia'); await page.fill('[name=email]', 'bia@example.com'); await page.fill('[name=password]', 'wrong-one'); await page.locator('#go').tap();
+  await page.waitForSelector('[data-m="signin"].on'); assert.notEqual(await page.textContent('#err'), ''); assert.equal(await page.inputValue('[name=email]'), 'bia@example.com'); assert.equal(await page.inputValue('[name=password]'), 'wrong-one'); await shot('has-an-account');
+  await page.locator('[data-m="signup"]').tap(); assert.equal(await page.inputValue('[name=email]'), 'bia@example.com'); await page.fill('[name=name]', 'Bia'); await page.fill('[name=password]', 'floresta1'); await page.locator('#go').tap();
+  await page.waitForSelector('.tabs, .slides'); assert.equal(await page.evaluate(() => window.HV.S.user.email), 'bia@example.com'); assert.equal(net.signups, 2);
+});
+await step('the game on an iPhone home screen opens on sign in, and signing in works', async () => {
+  page = await phone(null, '', () => { Object.defineProperty(navigator, 'standalone', { value: true }); }); await page.waitForSelector('[data-m="signin"].on'); await shot('installed');
+  await page.fill('[name=email]', 'bia@example.com'); await page.fill('[name=password]', 'floresta1'); await page.locator('#go').tap(); await page.waitForSelector('.tabs, .slides'); await page.reload(); await page.waitForSelector('.tabs, .slides');
 });
 await step('the link from the "Forgot password?" email: type a new password, and you are in', async () => {
   page = await phone(null, `#access_token=${token('bia')}&expires_in=3600&refresh_token=x&token_type=bearer&type=recovery`); await page.waitForSelector('#pwf'); await shot('new-password');

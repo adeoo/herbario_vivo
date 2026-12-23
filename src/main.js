@@ -37,13 +37,18 @@ export function setDemo(on) {
   location.reload();
 }
 
+const trouble = key => { app.innerHTML = `<div class="loading-screen"><p class="b">${t(key)}</p><button class="btn y sm" style="width:auto" onclick="location.reload()">${t('retry')}</button></div>`; };
+
 async function boot() {
   setLang(getLang());
   app.innerHTML = `<div class="loading-screen"><div class="spinner"></div><p class="b">${t('loading')}</p></div>`;
   await loadArtManifest();
+  if (CONFIG.sharedForest && !CONFIG.forestTest && !isDemo() && !window.supabase) return trouble('err_offline');   // never a sign-in form that can't reach the server
   const useLocal = !CONFIG.sharedForest || location.protocol === 'file:' || isDemo() || !window.supabase;
   S.api = useLocal ? createLocalBackend() : createForestBackend();
   try { S.user = await S.api.init(); if (CONFIG.forestTest && useLocal) S.user = await startTest(); } catch (e) { console.error(e); S.user = null; }
+  // Playing without an account, but nobody is playing: back to the real sign-in.
+  if (!S.user && S.api.kind === 'local' && !CONFIG.forestTest && localStorage.getItem('hv_mode') === 'demo') return setDemo(false);
   if (!S.user) return renderAuth(app, onSignedIn);
   if (S.api.newPassword) return renderNewPassword(app, onSignedIn);
   await onSignedIn();
@@ -61,7 +66,7 @@ export async function onSignedIn() {
     toast(t('offline_note'));
   }
   if (S.profile?.lang && S.profile.lang !== getLang() && !localStorage.getItem('hv_lang')) setLang(S.profile.lang);
-  if (!S.profile?.tutorial_done) return renderTutorial(app, async () => { await S.api.updateProfile({ tutorial_done: true }).catch(() => {}); S.profile.tutorial_done = true; saveCache(); location.hash = '#/forest'; route(); }, { skipPartner: CONFIG.forestTest });
+  if (!S.profile?.tutorial_done) return renderTutorial(app, async () => { await S.api.updateProfile({ tutorial_done: true }).catch(() => {}); S.profile.tutorial_done = true; saveCache(); location.hash = '#/forest'; route(); }, { skipPartner: S.api.kind === 'local' || (CONFIG.forestTest) });
   if (!location.hash) location.hash = '#/forest';
   route();
 }

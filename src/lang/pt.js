@@ -16,7 +16,7 @@ export default {
   auth_confirm: e => `Quase lá! Enviamos um link de confirmação para ${e}. Abra neste celular e depois entre.`,
   auth_demo: 'Experimentar sem conta',
   demo_banner: 'Jogando sem conta: salvo só neste celular',
-  err_bad_login: 'E-mail ou senha não conferem.', err_exists: 'Esse e-mail já tem conta. Tente entrar.',
+  err_bad_login: 'E-mail ou senha não conferem.', err_exists: 'Esse e-mail já tem conta, mas a senha não confere.',
   err_bad_email: 'Confira o e-mail.', err_bad_name: 'Digite seu nome.',
   err_weak_password: 'A senha precisa de pelo menos 6 caracteres.', err_not_confirmed: 'Abra primeiro o link de confirmação no seu e-mail.',
   auth_google: 'Continuar com o Google', auth_or: 'ou', auth_same_google: 'Use o mesmo e-mail do jogo de verdade.', err_google: 'O login com o Google não terminou. Tente de novo, ou use seu e-mail e senha.',

@@ -77,9 +77,10 @@ export async function routeTo(db, ctx, net, seen) {
     }
     if (u.pathname === '/auth/v1/token') {
       const body = q.postDataJSON(), name = body.email?.split('@')[0] || (body.code_verifier && body.auth_code?.replace('code-of-', ''));
-      if (!PLAYERS[name]) return route.fulfill({ status: 400, headers: cors, json: { error_code: 'invalid_credentials', msg: 'Invalid login credentials' } });
+      if (!PLAYERS[name] || body.password === 'wrong-one') return route.fulfill({ status: 400, headers: cors, json: { error_code: 'invalid_credentials', msg: 'Invalid login credentials' } });
       return route.fulfill({ headers: cors, json: { access_token: token(name), token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'x', user: { id: PLAYERS[name], email: `${name}@example.com`, aud: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '2026-12-01T00:00:00Z' } } });
     }
+    if (u.pathname === '/functions/v1/signup') { net.signups = (net.signups || 0) + 1; return route.fulfill({ status: 409, headers: cors, json: { error: 'exists' } }); }   // everybody here has an account
     if (u.pathname === '/auth/v1/user') { const who = JSON.parse(Buffer.from((q.headers().authorization || '..').split('.')[1], 'base64')); if (q.method() === 'PUT') net.password = q.postDataJSON().password; return route.fulfill({ headers: cors, json: { id: who.sub, email: who.email, aud: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '2026-12-01T00:00:00Z' } }); }
     if (!u.pathname.startsWith('/rest/v1')) return route.fulfill({ status: 204, headers: cors });
     const h = q.headers(), keep = Object.fromEntries(['authorization', 'content-type', 'accept', 'prefer'].filter(k => h[k] && !h[k].includes('sb_publishable')).map(k => [k, h[k]]));
