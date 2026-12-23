@@ -40,7 +40,7 @@ await step('still signed in from the older version: straight to the new story, n
 });
 await step('a photo is recognised by itself and gives its card, seeds and stamp', async () => {
   await photo({ results: [{ name: 'Eugenia uniflora', score: 0.81, common: 'Pitanga' }], organ: 'fruit', native: { native: true } });
-  await page.locator('#go').tap(); await page.waitForSelector('.reveal .bigcard'); await shot('found'); assert.equal(await page.locator('#stage').count(), 0);
+  await page.locator('#go').tap(); await page.waitForSelector('.reveal .sticker'); await shot('found'); assert.equal(await page.locator('#stage').count(), 0);
   const f = await forest(); assert.ok(f.pages.pitanga.st.fr); assert.equal(f.found.length, 1); assert.equal(db.sql('select plant_id from forest_finds'), 'pitanga'); assert.equal(db.sql('select count(*) from finds'), '0');
 });
 await step('a photo of bark, and a plant without a card, work too', async () => {
@@ -58,8 +58,8 @@ await step('the phone slept behind the camera and the first location try failed:
 });
 await step('a plant found together: its Dupla card is open, with the picture you have now until its own is painted', async () => {
   db.sql(`update forests set state = replace(state::text, '"k":"c"', '"k":"ct"')::json, version = version + 1`);
-  await page.waitForFunction(() => window.HV.S.forest.found.some(o => o.k === 'ct'), null, { timeout: 25000 }); await go('#/album/quaresmeira'); await page.waitForSelector('.bigcard.dupla:not(.shut)');
-  await page.locator('.bigcard.dupla').scrollIntoViewIfNeeded(); await shot('dupla'); assert.match(await page.locator('.bigcard.dupla img').first().getAttribute('src'), /quaresmeira-(broto|dupla)/);
+  await page.waitForFunction(() => window.HV.S.forest.found.some(o => o.k === 'ct'), null, { timeout: 25000 }); await go('#/album/quaresmeira'); await page.waitForSelector('.sticker.dupla');
+  await page.locator('.sticker.dupla').scrollIntoViewIfNeeded(); await shot('dupla'); assert.match(await page.locator('.sticker.dupla img').first().getAttribute('src'), /quaresmeira-(broto|dupla)/);
 });
 await step('settings: name is saved online, no test tools', async () => {
   await go('#/settings'); await page.waitForSelector('#leave'); assert.equal(await page.locator('#tereset').count(), 0); await shot('settings');

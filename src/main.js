@@ -1,6 +1,6 @@
 // ============================================================
 //  App start + navigation.
-//  Screens live in src/screens/. Each one exports render(main, arg).
+//  Screens live in src/screens/. Each one exports render(main, arg, sub).
 //  Routes: #/map  #/album  #/album/<plantId>  #/find  #/clareira  #/week  #/settings
 // ============================================================
 import { icon } from './ui/icons.js';
@@ -87,7 +87,7 @@ document.addEventListener('forest-trouble', e => toast(t(e.detail === 'offline' 
 
 let current = null;
 export async function route() {
-  const [name, arg] = (location.hash.replace(/^#\/?/, '') || 'map').split('/');
+  const [name, arg, sub] = (location.hash.replace(/^#\/?/, '') || 'map').split('/');
   const scr = ROUTES[name] || MapScreen;
   if (current?.cleanup) { try { current.cleanup(); } catch { /* ignore */ } }
   document.querySelectorAll('.confetti,.toast').forEach(x => x.remove());
@@ -101,7 +101,7 @@ export async function route() {
   // tapping the tab you are already on restarts that screen (e.g. a new find)
   app.querySelectorAll('.tabs a').forEach(a => a.addEventListener('click', e => { if (a.getAttribute('href') === location.hash) { e.preventDefault(); route(); } }));
   bindBanners();
-  current = { cleanup: await scr.render(main, arg) };
+  current = { cleanup: await scr.render(main, arg, sub) };
   window.scrollTo(0, 0);
 }
 

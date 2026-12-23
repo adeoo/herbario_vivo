@@ -317,6 +317,8 @@ export default {
   di_sleep_t: 'Uma página adormecida', di_sleep_p: n => `${n} é nativa de verdade, mas a página dela no Herbário ainda dorme. Vocês a ajudaram a sonhar.`, di_sleep_got: (h, p) => `+${h} de mel e 1 semente de ${p}`, di_sleep_no: 'Vocês já acharam esta página.',
   di_mystery_t: 'Uma página misteriosa', di_mystery_p: 'Ninguém conseguiu dizer que planta é esta. O Curupira guarda a foto.', di_mystery_no: 'Vocês já trouxeram um mistério hoje.',
   al_level_1: 'Broto', al_level_2: 'Florida', al_level_3: 'Ancestral', al_next: (n, goal, l) => `${n} de ${goal} árvores para ${l}`, al_top: 'O nível mais alto', al_rare_p: 'Rara: só árvores de verdade dão as sementes dela.',
+  al_tab_stickers: 'Figurinhas', al_tab_trees: 'Árvores', al_book_grow: 'Brotos e Floridas', al_book_dupla: 'Dupla', al_book_ancestral: 'Ancestral',
+  al_turn: 'Virar', al_turn_back: 'Desvirar',
   al_stamps: 'Selos do ano', al_stamps_p: 'Fotografe a planta com folha, com flor e com fruto ao longo do ano.', al_rings: n => `${n} ${n === 1 ? 'anel' : 'anéis'}`,
   st_le: 'Folha', st_fl: 'Flor', st_fr: 'Fruto',
   al_deck: 'Baralho de passeio', al_deck_p: 'As sementes surpresa vêm só destas plantas. Com o baralho vazio, vêm de todas as suas plantas.', al_deck_in: 'Pôr no baralho de passeio', al_deck_out: 'Tirar do baralho', al_deck_full: 'Cabem 5 plantas no baralho. Tire uma primeiro.', al_deck_rare: 'Plantas raras nunca vêm como semente surpresa.',

@@ -114,10 +114,10 @@ await step('no internet, and the game was closed before it could save: nothing i
   await bia.page.reload(); await bia.page.waitForSelector('.seed'); assert.equal((await bia.F()).trees.length, n + 1); await bia.shot('reopened-offline'); bia.net.on = true; await ana.until(...trees(n + 1)); await equal();
 });
 await step('a real find: the finder sees the seeds, the partner gets the photo, the basket and the card', async () => {
-  await ana.page.locator('.tabs a.find').tap(); await ana.page.setInputFiles('#cam', 'tests/e2e/leaf.png'); await ana.page.locator('[data-pick="sibipiruna"]').tap(); await ana.page.locator('#go').tap(); await ana.page.waitForSelector('.reveal .bigcard'); await ana.shot('find');
+  await ana.page.locator('.tabs a.find').tap(); await ana.page.setInputFiles('#cam', 'tests/e2e/leaf.png'); await ana.page.locator('[data-pick="sibipiruna"]').tap(); await ana.page.locator('#go').tap(); await ana.page.waitForSelector('.reveal .sticker'); await ana.shot('find');
   await bia.page.locator('a[href="#/album"]').tap(); await bia.until(() => window.HV.S.finds.length === 1 && window.HV.S.forest.bag['sibipiruna:c'] > 0); await bia.page.waitForTimeout(400); await bia.shot('album');
   // Bia finds the same tree a moment later: found together
-  await bia.page.locator('.tabs a.find').tap(); await bia.page.setInputFiles('#cam', 'tests/e2e/leaf.png'); await bia.page.locator('[data-pick="sibipiruna"]').tap(); await bia.page.locator('#go').tap(); await bia.page.waitForSelector('.reveal .bigcard'); await bia.shot('find-together');
+  await bia.page.locator('.tabs a.find').tap(); await bia.page.setInputFiles('#cam', 'tests/e2e/leaf.png'); await bia.page.locator('[data-pick="sibipiruna"]').tap(); await bia.page.locator('#go').tap(); await bia.page.waitForSelector('.reveal .sticker'); await bia.shot('find-together');
   const f = await equal(); assert.equal(f.bag['sibipiruna:t'], 2, 'one twin seed each'); assert.equal(f.bag['sibipiruna:c'], undefined); await ana.until(() => window.HV.S.finds.length === 2 && window.HV.S.finds.every(x => x.thumb));
 });
 await step('deck and week follow the partner', async () => {

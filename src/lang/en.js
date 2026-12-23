@@ -323,6 +323,8 @@ export default {
   di_sleep_t: 'A sleeping page', di_sleep_p: n => `${n} is a true native, but its page of the Herbarium is still asleep. You helped it dream.`, di_sleep_got: (h, p) => `+${h} honey and 1 ${p} seed`, di_sleep_no: 'You already found this page.',
   di_mystery_t: 'A mystery page', di_mystery_p: 'Nobody could tell which plant this is. The Curupira keeps the photo.', di_mystery_no: 'You already brought one mystery today.',
   al_level_1: 'Sprout', al_level_2: 'Bloom', al_level_3: 'Ancestral', al_next: (n, goal, l) => `${n} of ${goal} trees to ${l}`, al_top: 'The highest level', al_rare_p: 'Rare: only real trees give its seeds.',
+  al_tab_stickers: 'Stickers', al_tab_trees: 'Trees', al_book_grow: 'Sprouts and Blooms', al_book_dupla: 'Dupla', al_book_ancestral: 'Ancestral',
+  al_turn: 'Turn it over', al_turn_back: 'Turn it back',
   al_stamps: 'Stamps of the year', al_stamps_p: 'Photograph the plant with a leaf, a flower and a fruit through the year.', al_rings: n => `${n} ${n === 1 ? 'ring' : 'rings'}`,
   st_le: 'Leaf', st_fl: 'Flower', st_fr: 'Fruit',
   al_deck: 'Walking deck', al_deck_p: 'Surprise seeds come only from these plants. With an empty deck they come from all your plants.', al_deck_in: 'Put in the walking deck', al_deck_out: 'Take out of the deck', al_deck_full: 'The deck holds 5 plants. Take one out first.', al_deck_rare: 'Rare plants never come as surprise seeds.',

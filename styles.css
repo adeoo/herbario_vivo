@@ -118,36 +118,9 @@ main.full { padding: 0; }
 .holo::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,.65) 35%, rgba(255,143,171,.35) 45%, rgba(143,211,255,.35) 55%, transparent 70%); background-size: 250% 250%; animation: holo 3.5s linear infinite; mix-blend-mode: overlay; }
 @keyframes holo { from { background-position: 100% 0; } to { background-position: -150% 0; } }
 
-/* big card */
-.bigcard { border: var(--b); border-radius: 22px; padding: 10px; background: var(--paper); box-shadow: var(--sh); position: relative; max-width: 340px; margin: 0 auto; }
-.bigcard.broto { border-color: #2e7d32; background: #fbfff4; } .bigcard.florida { border-color: #8e5bd6; background: #fdf8ff; } .bigcard.ancestral { border-color: var(--gold); background: #fffbe8; }
-.bigcard.semente { border-color: #9e9e9e; background: #f2f0ec; }
-/* the Dupla card: terracotta frame; its picture is only a shadow until the pair finds the plant together */
-.bigcard.dupla { border-color: #cf6a45; background: #fff6ef; } .bigcard.dupla .pic { background: linear-gradient(#ffe6d2, #ffd2b4); } .stage.dupla { background: #b9552f; color: #fff; display: inline-flex; align-items: center; gap: 4px; } .stage.dupla .ic { width: 16px; height: 16px; }
-.bigcard.shut .pic img { filter: brightness(0) opacity(.16); }
-.bigcard .hd { display: flex; align-items: center; gap: 6px; }
-.bigcard .hd h2 { flex: 1; font-size: 24px; }
-.bigcard .ribbon + .hd h2 { padding-left: 40px; }
 .stage { font: 800 11px Nunito; text-transform: uppercase; letter-spacing: .5px; border-radius: 999px; padding: 2px 8px; color: #fff; background: #2e7d32; border: var(--b2); }
 .stage.florida { background: #8e5bd6; } .stage.ancestral { background: var(--gold); } .stage.semente { background: #9e9e9e; }
-.bigcard .pic { aspect-ratio: 1.15; margin-top: 8px; border: var(--b); border-radius: 14px; background: linear-gradient(#cdefff, #e8f8d8); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; position: relative; }
-.bigcard.florida .pic { background: linear-gradient(#f3dcff, #ffe3ef); } .bigcard.ancestral .pic { background: linear-gradient(#ffe9a6, #ffc98a); }
-.bigcard.semente .pic { background: linear-gradient(#cfcfcf, #9d9d9d); }
-.bigcard .pic svg, .bigcard .pic img { width: 88%; height: 88%; object-fit: contain; }
-.bigcard .pic img.scene { width: 100%; height: 100%; object-fit: cover; }
-.bigcard.semente .pic img.scene { filter: grayscale(1) brightness(.75); }
-.bigcard .lock { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #2b2b2bcc; color: #fff; border-radius: 999px; padding: 6px 14px; font-weight: 800; white-space: nowrap; }
-.bigcard .ribbon { position: absolute; top: 14px; left: -34px; transform: rotate(-40deg); background: linear-gradient(90deg, var(--pink), var(--sky)); border: var(--b2); font: 800 12px 'Baloo 2'; padding: 2px 36px; z-index: 2; }
-.bigcard .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 13px; }
-.bigcard .meta i { color: #555; }
 .rolechip { font-size: 12px; font-weight: 800; border: var(--b2); border-radius: 999px; padding: 1px 8px; background: var(--lpurple); font-style: normal; }
-.bigcard .foot { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 800; }
-.photos { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
-.photos img { width: 84px; height: 84px; object-fit: cover; border: var(--b); border-radius: 12px; flex: none; }
-.season { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; margin-top: 6px; font-size: 10px; text-align: center; font-weight: 800; }
-.season span { border-radius: 4px; padding: 3px 0; background: #eee; }
-.season span.f { background: #ffc6e0; } .season span.fr { background: #ffd08a; } .season span.f.fr { background: linear-gradient(135deg, #ffc6e0 50%, #ffd08a 50%); }
-.season span.now { outline: var(--b2); }
 
 /* ---------- map ---------- */
 .mapwrap { position: relative; margin: 0 14px; border: var(--b); border-radius: 22px; overflow: hidden; background: #bfe6c3; box-shadow: var(--sh); height: min(62svh, 560px); touch-action: none; }
@@ -172,7 +145,6 @@ main.full { padding: 0; }
 .pickgrid .tile.sel { outline: 4px solid var(--green); outline-offset: 2px; background: #eaffdf; }
 .reveal { text-align: center; padding-top: 10px; }
 .reveal h2 { font-size: 30px; }
-.reveal .bigcard { animation: pop .7s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes pop { 0% { transform: scale(.3) rotate(-10deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
 .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border: var(--b2); border-radius: 3px; animation: fall 1.8s ease-in forwards; }
@@ -341,7 +313,6 @@ svg.ic [opacity] { fill: var(--icon-soft); opacity: 1; }
 .big-ic.sm .ic { width: 40px; height: 40px; }
 .iconbtn svg.ic { width: 24px; height: 24px; }
 #zin svg.ic [opacity], #zout svg.ic [opacity] { fill: none; }
-.bigcard .lock svg.ic { width: 20px; height: 20px; }
 
 /* ---------- forest ---------- */
 .testbar { display: flex; align-items: center; gap: 6px; margin: 0; padding: calc(4px + var(--safe-t)) 10px 4px; background: #fff4c2; border-bottom: var(--b2); font-size: 13px; font-weight: 800; }
@@ -421,6 +392,8 @@ body.in-forest .toast { bottom: auto; top: calc(var(--safe-t) + 176px); width: m
    =========================================================== */
 body { background: var(--cream); }
 @media (min-width: 520px) { #app { box-shadow: 0 0 0 9999px var(--cream); } }
+/* --around: height of everything that is not the sticker, so sticker and progress fit on one screen */
+:root { --around: 236px; } :root:has(.testbar) { --around: 296px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .top { padding-top: calc(14px + var(--safe-t)); }
 .top .ttl h1 { font-size: 26px; }
@@ -440,7 +413,7 @@ body { background: var(--cream); }
 .field input, .field textarea, .field select { border: 1.5px solid #8b8a72; background: #fff; } .seg { border: 1.5px solid #8b8a72; }
 .mbox { border-radius: 28px; box-shadow: 0 12px 40px #0004; }
 .modal { background: #2a332566; }
-.tile .art, .bigcard .pic { border-radius: 14px; }
+.tile .art { border-radius: 14px; }
 .facts p { display: flex; align-items: center; gap: 8px; font-weight: 800; padding: 4px 0; } .facts .ic { width: 26px; height: 26px; }
 .stat b { color: var(--dg); } .stat { padding: 14px 4px 10px; }
 .chart .col .stk { border-radius: 8px; background: #0000000f; }
@@ -492,7 +465,6 @@ body.in-forest .toast { top: calc(var(--safe-t) + 124px); }
 .tile.none { background: var(--paper); } .tile.none .art { background: #00000008; padding: 10px; } .tile.none img { filter: brightness(0) opacity(.2); } .tile.none b { opacity: .6; }
 .tile { border-radius: 20px; padding: 7px; }
 .tile .tag { border: 0; padding: 2px 8px; }
-.bigcard { box-shadow: 0 8px 24px #3a463233; border-width: 4px; }
 .stage, .rolechip { border: 0; padding: 3px 10px; }
 /* one-year forest: letters, gifts to choose, stamps, travellers, decorations */
 .wishrow { display: flex; align-items: center; background: var(--paper); border-radius: 24px 24px 0 0; margin-top: -18px; position: relative; z-index: 5; } .wishrow .wish { margin-top: 0; flex: 1; } .wishrow .btn { width: auto; flex: none; margin-right: 12px; background: var(--tonal); } .wishrow .btn[hidden] { display: none; }
@@ -507,8 +479,6 @@ body.in-forest .toast { top: calc(var(--safe-t) + 124px); }
 .btns.sticky { position: sticky; bottom: -16px; background: var(--paper); padding: 10px 0 16px; margin-bottom: -16px; }
 .nextrow { display: flex; justify-content: center; gap: 18px; margin-top: 8px; } .nextrow .an { width: 76px; filter: brightness(0) opacity(.2); }
 .weekbox { text-align: left; margin-top: 10px; } .weekbox p { margin-top: 2px; }
-.stamps { display: flex; gap: 6px; margin: 10px 0; } .stamp { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 34px; border-radius: 999px; border: 2px dashed var(--line); font-size: 13px; font-weight: 800; color: #7b6c57; } .stamp .ic { width: 20px; height: 20px; } .stamp:not(.on) .ic { opacity: .45; } .stamp.on { border: 2px solid var(--icon-soft); background: #fff3c4; color: var(--ink); }
-.bigcard .pic .rings { position: absolute; left: 8px; top: 8px; } .bigcard .pic .rings svg { width: 1.2em; height: 1.2em; }
 .rings { min-height: 28px; font-size: 12px; box-shadow: none; background: #fff3c4; }
 .gotlist { margin-top: 14px; } .gotline { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; } .gotline .ic { width: 24px; height: 24px; flex: none; }
 .otherlist { display: flex; flex-wrap: wrap; gap: 8px; } .otherlist .chip { min-height: 44px; background: #fff; }
@@ -519,7 +489,6 @@ body.in-forest .toast { top: calc(var(--safe-t) + 124px); }
 .far .landtag:not(.ready), .far .ghost { opacity: 0; } .far .tiles.ready .ghost { opacity: .85; }
 @media (max-width: 380px) { .testbar > b { display: none; } .testbar button { flex: 1; } }
 .reveal h2 { font-size: 26px; }
-@media (max-width: 380px) { .bigcard .hd h2 { font-size: 19px; } .bigcard .hd .pill { padding: 2px 6px; } .bigcard .hd .stage { padding-left: 8px; padding-right: 8px; } }
 /* toy animals: they stand in the forest without a badge, and each spot has its own small movement */
 .critter.toyc .cpic, .critter.toyc .cpic img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .critter.trying .cpic { opacity: .6; }
@@ -552,3 +521,77 @@ body.in-forest .toast { top: calc(var(--safe-t) + 124px); }
 /* sign in with Google (their logo needs a white button) */
 .btn.google { background: #fff; margin-top: 12px; }
 .or { text-align: center; font-weight: 800; margin: 12px 0; }
+
+/* ---------- plant stickers and the album page ----------
+   The painting is the card. Each level has its own edge, so it can be told apart from far away:
+   Sprout = plain paper, Bloom = petals, Ancestral = gold with growth rings, Dupla = pearl foil.
+   --mx and --my (-1 to 1) say how the sticker leans; src/ui/sticker.js moves them. */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sticker { --w: min(76vw, 300px, calc((100svh - var(--around)) * .75)); --e: 9px; --mx: 0; --my: 0; width: var(--w); aspect-ratio: 3 / 4; margin: 0 auto; position: relative; perspective: 900px; display: block; text-align: center; }
+.sticker.turns { cursor: pointer; }
+.st-body { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(calc(var(--my) * -9deg)) rotateY(calc(var(--mx) * 13deg + var(--turn, 0deg))); transition: transform .12s linear; }
+.turned .st-body { --turn: 180deg; transition: transform .55s cubic-bezier(.3, .7, .3, 1); }
+.sticker:not(.turned) .st-body { transition-duration: .3s; }
+.st-front, .st-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.st-shade, .st-edge { position: absolute; inset: 0; border-radius: 22px; }
+.st-shade { background: #6b4a24; opacity: .38; filter: blur(9px); transform: translate(calc(var(--mx) * -8px), 9px) scale(.98); }
+.st-edge { background: #fffefa; padding: var(--e); box-shadow: inset 0 0 0 1px #4a34241f; }
+.st-pic { display: block; width: 100%; height: 100%; position: relative; overflow: hidden; border-radius: 14px; background: var(--lsky); }
+.st-pic > img, .st-pic > svg { width: 100%; height: 100%; object-fit: contain; }
+/* the painting is wider than the sticker: leaning shows a little more of each side, like looking through a window */
+.st-pic > img.scene { object-fit: cover; object-position: calc(50% + var(--mx) * 22%) 50%; }
+.st-light { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(112deg, #fff0 38%, #ffffff66 49%, #ffffff2e 53%, #fff0 62%); background-size: 260% 100%; background-position: calc(50% + var(--mx) * 60%) 0; opacity: calc(.25 + max(var(--mx), -1 * var(--mx)) * .75); }
+/* the name is lettering cut out with the sticker: ink with a thick paper edge, sitting over the bottom */
+.st-name { position: absolute; left: -10px; right: -10px; bottom: -20px; color: var(--ink); font-family: 'Baloo 2', sans-serif; font-weight: 800; line-height: .95; pointer-events: none; filter: drop-shadow(0 3px 2px #4a342447); }
+.st-name b, .st-name span { display: block; paint-order: stroke fill; -webkit-text-stroke: 11px #fffefa; stroke-linejoin: round; }
+.st-name b { font-size: 36px; letter-spacing: -.01em; position: relative; z-index: 1; } .st-name span { font-size: 17px; margin-top: -1px; color: #6a4a2c; }
+/* a corner that starts to peel says: this turns over */
+.turns .st-edge, .turns.florida .st-shade { clip-path: polygon(0 -10%, calc(100% - 36px) -10%, calc(100% - 36px) 0, 100% 36px, 110% 36px, 110% 110%, 0 110%); }
+.st-peel { position: absolute; top: 0; right: 0; width: 48px; height: 48px; } .st-peel::before { content: ''; position: absolute; top: 0; right: 0; width: 36px; height: 36px; border-bottom-left-radius: 12px; background: linear-gradient(45deg, #e9dcc0 0 12%, #fffdf6 34%, #d9c7a2 50%, transparent 50.5%); filter: drop-shadow(-2px 3px 2px #4a34244d); }
+/* Bloom: petals all around */
+.florida .st-edge, .florida .st-shade { --s: 18px; --i: calc(100% - var(--s)); border-radius: 0; -webkit-mask: radial-gradient(farthest-side, #000 97%, #0000) 0 0 / var(--s) var(--s) round, linear-gradient(#000 0 0) center / var(--i) var(--i) no-repeat; mask: radial-gradient(farthest-side, #000 97%, #0000) 0 0 / var(--s) var(--s) round, linear-gradient(#000 0 0) center / var(--i) var(--i) no-repeat; }
+.florida { --e: 13px; } .florida .st-edge { box-shadow: none; } .florida .st-shade { filter: none; opacity: .2; transform: translate(0, 5px); }
+/* Ancestral: gold, cut like a trunk */
+.ancestral { --e: 14px; }
+.ancestral .st-edge { box-shadow: inset 0 0 0 1px #8a5f12, inset 0 0 0 2.5px #fff2b8; background: linear-gradient(112deg, #fff0 40%, #fffbe0d9 50%, #fff0 60%) calc(50% + var(--mx) * 60%) 0 / 260% 100%, repeating-radial-gradient(ellipse at 24% 82%, #0000 0 4px, #8a5a1259 4.6px 5.2px, #0000 5.8px 8.5px), linear-gradient(160deg, #f6d678, #cf9730 45%, #f3cd68 70%, #b87d1f); }
+.ancestral .st-pic { box-shadow: 0 0 0 1.5px #8a5f12; }
+/* Dupla: pearl foil, and the light breaks into colours */
+.dupla { --e: 11px; }
+.dupla .st-edge { background: linear-gradient(115deg, #fff3d6, #ffd9b8 18%, #fdf0b6 34%, #cdeed0 50%, #c9e6f2 64%, #eadcf6 80%, #fff3d6) calc(50% + var(--mx) * 50%) 0 / 240% 100%; box-shadow: inset 0 0 0 1px #a4835a66, inset 0 0 0 2.5px #ffffffb3; }
+.dupla .st-light { background: linear-gradient(112deg, #fff0 26%, #ffd98a8c 36%, #a9f0c48c 44%, #9fdcff8c 51%, #e3b8ff8c 58%, #ffc1a68c 64%, #fff0 74%); background-size: 260% 100%; background-position: calc(50% + var(--mx) * 60%) 0; mix-blend-mode: soft-light; opacity: 1; }
+/* the back: a page of a field book */
+.st-back { transform: rotateY(180deg); background: #fffdf5; border-radius: 22px; box-shadow: 0 9px 18px #6b4a2447, inset 0 0 0 1px #4a34241f; padding: 18px 20px; text-align: left; overflow-y: auto; font: 500 clamp(15px, calc(var(--w) * .057), 17px)/1.26 Alegreya, Georgia, serif; }
+.st-back h2 { font-size: 24px; } .st-back h2 { padding-right: 26px; } .st-back .st-peel::before { background: linear-gradient(45deg, #d9ebb9 0 12%, #a9d36b 34%, #7fb13f 50%, var(--cream) 50.5%); } .st-back .st-sci { font-style: italic; font-size: 17px; } .st-back .st-kind { color: #6a5644; }
+.st-back h3 { font: 700 14px/1.2 'Baloo 2', sans-serif; color: #55752a; margin-top: 12px; }
+.yr { display: grid; grid-template-columns: 62px repeat(12, 1fr); align-items: center; gap: 3px; min-height: 24px; } .yr b { font: 700 15px 'Baloo 2', sans-serif; }
+.yr i { height: 10px; border-radius: 5px; background: #4a342414; } .yr.fl i.on { background: #d9668f; } .yr.fr i.on { background: #d98324; }
+.yr span { font: 700 12px Nunito, sans-serif; text-align: center; justify-self: center; width: 20px; line-height: 20px; border-radius: 50%; } .yr span.now { background: var(--ink); color: #fff; }
+.st-back .print { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; } .st-back .when { font: 700 16px/1.25 'Baloo 2', sans-serif; margin: 12px 0 4px; }
+/* an empty spot in the album */
+.st-empty { display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: 22px; background: #4a34240d; box-shadow: inset 0 2px 5px #4a342430, inset 0 0 0 1px #4a342414; padding: 12%; }
+.st-empty img, .st-empty svg { width: 100%; height: 100%; object-fit: contain; filter: brightness(0) opacity(.13); }
+.st-empty i { display: grid; place-items: center; height: 100%; font: 800 26px 'Baloo 2', sans-serif; color: #6a5644; opacity: .6; }
+.empty .st-name b { -webkit-text-stroke-color: var(--cream); } .empty .st-name { bottom: -8px; filter: none; }
+/* the page of one plant */
+.plantpage { margin: 0 -14px; }
+.shelf { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 6px max(0px, calc(50% - var(--slide) / 2)) 0; --slide: min(80vw, 316px, calc((100svh - var(--around)) * .75 + 16px)); } .shelf::-webkit-scrollbar { display: none; }
+.shelf > div { flex: 0 0 var(--slide); scroll-snap-align: center; padding-top: 10px; }
+.under { margin: 34px 12px 0; min-height: 42px; text-align: center; font-weight: 700; font-size: 15px; line-height: 1.3; }
+.grow-line { display: block; width: 120px; height: 5px; border-radius: 3px; background: #4a34241f; margin: 0 auto 6px; overflow: hidden; } .grow-line i { display: block; height: 100%; border-radius: 3px; background: var(--press); }
+.plantpage section { padding: 0 22px; margin-top: 32px; } .plantpage section h2 { font-size: 21px; margin-bottom: 8px; } .plantpage section h2 small { font-size: 16px; opacity: .75; } .plantpage section p { font-size: 16px; line-height: 1.4; }
+.plantpage .lead { text-align: center; } .plantpage .btn { margin-top: 12px; }
+.prints { display: flex; gap: 12px; overflow-x: auto; padding: 6px 4px 14px; scrollbar-width: none; } .prints img { flex: none; width: 104px; height: 118px; object-fit: cover; border: 6px solid #fffefa; border-bottom-width: 18px; box-shadow: 0 3px 8px #6b4a2447; } .prints img:nth-child(odd) { rotate: -2deg; } .prints img:nth-child(even) { rotate: 1.5deg; }
+.walks { list-style: none; } .walks li { display: flex; align-items: center; gap: 10px; min-height: 48px; font-size: 15px; } .walks li + li { border-top: 1px solid #4a342421; }
+.inkstamps { display: flex; gap: 14px; margin: 4px 0 12px; } .inkstamps span { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font: 800 15px 'Baloo 2', sans-serif; color: #6f5b48; border: 1.5px dashed #4a342466; }
+.inkstamps .on { color: #a03c2b; border: 3px double #a03c2b; rotate: -9deg; } .inkstamps .on:nth-child(2) { rotate: 6deg; }
+/* the album: a sheet of stickers */
+.spot { display: block; position: relative; text-align: center; color: inherit; text-decoration: none; } .spot b { display: block; font: 800 14px/1.1 'Baloo 2', sans-serif; margin-top: 9px; } .spot small { display: block; font-size: 12px; font-weight: 700; color: #6a5644; } .spot.none b { opacity: .7; }
+.sticker.mini { --w: 100%; --e: 4px; } .mini .st-edge, .mini .st-shade, .spot .st-empty { border-radius: 13px; } .mini .st-pic { border-radius: 9px; } .mini .st-shade { filter: blur(4px); transform: translateY(4px); }
+.mini.florida { --e: 7px; } .mini.florida .st-edge, .mini.florida .st-shade { --s: 10px; border-radius: 0; } .mini.florida .st-shade { filter: none; transform: translateY(3px); } .mini.ancestral { --e: 7px; }
+.spot .indeck { position: absolute; top: -5px; right: -3px; z-index: 2; width: 30px; height: 30px; border-radius: 50%; background: var(--paper); display: grid; place-items: center; box-shadow: 0 2px 5px #6b4a2447; } .indeck .ic { width: 18px; height: 18px; }
+.spot:active .sticker { transform: scale(.97); }
+.spot.tree > img, .spot.tree > svg { width: 100%; aspect-ratio: 1; object-fit: contain; } .spot.tree.none > img, .spot.tree.none > svg { filter: brightness(0) opacity(.16); } .spot.tree b { margin-top: 2px; }
+.leaf { scroll-margin-top: 12px; margin-top: 14px; } .leaf + .leaf { margin-top: 40px; } .leaf h2 { font-size: 22px; margin-bottom: 14px; } .leaf h2 small { font-size: 16px; color: #6a5644; } .leaf .grid3, .grid3:has(.tree) { gap: 18px 12px; } .jump { margin-top: 12px; }
+/* a new card */
+.reveal .sticker { --w: min(62vw, 230px); margin: 4px auto 34px; animation: pop .7s cubic-bezier(.2, 1.6, .4, 1); }
+@media (prefers-reduced-motion: reduce) { .st-body, .turned .st-body, .sticker:not(.turned) .st-body { transition: none; } .reveal .sticker { animation: none; } }

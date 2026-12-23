@@ -83,7 +83,7 @@ await step('an opossum tries the tree for some nights; honey makes it faster', a
 });
 await step('pretend walks: one, both, together', async () => {
   await page.locator('#te-walk').tap(); await shot('pretend-walk'); await page.locator('#cl').tap();
-  await page.locator('#te-walk').tap(); await page.locator('[data-w="paineira"]').tap(); await shot('pretend-who'); await noOverflow(); await page.locator('[data-stage="fl"]').tap(); await page.locator('[data-who="both"]').tap(); await page.waitForSelector('#modal.on .bigcard'); await shot('walk-result'); await ok();
+  await page.locator('#te-walk').tap(); await page.locator('[data-w="paineira"]').tap(); await shot('pretend-who'); await noOverflow(); await page.locator('[data-stage="fl"]').tap(); await page.locator('[data-who="both"]').tap(); await page.waitForSelector('#modal.on .sticker'); await shot('walk-result'); await ok();
   await walk('embauba', 'together'); assert.ok(await page.evaluate(async () => (await import('./src/forest/engine.js')).hasDupla(window.HV.S.forest, 'embauba'))); await walk('jeriva', 'partner'); await walk('paineira', 'partner');
   const f = await F(); assert.equal(f.bag['paineira:s'], 1); assert.equal(f.bag['paineira:c'], 2); assert.equal(f.bag['embauba:t'], 2); assert.ok(f.pages.paineira.st.fl); await shot('basket');
 });
@@ -116,7 +116,7 @@ await step('a full year on: all lands, giants, guests, choosing a gift', async (
   await nextDay(); await ok(); await shot('day-201'); assert.ok(await page.locator('.critter').count() > 20);
   await page.locator('#collect').tap(); await page.waitForSelector('.giftpick'); assert.equal(await page.locator('.giftpick.on').count(), 1); await shot('choose-gifts'); await page.locator('.giftpick:not(.on)').first().tap(); assert.equal(await page.locator('.giftpick.on').count(), 1); await page.locator('#take').tap(); await page.waitForTimeout(300); assert.equal((await F()).picks, 0);
   await page.locator('#book').tap(); await page.waitForSelector('.abook'); await shot('book-late'); await page.locator('#mbox').evaluate(b => (b.scrollTop = b.scrollHeight)); await shot('book-end'); await page.locator('#cl').tap();
-  await page.locator('a[href="#/album"]').tap(); await page.waitForSelector('.grid3'); await shot('album-late'); await noOverflow(); await page.locator('.tile.ancestral').first().tap(); await page.waitForSelector('.bigcard'); await shot('card-ancestral'); await noOverflow();
+  await page.locator('a[href="#/album"]').tap(); await page.waitForSelector('.grid3'); await shot('album-late'); await noOverflow(); await page.locator('.spot.ancestral').first().tap(); await page.waitForSelector('.sticker'); await shot('card-ancestral'); await noOverflow();
   await page.evaluate(() => { window.HV.S.forest = JSON.parse(localStorage.getItem('hv_forest_before')); window.HV.S.api.saveForest(window.HV.S.forest); location.hash = '#/forest'; }); await page.waitForTimeout(600); await ok();
 });
 await step('drag moves the forest without planting or opening anything', async () => {
@@ -133,7 +133,7 @@ await step('map diary: small trees where they were found, and what is missing', 
   await page.locator('.pin:not(.in):not(.many)').first().dispatchEvent('click'); await page.waitForSelector('#mbox #go'); await shot('map-tree'); await page.locator('#cl').tap();
 });
 await step('album, plant page and walking deck', async () => {
-  await page.locator('a[href="#/album"]').tap(); await page.waitForSelector('.grid3'); await shot('album'); await page.evaluate(() => scrollTo(0, 9999)); await shot('album-travellers'); await noOverflow(); await page.locator('[data-plant="embauba"]').tap(); await page.waitForSelector('.bigcard'); await shot('plant-page'); await noOverflow();
+  await page.locator('a[href="#/album"]').tap(); await page.waitForSelector('.grid3'); await shot('stickers'); await noOverflow(); await page.locator('[data-jump="dupla"]').tap(); await page.waitForTimeout(700); await shot('stickers-dupla'); await page.locator('[data-tab="trees"]').tap(); await shot('album'); await page.evaluate(() => scrollTo(0, 9999)); await shot('album-travellers'); await noOverflow(); await page.locator('[data-plant="embauba"]').tap(); await page.waitForSelector('.sticker'); await shot('plant-page'); await noOverflow(); await page.locator('.st-front .st-peel').first().tap(); await page.waitForSelector('.sticker.turned'); await shot('plant-back'); await page.locator('.st-back .st-peel').first().tap(); assert.equal(await page.locator('.sticker.turned').count(), 0);
   await page.locator('#deck').tap(); assert.deepEqual((await F()).deck, ['embauba']); await shot('deck');
 });
 await step('a real find with a photo gives seeds', async () => {

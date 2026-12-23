@@ -1,4 +1,4 @@
-// Album: collection progress, sets, the walking deck, plants without a card, and the detail page of each card.
+// Album: the sticker book, the trees (progress, sets, plants without a card), and the page of each plant.
 import { icon } from '../ui/icons.js';
 import { t, L, getLang } from '../i18n.js';
 import { PLANTS, SETS, plantById } from '../data/plants.js';
@@ -8,7 +8,9 @@ import { S, me, refresh, saveCache, initial, myName, partnerName } from '../stat
 import * as E from '../forest/engine.js';
 import { loadForest, act, today } from '../forest/store.js';
 import { header } from '../main.js';
-import { tile, bigCard, duplaCard, zoneName } from '../ui/card.js';
+import { treeTile, bookSpot, hasSticker, BOOK_PAGES, bigCard, duplaCard, levelName, zoneName } from '../ui/card.js';
+import { liveStickers } from '../ui/sticker.js';
+import { stampsOf } from '../data/seasons.js';
 import { otherName } from '../ui/result.js';
 import { plantFile } from '../art/index.js';
 import { esc, confirmBox, toast, errText, fmtDate } from '../ui/dom.js';
@@ -16,21 +18,37 @@ import { esc, confirmBox, toast, errText, fmtDate } from '../ui/dom.js';
 // pretend finds of the test version show the plant's picture instead of a photo
 const photo = s => (s.startsWith('plant:') ? plantFile(s.slice(6)) : s);
 
-let currentSet = 'all';
+let currentSet = 'all', tab = 'stickers', from = 0;   // from = where you were in the album when you opened a plant
 
-export async function render(main, id) {
+export async function render(main, id, side) {
   await loadForest();
   if (!main.isConnected) return;
-  if (id && plantById[id]) return detail(main, id);
+  if (id && plantById[id]) return detail(main, id, side === 'dupla' ? 1 : 0);
+  const top = `${header(t('album_title'))}<div class="seg" role="group">${['stickers', 'trees'].map(k => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}" aria-pressed="${tab === k}">${t('al_tab_' + k)}</button>`).join('')}</div>`;
+  if (tab === 'stickers') book(main, top); else trees(main, top);
+  main.querySelectorAll('[data-tab]').forEach(b => (b.onclick = () => { tab = b.dataset.tab; render(main); }));
+  main.querySelectorAll('.spot').forEach(a => a.addEventListener('click', () => (from = scrollY)));
+  if (from) { const y = from; from = 0; requestAnimationFrame(() => scrollTo(0, y)); }
+}
+
+// Every sticker of the game in one book: a page for the plants' own stickers, one for the Duplas, one for the Ancestrals.
+function book(main, top) {
+  const pages = BOOK_PAGES.map(kind => [kind, PLANTS.filter(p => hasSticker(p.id, kind)).length]);
+  main.innerHTML = `${top}<div class="chips jump">${pages.map(([k, n]) => `<button class="chip" data-jump="${k}">${t('al_book_' + k)} ${n}</button>`).join('')}</div>
+    ${pages.map(([k, n], i) => `<section class="leaf" id="book-${k}"><h2>${t('al_book_' + k)} <small>${n}/${PLANTS.length}</small></h2><div class="grid3">${PLANTS.map((p, j) => bookSpot(p.id, k, i * PLANTS.length + j + 1)).join('')}</div></section>`).join('')}`;
+  main.querySelectorAll('[data-jump]').forEach(b => (b.onclick = () => main.querySelector('#book-' + b.dataset.jump).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })));
+}
+
+function trees(main, top) {
   const f = S.forest, own = E.owned(f), have = own.length, pct = Math.round((100 * have) / PLANTS.length);
   const list = PLANTS.filter(p => currentSet === 'all' || p.set === currentSet).sort((a, b) => E.level(f, b.id) - E.level(f, a.id));
   const setCount = s => PLANTS.filter(p => p.set === s.id && own.includes(p.id)).length + '/' + PLANTS.filter(p => p.set === s.id).length;
-  main.innerHTML = `${header(t('album_title'))}
-    <div class="box"><div class="row"><b class="grow">${esc(t('album_progress', have, PLANTS.length, pct))}</b></div>
+  main.innerHTML = `${top}
+    <div class="box" style="margin-top:12px"><div class="row"><b class="grow">${esc(t('album_progress', have, PLANTS.length, pct))}</b></div>
       <div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div>
       <p class="muted" style="margin-top:6px">${icon('map-pin')} ${esc(t('di_trees', f.found.length))} · ${icon('cards')} ${t('al_deck')}: ${f.deck.length}/${E.DECK}</p></div>
     <div class="chips" style="margin-top:12px"><button class="chip ${currentSet === 'all' ? 'on' : ''}" data-set="all">${t('album_all')}</button>${SETS.filter(s => PLANTS.some(p => p.set === s.id)).map(s => `<button class="chip ${currentSet === s.id ? 'on' : ''}" data-set="${s.id}">${icon(s.icon)} ${esc(L(s.name))} ${setCount(s)}</button>`).join('')}</div>
-    <div class="grid3">${list.map(p => tile(p.id)).join('')}</div>
+    <div class="grid3">${list.map(p => treeTile(p.id)).join('')}</div>
     ${others(f.sleep, 'moon', t('al_sleep'), t('al_sleep_p'))}
     ${others(f.alien, 'airplane-tilt', `${t('al_alien')} · ${t('de_points', f.points)}`, t('al_alien_p'))}`;
   main.querySelectorAll('[data-set]').forEach(b => (b.onclick = () => { currentSet = b.dataset.set; render(main); }));
@@ -45,32 +63,41 @@ function others(list, ic, title, text) {
   }).join('')}</div></div>`;
 }
 
-function season(p) {
-  const now = +today().slice(5, 7);
-  const ms = t('months');
-  const inS = p.months.flower.includes(now) || p.months.fruit.includes(now);
-  return `<div class="row"><b class="grow">${t('card_season')}</b>${inS ? `<span class="pill" style="background:#c8f0b8">${t('in_season')}</span>` : ''}</div>
-    <div class="season">${ms.map((m, k) => `<span class="${p.months.flower.includes(k + 1) ? 'f' : ''} ${p.months.fruit.includes(k + 1) ? 'fr' : ''} ${now === k + 1 ? 'now' : ''}">${m}</span>`).join('')}</div>
-    <p class="muted" style="margin-top:4px"><span style="background:#ffc6e0;padding:0 6px;border-radius:4px">${t('card_flower')}</span> ${p.months.fruit.length ? `<span style="background:#ffd08a;padding:0 6px;border-radius:4px">${t('card_fruit')}</span>` : ''}</p>
-    <p class="muted" style="margin-top:6px">${t('al_stamps_p')}</p>`;
+// The plant's year: a small chart with a row for flowers and a row for fruit.
+function year(p) {
+  const ms = t('months'), now = +today().slice(5, 7), inS = p.months.flower.includes(now) || p.months.fruit.includes(now);
+  const row = (label, list, cls) => (list.length ? `<div class="yr ${cls}" role="img" aria-label="${esc(label)}: ${list.map(m => ms[m - 1]).join(', ')}"><b>${label}</b>${ms.map((m, k) => `<i class="${list.includes(k + 1) ? 'on' : ''}"></i>`).join('')}</div>` : '');
+  return `<h2>${t('card_season')}${inS ? ` <small>${t('in_season')}</small>` : ''}</h2><div class="year"><div class="yr" aria-hidden="true"><b></b>${ms.map((m, k) => `<span class="${now === k + 1 ? 'now' : ''}">${m[0]}</span>`).join('')}</div>${row(t('card_flower'), p.months.flower, 'fl')}${row(t('card_fruit'), p.months.fruit, 'fr')}</div>`;
 }
 
-function detail(main, id) {
-  const f = S.forest, p = plantById[id], l = E.level(f, id), found = l > 0, inDeck = f.deck.includes(id);
+// Behind the Dupla: the walk it comes from.
+function memory(finds) {
+  const day = finds.filter(q => q.together).at(-1), shot = finds.find(q => q.together && q.thumb);
+  return `${shot ? `<img class="print" src="${esc(photo(shot.thumb))}" alt="">` : ''}<p class="when">${day ? esc([fmtDate(day.day ? day.day + 'T12:00' : day.created_at, getLang()), zoneName(day.zone)].filter(Boolean).join(', ')) : ''}</p><p>${t('du_open_p')}</p>`;
+}
+
+function detail(main, id, start = 0) {
+  const f = S.forest, p = plantById[id], l = E.level(f, id), found = l > 0, inDeck = f.deck.includes(id), rare = isRare(id);
   const myFinds = S.finds.filter(q => q.plant_id === id).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-  const photos = myFinds.filter(q => q.thumb);
-  main.innerHTML = `<header class="top"><a class="iconbtn" href="#/album" aria-label="${t('back')}" style="display:flex;align-items:center;text-decoration:none;color:inherit">${icon('caret-left')}</a><div class="ttl"><h1>${esc(L(p.name))}</h1><small>${esc(p.sci)}</small></div></header>
-    ${bigCard(id)}
-    <div class="stack" style="margin-top:16px">
-    ${found ? duplaCard(id) : ''}
-    ${found ? `<div class="box"><h3>${icon('cards')} ${t('al_deck')} ${f.deck.length}/${E.DECK}</h3><p class="muted">${isRare(id) ? `${t('al_deck_rare')} ${t('al_rare_p')}` : t('al_deck_p')}</p>${isRare(id) ? '' : `<button class="btn sm" id="deck" style="margin-top:10px">${t(inDeck ? 'al_deck_out' : 'al_deck_in')}</button>`}</div>` : ''}
-    ${!found ? `<div class="box yel"><h3>${icon('magnifying-glass')} ${t('card_unknown_p')}</h3><p>${esc(L(p.hint))}</p></div>` : `<div class="box green"><h3>${icon('magnifying-glass')} ${t('card_hint')}</h3><p>${esc(L(p.hint))}</p></div><div class="box yel"><h3>${icon('lightbulb')} ${t('card_fact')}</h3><p>${esc(L(p.fact))}</p></div>`}
-    <div class="box">${season(p)}</div>
-    ${found ? `<div class="box"><h3>${icon('images')} ${t('card_photos')}</h3>${photos.length ? `<div class="photos">${photos.map(q => `<img src="${esc(photo(q.thumb))}" alt="${esc(fmtDate(q.created_at, getLang()))}">`).join('')}</div>` : `<p class="muted">${t('card_nophotos')}</p>`}
-      <div style="margin-top:8px">${myFinds.map(q => `<div class="row" style="font-size:13px;border-top:2px dashed #ddd;padding:6px 0"><span class="av sm ${q.user_id === me() ? 'me' : 'pa'}">${esc(initial(q.user_id === me() ? myName() : partnerName()))}</span><span class="grow">${esc(fmtDate(q.day ? q.day + 'T12:00' : q.created_at, getLang()))} · ${esc(zoneName(q.zone) || '—')}${q.together ? ' · ' + icon('heart', { label: 'Dupla' }) : ''}${q.note ? ` · “${esc(q.note)}”` : ''}</span>${q.user_id === me() ? `<button class="link danger iconlink" data-del="${esc(q.id)}" aria-label="${t('delete_find')}">${icon('trash')}</button>` : ''}</div>`).join('')}</div></div>` : ''}
+  const photos = myFinds.filter(q => q.thumb), goal = E.levelGoal(f, id), page = f.pages[id] || { st: {}, rings: 0 }, open = E.hasDupla(f, id);
+  const top = `<header class="top"><a class="iconbtn" href="#/album" aria-label="${t('back')}">${icon('caret-left')}</a><h1 class="sr">${found ? esc(L(p.name)) : t('card_unknown')}</h1></header>`;
+  if (!found) {
+    main.innerHTML = `${top}<div class="plantpage"><div class="shelf one"><div>${bigCard(id)}</div></div><section class="lead"><h2>${t('card_unknown')}</h2><p>${t('card_unknown_p')} ${esc(L(p.hint))}</p></section><section>${year(p)}</section></div>`;
+    return;
+  }
+  main.innerHTML = `${top}<div class="plantpage">
+    <div class="shelf"><div>${bigCard(id, { back: true })}<p class="under">${goal ? `<span class="grow-line" aria-hidden="true"><i style="width:${(100 * goal.n) / goal.goal}%"></i></span>${esc(t('al_next', goal.n, goal.goal, levelName(goal.next)))}` : t('al_top')}</p></div>
+      <div>${duplaCard(id, { back: open && memory(myFinds) })}<p class="under">${open ? '' : t('du_shut_p')}</p></div></div>
+    <section><h2>${t('card_photos')}</h2>${photos.length ? `<div class="prints">${photos.map(q => `<img src="${esc(photo(q.thumb))}" alt="${esc(fmtDate(q.created_at, getLang()))}">`).join('')}</div>` : `<p>${t('card_nophotos')}</p>`}
+      <ul class="walks">${myFinds.map(q => `<li><span class="av sm ${q.user_id === me() ? 'me' : 'pa'}">${esc(initial(q.user_id === me() ? myName() : partnerName()))}</span><span class="grow">${esc(fmtDate(q.day ? q.day + 'T12:00' : q.created_at, getLang()))}${zoneName(q.zone) ? ', ' + esc(zoneName(q.zone)) : ''}${q.together ? ' ' + icon('heart', { label: 'Dupla' }) : ''}${q.note ? `<br>“${esc(q.note)}”` : ''}</span>${q.user_id === me() ? `<button class="link danger iconlink" data-del="${esc(q.id)}" aria-label="${t('delete_find')}">${icon('trash')}</button>` : ''}</li>`).join('')}</ul></section>
+    <section>${year(p)}</section>
+    <section><h2>${t('al_stamps')}</h2><div class="inkstamps">${stampsOf(id).map(s => `<span class="${page.st[s] ? 'on' : ''}">${t('st_' + s)}</span>`).join('')}</div><p>${t('al_stamps_p')}${page.rings ? ` <b>${t('al_rings', page.rings)}</b>` : ''}</p></section>
+    <section><h2>${t('al_deck')} <small>${f.deck.length}/${E.DECK}</small></h2><p>${rare ? `${t('al_deck_rare')} ${t('al_rare_p')}` : t('al_deck_p')}</p>${rare ? '' : `<button class="btn sm" id="deck">${t(inDeck ? 'al_deck_out' : 'al_deck_in')}</button>`}</section>
     </div>`;
+  const shelf = main.querySelector('.shelf');
+  liveStickers(shelf, start);
   const deck = main.querySelector('#deck');
-  if (deck) deck.onclick = () => { if (!act('deck', id, !inDeck)) return toast(t('al_deck_full')); const y = scrollY; detail(main, id); scrollTo(0, y); };
+  if (deck) deck.onclick = () => { if (!act('deck', id, !inDeck)) return toast(t('al_deck_full')); const y = scrollY; detail(main, id, shelf.scrollLeft > shelf.clientWidth / 2 ? 1 : 0); scrollTo(0, y); };
   main.querySelectorAll('[data-del]').forEach(b => (b.onclick = async () => {
     if (!(await confirmBox(`<h2>${t('delete_find')}</h2><p>${t('delete_q')}</p>`, t('delete_find')))) return;
     try { await S.api.deleteFind(b.dataset.del); await refresh(['finds']); saveCache(); detail(main, id); } catch (e) { toast(errText(e)); }

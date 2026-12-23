@@ -61,6 +61,7 @@ Plain HTML, CSS and JavaScript. No build step: every file in this folder is what
 | `src/game/ai.js` | Bot partner + balance simulator | tune the bot |
 | `src/core/collection.js` | Seeds, Eco/Dupla cards, evolution, weekly stats | change how cards are earned |
 | `src/screens/` | One file per screen | change a screen |
+| `src/ui/card.js`, `src/ui/sticker.js` | The stickers: how they look, how they lean and turn over | change a sticker |
 | `styles.css` | All colours and shapes (variables at the top) | restyle |
 | `supabase/schema.sql` | Database tables and security rules | change what is saved |
 
