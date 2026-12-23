@@ -337,14 +337,13 @@ main.forest .top { padding-bottom: 2px; }
 .toy { position: absolute; inset: 0; } .tree .toy img { position: absolute; inset: 0; }
 .toy .crown { position: absolute; inset: 0; transform-origin: 50% var(--pivot, 62%); animation: breeze var(--t) ease-in-out var(--d) infinite alternate; }
 @keyframes breeze { from { transform: rotate(-1.6deg) skewX(1.2deg); } 60% { transform: rotate(.6deg) skewX(-.4deg) scaleY(1.008); } to { transform: rotate(1.8deg) skewX(-1.4deg); } }
-.toy i { position: absolute; left: 30%; top: 45%; width: 4%; height: 3%; border-radius: 60% 0 60% 40%; background: #86b84a; opacity: 0; animation: petal 6s linear var(--d) infinite; }
+.toy i { position: absolute; left: 30%; top: 45%; width: 4%; height: 3%; border-radius: 60% 0 60% 40%; background: var(--petal, #86b84a); opacity: 0; animation: petal 6s linear var(--d) infinite; }
 /* what falls from a giant: petals of its own colour, or leaves */
-.toy:is(.ipe-amarelo, .sibipiruna, .guapuruvu, .pau-ferro, .pau-brasil) i { background: #ffc81e; } .toy:is(.ipe-roxo, .paineira) i { background: #ef7fc4; } .toy:is(.ipe-branco, .clusia, .dedaleiro) i { background: #fff6e4; }
-.toy.quaresmeira i { background: #8d4fd0; } .toy.primavera i { background: #e0389f; } .toy.manaca i { background: #d3a0e6; } .toy.caliandra i { background: #ef5a62; }
+.toy:is(.ipe-amarelo, .sibipiruna, .guapuruvu, .pau-ferro, .pau-brasil) { --petal: #ffc81e; } .toy:is(.ipe-roxo, .paineira) { --petal: #ef7fc4; } .toy:is(.ipe-branco, .clusia, .dedaleiro) { --petal: #fff6e4; }
+.toy.quaresmeira { --petal: #8d4fd0; } .toy.primavera { --petal: #e0389f; } .toy.manaca { --petal: #d3a0e6; } .toy.caliandra { --petal: #ef5a62; }
 .toy i:nth-of-type(2) { left: 58%; top: 40%; animation-duration: 7.5s; } .toy i:nth-of-type(3) { left: 74%; top: 48%; animation-duration: 9s; }
 @keyframes petal { 0% { transform: none; opacity: 0; } 6% { opacity: 1; } 25% { transform: translate(180%, 350%) rotate(120deg); } 50% { transform: translate(-60%, 750%) rotate(230deg); } 70% { transform: translate(120%, 1150%) rotate(340deg); opacity: 1; } 80%, 100% { transform: translate(120%, 1150%) rotate(340deg); opacity: 0; } }
-.fworld.picking .tree, .fworld.picking .critter { opacity: .5; }
-/* animals: a round white badge, so they stand out on busy trees */
+.fworld.picking .tree, .fworld.picking .pool { opacity: .5; }
 @keyframes bob { 50% { translate: 0 -5px; } }
 .giftb { position: absolute; right: -8px; top: -10px; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: var(--b2); display: grid; place-items: center; }
 .giftb .ic { width: 17px; height: 17px; }
@@ -489,32 +488,35 @@ body.in-forest .toast { top: calc(var(--safe-t) + 124px); }
 .far .landtag:not(.ready), .far .ghost { opacity: 0; } .far .tiles.ready .ghost { opacity: .85; }
 @media (max-width: 380px) { .testbar > b { display: none; } .testbar button { flex: 1; } }
 .reveal h2 { font-size: 26px; }
-/* toy animals: they stand in the forest without a badge, and each spot has its own small movement */
-.critter.toyc .cpic, .critter.toyc .cpic img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.critter.trying .cpic { opacity: .6; }
-.cpic { transform-origin: 50% 100%; }
-/* An animal inside a tree: sized and placed as a part of the tree picture. .front = the same leaves again, only around its feet. */
-.toy .critter.toyc { position: absolute; }
-.toy .toyc { --s: calc(30% * var(--k, 1)); width: var(--s); height: var(--s); } .big .toy .toyc { --s: calc(21% * var(--k, 1)); }
-.toy .at-top { left: calc(var(--px, 69%) - var(--s) / 2); top: calc(var(--perch, 35%) - var(--s)); }
-.toy .at-trunk { left: 43%; top: calc(80% - var(--s) * 1.12); } .big .toy .at-trunk { left: 46%; top: calc(76% - var(--s) * 1.12); }
-.toy .at-side { left: calc(76% - var(--s) / 2); top: calc(90% - var(--s)); }
-.toy .at-fly { left: calc(84% - var(--s) / 2); top: 10%; }
-/* a visitor takes the other side of the tree and looks the other way */
-.toy .guest.at-top { left: calc(34% - var(--s) / 2); } .toy .guest.at-fly { left: calc(14% - var(--s) / 2); } .toy .guest .cpic img { transform: scaleX(-1); }
-.toy .at-top::before, .toy .at-trunk::before, .toy .at-side::before { content: ''; position: absolute; left: 8%; right: 0; bottom: -4%; height: 34%; border-radius: 50%; background: radial-gradient(closest-side, rgba(90, 50, 10, .4), transparent); }
-.toy .at-trunk::before { inset: 12% 20% 0 -8%; height: auto; } .toy .at-side::before { bottom: -9%; height: 26%; left: 2%; right: 2%; }
-.toy .guest.at-top ~ .front { --px: 34%; }
-.tree .toy .front { -webkit-mask: radial-gradient(ellipse 17% 9% at var(--px, 69%) calc(var(--perch, 35%) + 1%), #000 85%, transparent); mask: radial-gradient(ellipse 17% 9% at var(--px, 69%) calc(var(--perch, 35%) + 1%), #000 85%, transparent); }
-.critter .ripple { position: absolute; left: -12%; width: 124%; bottom: -12%; }
-.toyc.at-top .cpic { animation: hop 6s ease-in-out var(--d) infinite; } .toyc.at-trunk .cpic { animation: cling 7s ease-in-out var(--d) infinite; } .toyc.at-water .cpic { animation: swim 5s ease-in-out var(--d) infinite; }
-.toyc.at-fly .cpic { animation: hover 5s ease-in-out var(--d) infinite; }
-@keyframes hover { 25% { transform: translate(-14%, 10%) rotate(-5deg); } 50% { transform: translate(6%, -16%); } 75% { transform: translate(14%, 6%) rotate(5deg); } }
-.toyc.at-side .cpic { animation: breathe 4s ease-in-out var(--d) infinite; }
-@keyframes hop { 0%, 60%, 100% { transform: none; } 66% { transform: translateY(-16%) rotate(-5deg); } 72% { transform: none; } 78% { transform: translateY(-9%) rotate(4deg); } 84% { transform: none; } }
-@keyframes cling { 50% { transform: translateY(-5%) rotate(3deg); } }
-@keyframes swim { 50% { transform: translateY(-7%) rotate(-3deg); } }
-@keyframes breathe { 50% { transform: scaleY(1.03); } }
+/* Toy animals in the forest, moved by src/art/life.js. --s = size in % of the tree, --x and --y = where they are.
+   .nook covers the whole tree: first the animal, then the same leaves again (.front), so it can hide in them. */
+.nook { position: absolute; inset: 0; pointer-events: none; --s: calc(42% * var(--k, 1)); }
+.big .nook { --s: calc(25% * var(--k, 1)); }
+.nook.behind { z-index: -1; }
+.nook .critter { position: absolute; width: var(--s); height: var(--s); left: calc(var(--x) * 1% - var(--s) / 2); top: calc(var(--y) * 1% - var(--s)); }
+.nook.in-leaves .critter { top: calc(var(--y) * 1% - var(--s) * .8); }
+.cmove, .cface, .cpic, .cpic img { display: block; width: 100%; height: 100%; }
+.cmove { position: relative; pointer-events: auto; } .cmove::after { content: ''; position: absolute; inset: -5px; }
+.cpic { position: relative; transform-origin: 50% 100%; }
+/* .awake = in sight; only a few at a time, so a big forest stays light on the phone. */
+.awake .cpic { animation: breathe 2.6s ease-in-out var(--d) infinite; }
+.cpic img { object-fit: contain; }
+.nook .front { display: none; }
+.nook.in-leaves .front, .nook.in-air-leaves .front { display: block; --m: calc(var(--y) * 1%);
+  --leaves: radial-gradient(ellipse calc(var(--s) * .62) calc(var(--s) * .37) at calc(var(--x) * 1%) calc(var(--m) + var(--s) * .4), #000 88%, transparent), radial-gradient(ellipse calc(var(--s) * .2) calc(var(--s) * .16) at calc(var(--x) * 1% - var(--s) * .32) calc(var(--m) + var(--s) * .14), #000 80%, transparent), radial-gradient(ellipse calc(var(--s) * .2) calc(var(--s) * .15) at calc(var(--x) * 1% + var(--s) * .04) calc(var(--m) + var(--s) * .1), #000 80%, transparent), radial-gradient(ellipse calc(var(--s) * .2) calc(var(--s) * .16) at calc(var(--x) * 1% + var(--s) * .36) calc(var(--m) + var(--s) * .15), #000 80%, transparent);
+  -webkit-mask: var(--leaves); mask: var(--leaves); }
+.nook.on-ground .cface::before { content: ''; position: absolute; left: 4%; right: 4%; bottom: -7%; height: 18%; border-radius: 50%; background: radial-gradient(closest-side, rgba(50, 60, 10, .38), transparent); }
+.lid { position: absolute; border-radius: 50%; transform: scaleY(0); transform-origin: 50% 0; box-shadow: inset 0 -1px 0 rgba(40, 20, 10, .55); }
+@keyframes breathe { 50% { transform: scale(.985, 1.035); } }
+.cpic.flap { transform-origin: 50% 70%; } .awake .cpic.flap { animation: flap .42s ease-in-out infinite alternate; } @keyframes flap { from { transform: none; } to { transform: scaleX(.5) skewY(-5deg); } }
+.cpic.buzz { transform-origin: 50% 60%; } .awake .cpic.buzz { animation: buzz .11s linear infinite alternate; } @keyframes buzz { from { transform: rotate(-3deg) translateY(1.5%); } to { transform: rotate(3deg) translateY(-1.5%); } }
+.cpic.glow::before { content: ''; position: absolute; left: -22%; bottom: -26%; width: 90%; height: 90%; border-radius: 50%; background: radial-gradient(closest-side, rgba(240, 255, 120, .9), rgba(225, 255, 90, .35) 45%, transparent); } .awake .cpic.glow::before { animation: glow 1.9s ease-in-out infinite alternate; } @keyframes glow { from { opacity: .15; } }
+.critter .giftb { width: 20px; height: 20px; right: auto; left: 50%; top: -15px; margin-left: -10px; pointer-events: none; } .critter .giftb .ic { width: 13px; height: 13px; } .critter .giftb.nights { width: 32px; margin-left: -16px; border-radius: 10px; display: flex; justify-content: center; align-items: center; font-size: 12px; }
+/* swimmers: everything under the water line is cut off */
+.pool { position: absolute; width: 60px; height: 60px; } .pool .critter { position: absolute; inset: 0; clip-path: inset(-300% -200% 0 -200%); } .pool .ripple { position: absolute; left: -8%; width: 116%; bottom: -13%; }
+.pool .cpic { top: 16%; }
+.bit { position: absolute; width: 5px; height: 4px; border-radius: 60% 0 60% 40%; background: #7db544; pointer-events: none; z-index: 2; } .bit:nth-of-type(odd) { background: var(--petal, #9fd05f); } .bit.wet { background: #d8f5f4; border-radius: 50%; }
+.bit.sign { width: 13px; height: 13px; background: none; color: var(--ink); } .bit.sign .ic { display: block; width: 13px; height: 13px; } .bit.heart { color: #d8436a; }
 .animal-big img, .an img, .wa img { width: 100%; height: 100%; object-fit: contain; }
 .rolechip { white-space: nowrap; flex: none; }
 
@@ -574,7 +576,7 @@ body.in-forest .toast { top: calc(var(--safe-t) + 124px); }
 .empty .st-name b { -webkit-text-stroke-color: var(--cream); } .empty .st-name { bottom: -8px; filter: none; }
 /* the page of one plant */
 .plantpage { margin: 0 -14px; }
-.shelf { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 6px max(0px, calc(50% - var(--slide) / 2)) 0; --slide: min(80vw, 316px, calc((100svh - var(--around)) * .75 + 16px)); } .shelf::-webkit-scrollbar { display: none; }
+.shelf { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 6px max(0px, calc(50% - var(--slide) / 2)) 0; --slide: min(80vw, 316px, calc((100svh - var(--around)) * .75 + 16px)); } .shelf::-webkit-scrollbar { display: none; }
 .shelf > div { flex: 0 0 var(--slide); scroll-snap-align: center; padding-top: 10px; }
 .under { margin: 34px 12px 0; min-height: 42px; text-align: center; font-weight: 700; font-size: 15px; line-height: 1.3; }
 .grow-line { display: block; width: 120px; height: 5px; border-radius: 3px; background: #4a34241f; margin: 0 auto 6px; overflow: hidden; } .grow-line i { display: block; height: 100%; border-radius: 3px; background: var(--press); }

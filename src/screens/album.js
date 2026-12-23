@@ -8,7 +8,7 @@ import { S, me, refresh, saveCache, initial, myName, partnerName } from '../stat
 import * as E from '../forest/engine.js';
 import { loadForest, act, today } from '../forest/store.js';
 import { header } from '../main.js';
-import { treeTile, bookSpot, hasSticker, BOOK_PAGES, bigCard, duplaCard, levelName, zoneName } from '../ui/card.js';
+import { treeTile, bookSpot, hasSticker, hasKind, KINDS, kindName, sticker, plantStory, bigCard, levelName, zoneName } from '../ui/card.js';
 import { liveStickers } from '../ui/sticker.js';
 import { stampsOf } from '../data/seasons.js';
 import { otherName } from '../ui/result.js';
@@ -23,7 +23,7 @@ let currentSet = 'all', tab = 'stickers', from = 0;   // from = where you were i
 export async function render(main, id, side) {
   await loadForest();
   if (!main.isConnected) return;
-  if (id && plantById[id]) return detail(main, id, side === 'dupla' ? 1 : 0);
+  if (id && plantById[id]) return detail(main, id, side);
   const top = `${header(t('album_title'))}<div class="seg" role="group">${['stickers', 'trees'].map(k => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}" aria-pressed="${tab === k}">${t('al_tab_' + k)}</button>`).join('')}</div>`;
   if (tab === 'stickers') book(main, top); else trees(main, top);
   main.querySelectorAll('[data-tab]').forEach(b => (b.onclick = () => { tab = b.dataset.tab; render(main); }));
@@ -31,11 +31,12 @@ export async function render(main, id, side) {
   if (from) { const y = from; from = 0; requestAnimationFrame(() => scrollTo(0, y)); }
 }
 
-// Every sticker of the game in one book: a page for the plants' own stickers, one for the Duplas, one for the Ancestrals.
+// Every sticker of the game in one book, by kind: Sprout, Bloom, Dupla, Ancestral.
 function book(main, top) {
-  const pages = BOOK_PAGES.map(kind => [kind, PLANTS.filter(p => hasSticker(p.id, kind)).length]);
-  main.innerHTML = `${top}<div class="chips jump">${pages.map(([k, n]) => `<button class="chip" data-jump="${k}">${t('al_book_' + k)} ${n}</button>`).join('')}</div>
-    ${pages.map(([k, n], i) => `<section class="leaf" id="book-${k}"><h2>${t('al_book_' + k)} <small>${n}/${PLANTS.length}</small></h2><div class="grid3">${PLANTS.map((p, j) => bookSpot(p.id, k, i * PLANTS.length + j + 1)).join('')}</div></section>`).join('')}`;
+  let n = 0;
+  const pages = KINDS.map(kind => { const all = PLANTS.filter(p => hasKind(p.id, kind)); return { kind, all, have: all.filter(p => hasSticker(p.id, kind)).length }; });
+  main.innerHTML = `${top}<div class="chips jump">${pages.map(p => `<button class="chip" data-jump="${p.kind}">${kindName(p.kind)} ${p.have}</button>`).join('')}</div>
+    ${pages.map(p => `<section class="leaf" id="book-${p.kind}"><h2>${kindName(p.kind)} <small>${p.have}/${p.all.length}</small></h2><div class="grid3">${p.all.map(q => bookSpot(q.id, p.kind, ++n)).join('')}</div></section>`).join('')}`;
   main.querySelectorAll('[data-jump]').forEach(b => (b.onclick = () => main.querySelector('#book-' + b.dataset.jump).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })));
 }
 
@@ -76,18 +77,19 @@ function memory(finds) {
   return `${shot ? `<img class="print" src="${esc(photo(shot.thumb))}" alt="">` : ''}<p class="when">${day ? esc([fmtDate(day.day ? day.day + 'T12:00' : day.created_at, getLang()), zoneName(day.zone)].filter(Boolean).join(', ')) : ''}</p><p>${t('du_open_p')}</p>`;
 }
 
-function detail(main, id, start = 0) {
+// kind = the sticker that was tapped; without it the page opens at the level the plant has now.
+function detail(main, id, kind) {
   const f = S.forest, p = plantById[id], l = E.level(f, id), found = l > 0, inDeck = f.deck.includes(id), rare = isRare(id);
   const myFinds = S.finds.filter(q => q.plant_id === id).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-  const photos = myFinds.filter(q => q.thumb), goal = E.levelGoal(f, id), page = f.pages[id] || { st: {}, rings: 0 }, open = E.hasDupla(f, id);
+  const photos = myFinds.filter(q => q.thumb), goal = E.levelGoal(f, id), page = f.pages[id] || { st: {}, rings: 0 };
+  const LV = ['broto', 'florida', 'ancestral'], now = LV[l - 1], shown = [...LV.filter(k => hasSticker(id, k)), 'dupla'];   // every sticker you earned, then the Dupla or its empty place
   const top = `<header class="top"><a class="iconbtn" href="#/album" aria-label="${t('back')}">${icon('caret-left')}</a><h1 class="sr">${found ? esc(L(p.name)) : t('card_unknown')}</h1></header>`;
   if (!found) {
     main.innerHTML = `${top}<div class="plantpage"><div class="shelf one"><div>${bigCard(id)}</div></div><section class="lead"><h2>${t('card_unknown')}</h2><p>${t('card_unknown_p')} ${esc(L(p.hint))}</p></section><section>${year(p)}</section></div>`;
     return;
   }
   main.innerHTML = `${top}<div class="plantpage">
-    <div class="shelf"><div>${bigCard(id, { back: true })}<p class="under">${goal ? `<span class="grow-line" aria-hidden="true"><i style="width:${(100 * goal.n) / goal.goal}%"></i></span>${esc(t('al_next', goal.n, goal.goal, levelName(goal.next)))}` : t('al_top')}</p></div>
-      <div>${duplaCard(id, { back: open && memory(myFinds) })}<p class="under">${open ? '' : t('du_shut_p')}</p></div></div>
+    <div class="shelf">${shown.map(k => `<div>${sticker(id, k, k === 'dupla' ? memory(myFinds) : plantStory(id))}<p class="under">${k === now ? (goal ? `<span class="grow-line" aria-hidden="true"><i style="width:${(100 * goal.n) / goal.goal}%"></i></span>${esc(t('al_next', goal.n, goal.goal, levelName(goal.next)))}` : t('al_top')) : k === 'dupla' && !hasSticker(id, k) ? t('du_shut_p') : ''}</p></div>`).join('')}</div>
     <section><h2>${t('card_photos')}</h2>${photos.length ? `<div class="prints">${photos.map(q => `<img src="${esc(photo(q.thumb))}" alt="${esc(fmtDate(q.created_at, getLang()))}">`).join('')}</div>` : `<p>${t('card_nophotos')}</p>`}
       <ul class="walks">${myFinds.map(q => `<li><span class="av sm ${q.user_id === me() ? 'me' : 'pa'}">${esc(initial(q.user_id === me() ? myName() : partnerName()))}</span><span class="grow">${esc(fmtDate(q.day ? q.day + 'T12:00' : q.created_at, getLang()))}${zoneName(q.zone) ? ', ' + esc(zoneName(q.zone)) : ''}${q.together ? ' ' + icon('heart', { label: 'Dupla' }) : ''}${q.note ? `<br>“${esc(q.note)}”` : ''}</span>${q.user_id === me() ? `<button class="link danger iconlink" data-del="${esc(q.id)}" aria-label="${t('delete_find')}">${icon('trash')}</button>` : ''}</li>`).join('')}</ul></section>
     <section>${year(p)}</section>
@@ -95,9 +97,9 @@ function detail(main, id, start = 0) {
     <section><h2>${t('al_deck')} <small>${f.deck.length}/${E.DECK}</small></h2><p>${rare ? `${t('al_deck_rare')} ${t('al_rare_p')}` : t('al_deck_p')}</p>${rare ? '' : `<button class="btn sm" id="deck">${t(inDeck ? 'al_deck_out' : 'al_deck_in')}</button>`}</section>
     </div>`;
   const shelf = main.querySelector('.shelf');
-  liveStickers(shelf, start);
+  liveStickers(shelf, shown.indexOf(shown.includes(kind) ? kind : now));
   const deck = main.querySelector('#deck');
-  if (deck) deck.onclick = () => { if (!act('deck', id, !inDeck)) return toast(t('al_deck_full')); const y = scrollY; detail(main, id, shelf.scrollLeft > shelf.clientWidth / 2 ? 1 : 0); scrollTo(0, y); };
+  if (deck) deck.onclick = () => { if (!act('deck', id, !inDeck)) return toast(t('al_deck_full')); const y = scrollY; detail(main, id, shown[Math.round((shelf.scrollLeft / (shelf.scrollWidth - shelf.clientWidth)) * (shown.length - 1))]); scrollTo(0, y); };
   main.querySelectorAll('[data-del]').forEach(b => (b.onclick = async () => {
     if (!(await confirmBox(`<h2>${t('delete_find')}</h2><p>${t('delete_q')}</p>`, t('delete_find')))) return;
     try { await S.api.deleteFind(b.dataset.del); await refresh(['finds']); saveCache(); detail(main, id); } catch (e) { toast(errText(e)); }

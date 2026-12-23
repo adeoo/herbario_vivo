@@ -11,7 +11,7 @@ const NAMES = [
   'lightbulb', 'gps-fix', 'prohibit', 'potted-plant', 'arrow-counter-clockwise', 'gift', 'plus-circle', 'cloud-slash',
   'images', 'compass', 'puzzle-piece', 'scroll', 'seal-check', 'tree-evergreen',
   'jar', 'shovel', 'footprints', 'basket', 'bird', 'waves', 'sun-horizon', 'hand-tap', 'island', 'arrow-fat-lines-up', 'gear-six',
-  'moon', 'swap', 'airplane-tilt', 'check-circle', 'circle', 'cards', 'umbrella-simple', 'crown-simple', 'circles-three', 'house-line'
+  'moon', 'swap', 'airplane-tilt', 'check-circle', 'circle', 'cards', 'umbrella-simple', 'crown-simple', 'circles-three', 'house-line', 'music-note'
 ];
 const dir = 'node_modules/@phosphor-icons/core/assets/duotone';
 const out = {};

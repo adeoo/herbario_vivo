@@ -86,4 +86,5 @@ The album is a book and every card is a sticker in it. References: Panini albums
 3. No boxes and no title icons on the pages of the album: use type size and space to show what matters.
 4. An empty place shows only its number. A Dupla or an Ancestral that is not earned never shows its picture.
 5. A peeling corner means "this turns over", and it is a real button.
-6. Two tabs: Stickers (all of them, by kind) and Trees (what you found, sets, plants without a card).
+6. An earned sticker stays in the book when the plant grows. Rare plants start at Bloom, so they have no Sprout place.
+7. Two tabs: Stickers (all of them: Sprout, Bloom, Dupla, Ancestral) and Trees (what you found, sets, plants without a card).

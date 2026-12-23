@@ -46,18 +46,17 @@ export const parkTree = () => (trees.park ? `<img src="${treeSrc(trees.park + '.
 
 // A little tree in the forest: the crown is its own layer, so it can move in the breeze.
 // n (the tree's number) gives each tree its own rhythm. Giants also drop petals.
-// animals = [{ spot, html }]: they live inside the tree. The ones on top have leaves in front of their feet and move with the crown.
-export function treeLive(id, stage, n, { animals = [], still = false } = {}) {
+// home: animals live here (src/art/life.js puts them in), so a tree that stands still gets its frame too.
+export function treeLive(id, stage, n, { home = false, still = false } = {}) {
   const file = trees[`${id}-${stage}`];
-  if (!file) return plantImg(id, stage) + animals.map(a => a.html).join('');
-  const spot = trees.spots?.[file] || {}, pic = (part, cls = '') => `<img class="${cls}" src="${treeSrc(file + part + '.webp')}" alt="" draggable="false">`;
-  const html = (...spots) => animals.filter(a => spots.includes(a.spot)).map(a => a.html).join(''), top = html('top'), wrap = inner => `<span class="toy ${file}" style="--t:${3.6 + (n % 5) * 0.4}s;--d:${-((n * 1.7) % 8)}s${spot.pivot ? `;--pivot:${spot.pivot}%;--px:${spot.perch[0]}%;--perch:${spot.perch[1]}%` : ''}">${inner}</span>`;
-  if (still) return animals.length ? wrap(pic('') + top + (top ? pic('', 'front') : '') + html('trunk', 'side', 'fly')) : treeImg(id, stage);
-  const crown = `<span class="crown">${pic('-crown')}${top && top + pic('-crown', 'front')}</span>`;
-  // spot.pivot: the crown layer includes the upper trunk, so an animal holding the trunk goes in front of it
-  const hug = html('trunk');
-  return wrap(pic('-base') + (spot.pivot ? crown + hug : hug + crown) + html('side', 'fly') + (stage === 'ancestral' ? '<i></i><i></i><i></i>' : ''));
+  if (!file) return plantImg(id, stage);
+  if (still && !home) return treeImg(id, stage);
+  const spot = trees.spots?.[file] || {}, pic = part => `<img src="${treeSrc(file + part + '.webp')}" alt="" draggable="false">`;
+  const inner = still ? pic('') : `${pic('-base')}<span class="crown">${pic('-crown')}</span>${stage === 'ancestral' ? '<i></i><i></i><i></i>' : ''}`;
+  return `<span class="toy ${file}" style="--t:${3.6 + (n % 5) * 0.4}s;--d:${-((n * 1.7) % 8)}s${spot.pivot ? `;--pivot:${spot.pivot}%` : ''}">${inner}</span>`;
 }
+// Places in the crown where an animal can come out of the leaves: [% from the left, % from the top], best one first.
+export const nooksOf = (id, stage) => trees.spots?.[trees[`${id}-${stage}`]]?.nooks || [[50, 25]];
 
 // Full painted card picture with background (big cards). Falls back to the plant alone.
 export function plantScene(id, stage = 'florida') {
