@@ -63,7 +63,7 @@ function detail(main, id) {
     ${bigCard(id)}
     <div class="stack" style="margin-top:16px">
     ${found ? duplaCard(id) : ''}
-    ${found ? `<div class="box"><h3>${icon('cards')} ${t('al_deck')} ${f.deck.length}/${E.DECK}</h3><p class="muted">${isRare(id) ? `${t('al_deck_rare')} ${t('al_rare_p')}` : t('al_deck_p') + (l > 1 ? ' ' + t('al_bloom_p') : '')}</p>${isRare(id) ? '' : `<button class="btn sm" id="deck" style="margin-top:10px">${t(inDeck ? 'al_deck_out' : 'al_deck_in')}</button>`}</div>` : ''}
+    ${found ? `<div class="box"><h3>${icon('cards')} ${t('al_deck')} ${f.deck.length}/${E.DECK}</h3><p class="muted">${isRare(id) ? `${t('al_deck_rare')} ${t('al_rare_p')}` : t('al_deck_p')}</p>${isRare(id) ? '' : `<button class="btn sm" id="deck" style="margin-top:10px">${t(inDeck ? 'al_deck_out' : 'al_deck_in')}</button>`}</div>` : ''}
     ${!found ? `<div class="box yel"><h3>${icon('magnifying-glass')} ${t('card_unknown_p')}</h3><p>${esc(L(p.hint))}</p></div>` : `<div class="box green"><h3>${icon('magnifying-glass')} ${t('card_hint')}</h3><p>${esc(L(p.hint))}</p></div><div class="box yel"><h3>${icon('lightbulb')} ${t('card_fact')}</h3><p>${esc(L(p.fact))}</p></div>`}
     <div class="box">${season(p)}</div>
     ${found ? `<div class="box"><h3>${icon('images')} ${t('card_photos')}</h3>${photos.length ? `<div class="photos">${photos.map(q => `<img src="${esc(photo(q.thumb))}" alt="${esc(fmtDate(q.created_at, getLang()))}">`).join('')}</div>` : `<p class="muted">${t('card_nophotos')}</p>`}

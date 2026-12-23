@@ -114,9 +114,9 @@ test('the paw hint tells the truth', () => {
     }
   }
 });
-test('gifts: 5 a day at most, the best are chosen, one for each kind, and the rest is gone tomorrow', () => {
+test('gifts: one a day, the best is chosen, one for each kind, and the rest is gone tomorrow', () => {
   const { f } = play('planner', 60, 1); f.bag = {}; nights(f, 1); const all = E.offers(f), best = E.bestGifts(f);
-  assert.ok(all.length > 5); assert.equal(best.length, 5); assert.equal(new Set(all.map(h => h.a)).size, all.length, 'one gift for each kind');
+  assert.ok(all.length > 3); assert.equal(best.length, 1); assert.equal(new Set(all.map(h => h.a)).size, all.length, 'one gift for each kind');
   f.bag = {}; E.collect(f, best); assert.equal(E.offers(f).length, 0); assert.equal(f.picks, 0); assert.deepEqual(E.collect(f, all), { honey: 0, seeds: {} });
 });
 test('digging up and planting again, or playing with the clock, cannot make free gifts', () => {
@@ -126,32 +126,42 @@ test('digging up and planting again, or playing with the clock, cannot make free
 });
 test('a long pause loses nothing and brings a letter with seeds', () => {
   const f = fresh(); nights(f, 9); put(f, 'pitanga', 0, 0); const trees = f.trees.length, had = E.seedCount(f), r = E.newDay(f, E.addDays(f.date, 20));
-  assert.ok(r.letter.away); assert.equal(E.seedCount(f), had + D.AWAY_SEEDS + 1); assert.equal(f.trees.length, trees); assert.equal(r.nights, 20);
+  assert.ok(r.letter.away); assert.equal(E.seedCount(f), had + D.AWAY_SEEDS); assert.equal(f.trees.length, trees); assert.equal(r.nights, 20);
 });
 // ---------- finds ----------
 let id = 0;
 const find = (plant_id, lat, extra = {}) => ({ id: 'f' + ++id, user_id: 'a', plant_id, lat, lng: lat && -46.6, day: '2027-01-10', created_at: `2027-01-10T10:00:${String(id % 60).padStart(2, '0')}Z`, ...extra });
-const known = f => { f.once.finds = 9; return f; };   // after the first finds, which give double
-test('a real tree pays once for each way of finding it', () => {
-  const f = known(fresh()), a = find('pitanga', -23.5);
-  assert.deepEqual([E.claimFinds(f, [a])[0].kind, f.bag['pitanga:c']], ['c', 3]); assert.equal(E.claimFinds(f, [a]).length, 0, 'the same photo');
+test('one photo, one seed: your first photo of a real tree gives 1, more photos of it give nothing', () => {
+  const f = fresh(), a = find('pitanga', -23.5);
+  assert.deepEqual([E.claimFinds(f, [a])[0].kind, f.bag['pitanga:c']], ['c', 1]); assert.equal(E.claimFinds(f, [a]).length, 0, 'the same photo');
   assert.equal(E.claimFinds(f, [find('pitanga', -23.5)])[0].n, 0, 'same person, same tree, even with a new photo'); assert.equal(E.claimFinds(f, [find('pitanga', -23.6, { user_id: 'b' })])[0].kind, 'c');
-  assert.equal(E.claimFinds(f, [find('pitanga', -23.5, { user_id: 'b' })])[0].kind, 's'); assert.equal(f.bag['pitanga:s'], 2);
-  const t = E.claimFinds(f, [find('pitanga', -23.7, { together: true }), find('pitanga', -23.7, { user_id: 'b', together: true })]); assert.deepEqual([t[0].kind, t[0].n, t[1].n], ['t', 2, 0]);
+  assert.equal(E.claimFinds(f, [find('pitanga', -23.5, { user_id: 'b' })])[0].kind, 's'); assert.equal(f.bag['pitanga:s'], 1);
+  const t = E.claimFinds(f, [find('pitanga', -23.7, { together: true }), find('pitanga', -23.7, { user_id: 'b', together: true })]); assert.deepEqual([t[0].kind, t[0].n, t[1].n], ['t', 1, 1]); assert.equal(f.bag['pitanga:t'], 2);
   assert.equal(E.treesOf(f, 'pitanga'), 3);
 });
-test('without a location each plant is one tree, so it cannot be farmed', () => { const f = known(fresh()); E.claimFinds(f, [find('pitanga', null), find('pitanga', null), find('pitanga', null)]); assert.equal(f.bag['pitanga:c'], 3); assert.equal(f.found.length, 1); });
+test('without a location each plant is one tree, so it cannot be farmed', () => { const f = fresh(); E.claimFinds(f, [find('pitanga', null), find('pitanga', null), find('pitanga', null)]); assert.equal(f.bag['pitanga:c'], 1); assert.equal(f.found.length, 1); });
+test('found together, one phone a moment before the other: both seeds are twins, in the basket or already planted', () => {
+  const go = between => { const f = fresh(); E.claimFinds(f, [find('pitanga', -23.5, { day: f.date })]); between(f); const r = E.claimFinds(f, [find('pitanga', -23.5, { user_id: 'b', together: true, day: f.date })])[0]; assert.ok(r.dupla && r.n === 1 && r.kind === 't'); return f; };
+  assert.deepEqual(go(() => {}).bag, { 'pitanga:t': 2 });
+  const f = go(f => E.plant(f, 'pitanga', 'c', 0, 0)); assert.deepEqual(f.bag, { 'pitanga:t': 1 }); assert.equal(f.trees[0].k, 't');
+  // a tree you both know already opens its Dupla card, without new seeds
+  const g = fresh(); E.claimFinds(g, [find('pitanga', -23.5), find('pitanga', -23.5, { user_id: 'b' })]); const bag = { ...g.bag };
+  const r = E.claimFinds(g, [find('pitanga', -23.5, { together: true, day: '2027-01-12' }), find('pitanga', -23.5, { user_id: 'b', together: true, day: '2027-01-12' })]); assert.deepEqual([r[0].dupla, r[0].n, r[1].n], [true, 0, 0]); assert.deepEqual(g.bag, bag);
+});
+test('a pair that wants only seeds of their own finds gets the letters without seeds', () => {
+  const f = fresh(); f.once.ownSeeds = 1; const r = nights(f, 1); assert.equal(r.letter.day, 2); assert.equal(r.letter.p, undefined); assert.equal(E.seedCount(f), 0);
+});
 test('a tree seen again after a month gives a strong seed, at most 3 trees a day', () => {
-  const f = known(fresh()), lat = [-23.1, -23.2, -23.3, -23.4]; E.claimFinds(f, lat.map(l => find('pitanga', l)));
+  const f = fresh(), lat = [-23.1, -23.2, -23.3, -23.4]; E.claimFinds(f, lat.map(l => find('pitanga', l)));
   assert.equal(E.claimFinds(f, [find('pitanga', -23.1, { day: '2027-02-01' })])[0].n, 0); const r = E.claimFinds(f, lat.map(l => find('pitanga', l, { day: '2027-02-15' }))); assert.deepEqual(r.map(o => o.n), [1, 1, 1, 0]);
 });
-test('levels: Bloom gives one more seed, Ancestral gives its seed once; rare plants give 1 seed', () => {
-  const f = known(fresh()), r = Array.from({ length: 11 }, (_, i) => E.claimFinds(f, [find('pitanga', -23 - i / 100)])[0]);
-  assert.deepEqual(r.map(o => o.n), [3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4]); assert.deepEqual([r[0].level, r[3].level, r[9].level], [1, 2, 3]); assert.equal(f.bag['pitanga:a'], 1);
+test('levels: every tree gives 1 seed at every level, Ancestral gives its own seed once', () => {
+  const f = fresh(), r = Array.from({ length: 11 }, (_, i) => E.claimFinds(f, [find('pitanga', -23 - i / 100)])[0]);
+  assert.deepEqual(r.map(o => o.n), Array(11).fill(1)); assert.deepEqual([r[0].level, r[3].level, r[9].level], [1, 2, 3]); assert.equal(f.bag['pitanga:a'], 1);
   assert.equal(E.claimFinds(f, [find('jatoba', -23.9)])[0].n, 1); E.claimFinds(f, [1, 2, 3, 4, 5].map(i => find('cravo-do-mato', -24 - i / 100))); assert.equal(f.bag['cravo-do-mato:t'], 3); assert.equal(f.bag['cravo-do-mato:a'], undefined);
 });
 test('season stamps come from the photo, each once a year, and all of them make a ring', () => {
-  const f = known(fresh()), s = (stage, day) => E.claimFinds(f, [find('pitanga', -23.5, { stage, day })])[0]; f.honey = 0;
+  const f = fresh(), s = (stage, day) => E.claimFinds(f, [find('pitanga', -23.5, { stage, day })])[0]; f.honey = 0;
   assert.equal(s('le', '2027-01-10').stamp, 'le'); assert.equal(s('le', '2027-01-11').stamp, undefined); assert.equal(s('fl', '2027-09-10').stamp, 'fl'); assert.equal(s('fr', '2027-11-10').ring, 1);
   assert.equal(f.honey, 3 * D.STAMP_HONEY + D.RING_HONEY); assert.equal(s('le', '2027-12-01').stamp, undefined); assert.equal(s('le', '2028-01-10').stamp, 'le', 'a new year, a new ring');
   assert.equal(f.bag['pitanga:t'], undefined, 'twin seeds only come from finds together'); assert.deepEqual(stampsOf('primavera'), ['le', 'fl']);
@@ -180,7 +190,7 @@ test('swap: 3 seeds for 1 of another plant or honey, never a rare plant', () => 
   const f = fresh(); E.addSeed(f, 'pitanga', 'c', 8); assert.ok(E.swap(f, 'pitanga', 'c', 'quaresmeira')); assert.equal(E.swap(f, 'pitanga', 'c', 'jatoba'), false); const h = f.honey; assert.ok(E.swap(f, 'pitanga', 'c', 'honey')); assert.equal(f.honey, h + 2); assert.equal(E.swap(f, 'pitanga', 'c', 'honey'), false);
 });
 test('walking deck: surprise seeds come only from it, 5 plants at most, no rare plants', () => {
-  const f = known(fresh()); ['pitanga', 'jeriva', 'clusia', 'aroeira', 'paineira', 'manaca', 'jatoba'].forEach((p, i) => E.claimFinds(f, [find(p, -23 - i / 10)])); assert.ok(!E.pool(f).includes('jatoba')); assert.equal(E.toggleDeck(f, 'jatoba'), false);
+  const f = fresh(); ['pitanga', 'jeriva', 'clusia', 'aroeira', 'paineira', 'manaca', 'jatoba'].forEach((p, i) => E.claimFinds(f, [find(p, -23 - i / 10)])); assert.ok(!E.pool(f).includes('jatoba')); assert.equal(E.toggleDeck(f, 'jatoba'), false);
   assert.ok(E.toggleDeck(f, 'clusia')); assert.deepEqual(E.pool(f), ['clusia']); for (const p of ['pitanga', 'jeriva', 'aroeira', 'paineira']) E.toggleDeck(f, p); assert.equal(E.toggleDeck(f, 'manaca'), false);
 });
 test('weekly wish: pays once, is never lost, and a new one comes each week', () => {

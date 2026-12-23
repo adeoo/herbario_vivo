@@ -27,9 +27,8 @@ export const isRare = p => FREQ[p] === 'D';
 export const LEVELS = { A: [4, 10], B: [3, 8], C: [2, 5], D: [1, 3] };
 
 // ---------- seeds ----------
-export const SEEDS = { c: 3, s: 2, t: 2 };   // common, strong, twin. Rare plants always give 1.
-export const BLOOM_BONUS = 1;
-export const DOUBLE_FINDS = 3;               // the first finds of a new pair give twice the seeds
+// One rule for every seed: one photo, one seed. Each player's first photo of a real tree gives 1 seed
+// (common, strong or twin: see claimTree in src/forest/engine.js). One animal gift a morning, also 1 seed.
 export const BACK_DAYS = 30;                 // a tree pays again after this many days...
 export const BACK_A_DAY = 3;                 // ...for at most this many trees a day
 export const BASKET = 60;                    // with this many seeds, animals keep their seed gifts until there is room
@@ -37,13 +36,13 @@ export const SWAP = 3;                       // this many equal seeds become 1 s
 export const SWAP_HONEY = 2;                 // ...or this much honey, so spare seeds are never useless
 export const START_SEEDS = ['pitanga', 'ipe-amarelo', 'quaresmeira'];
 // The Curupira's morning letters: day -> [plant, kind, how many]
-export const LETTERS = { 2: ['jeriva', 'c', 3], 3: ['pitanga', 's', 3], 4: ['ipe-amarelo', 'c', 3], 5: ['quaresmeira', 's', 1], 6: ['jeriva', 'c', 1], 7: ['pitanga', 'c', 1] };
-export const AWAY_DAYS = 7, AWAY_SEEDS = 3;  // welcome-back letter after a week without playing
+export const LETTERS = { 2: ['jeriva', 'c', 1], 3: ['pitanga', 's', 1], 4: ['ipe-amarelo', 'c', 1], 5: ['quaresmeira', 's', 1], 6: ['jeriva', 'c', 1], 7: ['pitanga', 'c', 1] };
+export const AWAY_DAYS = 7, AWAY_SEEDS = 1;  // welcome-back letter after a week without playing
 export const RARE_HINT_DAY = 56;
 
 // ---------- honey, gifts and travel points ----------
 export const START_HONEY = 3;
-export const PICKS = 5;                      // gifts you can take each morning
+export const PICKS = 1;                      // gifts you can take each morning
 export const HURRY = 5;                      // honey that shortens an animal's wait by one night (once a day for each animal)
 export const STAMP_HONEY = 1, RING_HONEY = 5, GUEST_HONEY = 5, SLEEP_HONEY = 2, WEEK_HONEY = 3;
 export const POINTS = { alien: 3, again: 1, mystery: 1 };
@@ -54,7 +53,7 @@ export const DECOR = [{ id: 'mushrooms', cost: 3 }, { id: 'lantern', cost: 6 }, 
 // "Life" of the forest: opens new land. 'found' = each real tree the pair has found, for ever. 'copy' = a second animal of the same kind.
 export const LIFE = { tree: 1, air: 1, giant: 4, firstOfKind: 5, found: 2, copy: 1 };
 // Extra life needed for the 1st, 2nd, 3rd... new piece of 7 tiles. It slowly gets more, so a big forest stays light on the phone.
-export const landStep = i => [28, 18, 22][i] ?? 26 + 2 * Math.floor(i / 10);
+export const landStep = i => [20, 13, 15][i] ?? Math.round(0.7 * (26 + 2 * Math.floor(i / 10)));
 export const LAND_HONEY = 2;                 // honey that replaces 1 missing life when you open land early
 export const TERRITORY = 2;                  // two animals of the same kind need more than this many tiles between them
 export const ANTS_DAYS = 3;                  // an embauba this old has ants, and only then sloths like it
@@ -68,8 +67,8 @@ export const ANTS_DAYS = 3;                  // an embauba this old has ants, an
 //   gift   what this KIND leaves every day (one gift per kind, however many live here): { same } { honey } { any } { flower } { rare }
 //   (gift.rare = the plant you have least of, never a rare plant)
 export const ANIMALS = [
-  { id: 'peixeboi', home: 'rare', near: { flog: 1, twin: 2 }, land: 'lake', nights: 21, gift: { any: 2 }, life: 15, territory: 8 },
-  { id: 'onca', home: 'anc', near: { giant: 1, kinds: 3 }, nights: 21, gift: { any: 2 }, life: 15, territory: 8 },
+  { id: 'peixeboi', home: 'rare', near: { flog: 1, twin: 2 }, land: 'lake', nights: 21, gift: { any: 1 }, life: 15, territory: 8 },
+  { id: 'onca', home: 'anc', near: { giant: 1, kinds: 3 }, nights: 21, gift: { any: 1 }, life: 15, territory: 8 },
   { id: 'boto', near: { sea: 1, twin: 1, any: 4 }, land: 'coast', nights: 10, gift: { honey: 2 }, life: 10, territory: 4 },
   { id: 'parda', home: 'giant', near: { rock: 1, kinds: 4 }, land: 'hills', nights: 10, gift: { any: 1 }, life: 10, territory: 5 },
   { id: 'anta', home: 'palm', near: { flog: 1, fruit: 3 }, land: 'lake', nights: 10, gift: { rare: 1 }, life: 10, territory: 4 },

@@ -178,10 +178,10 @@ export async function render(main) {
   };
   // One letter for everything the Curupira has to say this morning.
   const letter = r => {
-    const l = r.letter, seeds = l?.away ? l.seeds.map(p => [p, 'c', 1]) : l ? [[l.p, l.k, l.n]] : [];
+    const l = r.letter, seeds = l?.away ? l.seeds.map(p => [p, 'c', 1]) : l?.p ? [[l.p, l.k, l.n]] : [];
     const names = r.chapters.flatMap(c => D.CHAPTERS[c].animals), w = r.week, full = Object.values(seeds.reduce((o, [p, k, n]) => { (o[p + k] ||= [p, k, 0])[2] += n; return o; }, {}));
     return ask(`<div class="letterhead"><span>${CURUPIRA}</span><h2>${t('le_t')}</h2></div>
-      ${l ? `<p>${t(l.away ? 'le_away' : 'le_' + l.day)}</p><div class="lseeds">${full.map(([p, k, n]) => `<span>${treeImg(p)}<b>${n} ${esc(plantName(p))}</b>${k !== 'c' ? `<small>${t('fo_kind_' + k)}</small>` : ''}</span>`).join('')}</div>` : ''}
+      ${l ? `<p>${t(l.away ? 'le_away' : 'le_' + l.day)}</p>${full.length ? `<div class="lseeds">${full.map(([p, k, n]) => `<span>${treeImg(p)}<b>${n} ${esc(plantName(p))}</b>${k !== 'c' ? `<small>${t('fo_kind_' + k)}</small>` : ''}</span>`).join('')}</div>` : ''}` : ''}
       ${names.length ? `<p>${t('le_chapter', names.map(animalName).join(', '))}</p><div class="lseeds">${names.map(a => `<span class="an">${ANIMALS_ART[a]}</span>`).join('')}</div>` : ''}
       ${r.hint ? `<p>${t('le_rare')}</p>` : ''}
       ${w?.reward ? `<p>${t('le_week_done')} <b>${esc(t('wi_reward', w.reward.honey, plantName(w.reward.p)))}</b></p>` : ''}
@@ -198,8 +198,8 @@ export async function render(main) {
     const all = E.offers(f); if (!all.length) return toast(t('fo_full')); if (all.length <= f.picks) return collect(all);
     const on = new Set(E.bestGifts(f));
     const show = () => {
-      openModal(`<h2>${t('fo_choose_t', f.picks)}</h2><p>${t('fo_choose_p')}</p><div class="giftgrid">${all.map((h, i) => `<button class="giftpick ${on.has(h) ? 'on' : ''}" data-g="${i}" aria-pressed="${on.has(h)}"><span class="an">${ANIMALS_ART[h.a]}</span><b>${animalName(h.a)}</b><small>${giftText(h.a)}</small>${icon(on.has(h) ? 'check-circle' : 'circle')}</button>`).join('')}</div>
-        <div class="btns sticky"><button class="btn y" id="take" ${on.size ? '' : 'disabled'}>${t('fo_choose_n', on.size, f.picks)}</button></div>`, { onClose: () => {} });
+      openModal(`<h2>${t('fo_choose_t')}</h2><p>${t('fo_choose_p')}</p><div class="giftgrid">${all.map((h, i) => `<button class="giftpick ${on.has(h) ? 'on' : ''}" data-g="${i}" aria-pressed="${on.has(h)}"><span class="an">${ANIMALS_ART[h.a]}</span><b>${animalName(h.a)}</b><small>${giftText(h.a)}</small>${icon(on.has(h) ? 'check-circle' : 'circle')}</button>`).join('')}</div>
+        <div class="btns sticky"><button class="btn y" id="take" ${on.size ? '' : 'disabled'}>${t('fo_choose_n')}</button></div>`, { onClose: () => {} });
       const box = document.getElementById('mbox');
       box.querySelectorAll('[data-g]').forEach(b => (b.onclick = () => { const h = all[+b.dataset.g], y = box.scrollTop; if (on.has(h)) on.delete(h); else { if (on.size >= f.picks) on.delete([...on][0]); on.add(h); } show(); box.scrollTop = y; }));
       box.querySelector('#take').onclick = () => { closeModal(); collect([...on]); };

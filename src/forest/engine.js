@@ -28,7 +28,7 @@ export function newForest(today = dateKey()) {
     found: [], done: {}, pages: {}, sleep: {}, alien: {}, points: 0, paid: 0, deck: [], picks: 0, chapter: 1, guests: {}, decor: [], box: {},
     c: { plant: 0, kinds: [], gifts: 0, trees: 0, stage: 0, other: 0, visit: 0 }, week: null, once: {}
   };
-  for (const p of D.START_SEEDS) addSeed(f, p, 'c', 3);
+  for (const p of D.START_SEEDS) addSeed(f, p);
   newWeek(f);
   return f;
 }
@@ -373,13 +373,12 @@ export function newDay(f, today = addDays(f.date, 1), rnd = Math.random) {
   // An animal that arrives today starts tomorrow. The kind's animals take turns. Gifts left from yesterday are gone.
   for (const h of f.homes) h.gift = false;
   for (const a of ANIMALS) { const kin = f.homes.filter(h => h.a === a.id && !r.came.includes(h) && isHome(h)); if (kin.length) kin[f.day % kin.length].gift = true; }
-  const wind = oneOf(pool(f), rnd); if (wind) addSeed(f, wind);
   const week = endWeek(f, rnd), letter = nights >= D.AWAY_DAYS && f.day > 8 ? { away: true } : D.LETTERS[f.day] && !f.once['l' + f.day] ? { day: f.day } : null;
   if (letter?.away) letter.seeds = Array.from({ length: D.AWAY_SEEDS }, () => { const p = oneOf(pool(f), rnd); addSeed(f, p); return p; });
-  if (letter?.day) { const [p, k, n] = D.LETTERS[f.day]; f.once['l' + f.day] = 1; addSeed(f, p, k, n); Object.assign(letter, { p, k, n }); }
+  if (letter?.day) { const [p, k, n] = D.LETTERS[f.day]; f.once['l' + f.day] = 1; if (!f.once.ownSeeds) { addSeed(f, p, k, n); Object.assign(letter, { p, k, n }); } }   // ownSeeds: this pair wants seeds of their own finds only
   let hint = false;
   if (f.day >= D.RARE_HINT_DAY && !f.once.rare && !owned(f).some(D.isRare)) hint = f.once.rare = 1;
-  return { ...r, grew: grew.length, wind, nights, chapters, week, letter, hint: !!hint };
+  return { ...r, grew: grew.length, nights, chapters, week, letter, hint: !!hint };
 }
 function openChapters(f) {
   const out = [];
@@ -494,18 +493,21 @@ function claimTree(f, o) {
   if (!tree && o.together && o.lat != null && (tree = f.found.find(q => q.p === p && q.lat == null && q.last === day && !q.u.includes(o.user_id)))) Object.assign(tree, { lat: o.lat, lng: o.lng });
   const isNew = !tree;
   if (!tree) f.found.push((tree = { p, lat: o.lat ?? null, lng: o.lng ?? null, k: '', u: [], last: day }));
-  const others = tree.u.some(u => u !== o.user_id), kind = o.together ? 't' : others ? 's' : 'c';
-  if (!tree.u.includes(o.user_id)) tree.u.push(o.user_id);
-  const pay = (k, n) => { const x = D.isRare(p) ? 1 : n; addSeed(f, p, k, x); r.kind = k; r.n += x; };
-  const now = level(f, p);
-  if (!tree.k.includes(kind)) {
-    if (kind === 't' && !hasDupla(f, p)) r.dupla = true;
-    tree.k += kind; r.why = isNew ? 'new' : kind === 't' ? 'together' : 'both';
-    const twice = isNew && !D.isRare(p) && (f.once.finds || 0) < D.DOUBLE_FINDS; if (twice) f.once.finds = (f.once.finds || 0) + 1;
-    pay(kind, (D.SEEDS[kind] + (now >= 2 ? D.BLOOM_BONUS : 0)) * (twice ? 2 : 1)); tree.last = day;
-  } else if (daysBetween(tree.last, day) >= D.BACK_DAYS) {
+  const others = tree.u.some(u => u !== o.user_id), kind = o.together ? 't' : others ? 's' : 'c', mine = !tree.u.includes(o.user_id);
+  if (mine) tree.u.push(o.user_id);
+  const pay = k => { addSeed(f, p, k); r.kind = k; r.n = 1; };
+  const now = level(f, p), news = !tree.k.includes(kind);
+  if (kind === 't' && news) {
+    if (!hasDupla(f, p)) r.dupla = true;
+    // The partner's phone was first and could not know yet that you were together: that seed becomes a twin too.
+    if (mine && tree.k === 'c' && tree.last === day) makeTwin(f, p);
+  }
+  if (news) tree.k += kind;
+  if (mine || news) { r.why = isNew ? 'new' : kind === 't' ? 'together' : 'both'; r.kind = kind; tree.last = day; }
+  if (mine) pay(kind);   // one photo, one seed: your first photo of a tree
+  else if (!news && daysBetween(tree.last, day) >= D.BACK_DAYS) {
     if (f.once.backDay !== day) { f.once.backDay = day; f.once.back = 0; }
-    if (f.once.back < D.BACK_A_DAY) { f.once.back++; tree.last = day; r.why = 'back'; pay('s', 1); f.c.visit++; }
+    if (f.once.back < D.BACK_A_DAY) { f.once.back++; tree.last = day; r.why = 'back'; pay('s'); f.c.visit++; }
   }
   if (now > was && !(was === 0 && now === 1)) {
     r.level = now;
@@ -513,6 +515,12 @@ function claimTree(f, o) {
   } else if (was === 0) r.level = now;
   if (o.stage) stamp(f, o, day, r);
   return r;
+}
+// Turns one common seed of this plant into a twin, in the basket or already planted.
+function makeTwin(f, p) {
+  if (f.bag[bagKey(p, 'c')]) { addSeed(f, p, 'c', -1); return addSeed(f, p, 't'); }
+  const air = FAMILY[p] === 'air', t = f.trees.findLast(o => (air ? o.air === p && o.airK === 'c' : o.p === p && o.k === 'c' && !o.big && o.d === f.day));
+  if (t) { t[air ? 'airK' : 'k'] = 't'; update(f); }
 }
 // Season stamps: each stage gives one stamp a year. All of them together make a ring.
 function stamp(f, o, day, r) {

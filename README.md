@@ -14,10 +14,10 @@ The same code runs everywhere; `src/config.js` looks at the address. On GitHub P
 **Publishing:** try it on the test branch, run the checks, raise `version` in `src/config.js` and `VERSION` in `sw.js`, then move `master` to it.
 
 - **Map** = diary: each real tree you found is a small tree standing where it was found.
-- **Seeds:** found by one = common; the same tree found by both = strong (grows at once); found together = twin (counts as fruit and flower tree). Twin seeds come only from finds together.
+- **Seeds:** one photo, one seed: each player's first photo of a tree gives 1 seed. Found by one = common; the same tree found by both = strong (grows at once); found together = twin (counts as fruit and flower tree). Twin seeds come only from finds together.
 - **Cards:** one per native plant. Different real trees raise it: Sprout, Bloom, Ancestral. Season stamps (leaf, flower, fruit) come from what Pl@ntNet sees in the photo; in the test version you pick them by hand.
 - **Plants without a card:** natives are "sleeping pages" (honey + a seed), foreign plants are "travellers" (travel points, only for decorations), unknown ones are "mystery pages".
-- **Forest:** endless land of hexagon tiles (pieces of 7) with rivers, ponds, rocks, logs, wildflowers and sea. Animals move in when the right trees touch, some only after a few nights, and leave one gift per kind each day (5 a day). Life opens new land; honey can open it early.
+- **Forest:** endless land of hexagon tiles (pieces of 7) with rivers, ponds, rocks, logs, wildflowers and sea. Animals move in when the right trees touch, some only after a few nights, and leave one gift per kind each day (you take one a day). Life opens new land; honey can open it early.
 - **A year of news:** animals hear about the forest in chapters, guests visit in their real months, and the Curupira sends letters and a small weekly wish.
 - **Check it:** `npm test`, `node tools/sim-forest.js` (bots play a year; see the options at the top of the file), `node tests/e2e/run.js --device=android`.
 
