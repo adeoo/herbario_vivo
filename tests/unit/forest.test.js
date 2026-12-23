@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import * as E from '../../src/forest/engine.js';
 import * as D from '../../src/data/forest.js';
 import { PLANTS, plantById } from '../../src/data/plants.js';
-import { OTHERS } from '../../src/data/others.js';
+import { OTHERS, otherKey } from '../../src/data/others.js';
 import { stampsOf } from '../../src/data/seasons.js';
 import { ANIMALS_ART } from '../../src/art/animals.js';
 import { LANGS } from '../../src/i18n.js';
@@ -155,6 +155,17 @@ test('season stamps come from the photo, each once a year, and all of them make 
   assert.equal(s('le', '2027-01-10').stamp, 'le'); assert.equal(s('le', '2027-01-11').stamp, undefined); assert.equal(s('fl', '2027-09-10').stamp, 'fl'); assert.equal(s('fr', '2027-11-10').ring, 1);
   assert.equal(f.honey, 3 * D.STAMP_HONEY + D.RING_HONEY); assert.equal(s('le', '2027-12-01').stamp, undefined); assert.equal(s('le', '2028-01-10').stamp, 'le', 'a new year, a new ring');
   assert.equal(f.bag['pitanga:t'], undefined, 'twin seeds only come from finds together'); assert.deepEqual(stampsOf('primavera'), ['le', 'fl']);
+});
+test('found together when the first phone did not know the place: one tree, not two', () => {
+  const f = fresh(), o = (id, user_id, more) => E.claimFinds(f, [{ id, user_id, plant_id: 'pitanga', created_at: '2026-12-23T10:00:00Z', ...more }])[0];
+  o('1', 'b', { lat: null, lng: null }); const r = o('2', 'a', { lat: -23.5, lng: -46.6, together: true });
+  assert.equal(f.found.length, 1); assert.deepEqual([r.why, r.kind, r.dupla, f.found[0].k, f.found[0].lat], ['together', 't', true, 'ct', -23.5]);
+});
+test('the same plant without a card is one traveller in every language', () => {
+  assert.equal(otherKey('Jacaranda mimosifolia', 'Jacarandá mimoso'), 'jacaranda'); assert.equal(otherKey('Jacaranda mimosifolia', 'Jacaranda'), 'jacaranda');
+  const f = fresh(), o = name => E.claimFinds(f, [{ id: name, user_id: 'a', plant_id: 'other', group: 'alien', name, created_at: '2026-12-23T10:00:00Z' }])[0];
+  const a = o(otherKey('Rosa chinensis', 'Roseira')), b = o(otherKey('Rosa chinensis', 'China rose'));
+  assert.deepEqual([a.points, a.first, a.name, b.points, b.first], [3, true, 'Roseira', 1, false]); assert.deepEqual(Object.keys(f.alien), ['Rosa chinensis']);
 });
 test('plants without a card: travellers give points, sleeping pages give honey and a seed, mysteries one point a day', () => {
   const f = fresh(), o = (group, name, day = '2027-01-10') => E.claimFinds(f, [find('other', -23.5, { group, name, day })])[0], honey = f.honey;

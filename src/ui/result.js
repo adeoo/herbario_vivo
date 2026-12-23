@@ -14,7 +14,7 @@ export const otherName = (key, fallback) => (otherById[key] ? L(otherById[key].n
 // r = one result of claimFinds (src/forest/engine.js). photo = picture of the find, for plants without a card.
 export function resultHtml(r, photo) {
   if (r.group) {
-    const o = otherById[r.other], name = otherName(r.other), pic = photo ? `<div class="id-wrap verdict ${r.group}"><img src="${photo}" alt="" class="id-photo"></div>` : '';
+    const o = otherById[r.other], name = otherName(r.other, r.name), pic = photo ? `<div class="id-wrap verdict ${r.group}"><img src="${photo}" alt="" class="id-photo"></div>` : '';
     if (r.group === 'alien') return `<h2>${t('di_alien_t')}</h2>${pic}<p>${esc(t('di_alien_p', name, o ? L(o.from) : t('di_far')))}</p>${r.points ? line('airplane-tilt', t('di_points', r.points)) : `<p class="muted">${t('di_points_no')}</p>`}`;
     if (r.group === 'native') return `<h2>${t('di_sleep_t')}</h2>${pic}<p>${esc(t('di_sleep_p', name))}</p>${r.p ? line('gift', t('di_sleep_got', r.honey, plantById[r.p].short)) : `<p class="muted">${t('di_sleep_no')}</p>`}`;
     return `<h2>${t('di_mystery_t')}</h2>${pic}<p>${t('di_mystery_p')}</p>${r.points ? line('airplane-tilt', t('di_points', r.points)) : `<p class="muted">${t('di_mystery_no')}</p>`}`;

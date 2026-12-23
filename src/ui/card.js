@@ -40,10 +40,11 @@ export function bigCard(id) {
 }
 
 // The fourth card of every plant. Its picture stays a secret until the pair has found the plant together.
+// A Dupla that is not painted yet shows the picture of the card you have now, so nothing is given away.
 export function duplaCard(id) {
   const p = plantById[id], open = E.hasDupla(S.forest, id), painted = open && hasScene(id, 'dupla');
-  return `<div class="bigcard dupla ${painted ? '' : 'shut'}">
+  return `<div class="bigcard dupla ${open ? '' : 'shut'}">
     <div class="hd"><h2>${esc(p.short)}</h2><span class="stage dupla">${icon('heart')} ${t('du_name')}</span></div>
-    <div class="pic">${painted ? plantScene(id, 'dupla') : plantImg(id)}</div>
+    <div class="pic">${open ? plantScene(id, painted ? 'dupla' : LEVEL_CLASS[E.level(S.forest, id)]) : plantImg(id)}</div>
     <p class="b" style="margin-top:8px">${t(painted ? 'du_open_p' : open ? 'du_ink_p' : 'du_shut_p')}</p></div>`;
 }

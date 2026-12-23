@@ -15,3 +15,7 @@ export const OTHERS = [
   { id: 'flamboyant', group: 'alien', name: { pt: 'Flamboyant', en: 'Flame tree' }, sci: 'Delonix regia', from: { pt: 'Madagascar', en: 'Madagascar' } }
 ];
 export const otherById = Object.fromEntries(OTHERS.map(o => [o.id, o]));
+
+// How a plant without a card is remembered. Common names change with the phone's language, so the same plant is
+// recognised by its scientific name: our own id when it is in the list above, or else "scientific|common".
+export const otherKey = (sci, common) => OTHERS.find(o => o.sci.toLowerCase() === sci.toLowerCase())?.id || (common ? `${sci}|${common}` : sci);

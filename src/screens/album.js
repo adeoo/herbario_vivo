@@ -40,8 +40,8 @@ export async function render(main, id) {
 function others(list, ic, title, text) {
   const keys = Object.keys(list); if (!keys.length) return '';
   return `<div class="box" style="margin-top:14px"><h3>${icon(ic)} ${esc(title)}</h3><p class="muted">${esc(text)}</p><div class="otherrows">${keys.map(k => {
-    const o = otherById[k], shot = S.finds.find(q => q.plant_id === 'other' && q.name === k && q.thumb && !q.thumb.startsWith('other:'));
-    return `<div class="row">${shot ? `<img src="${esc(shot.thumb)}" alt="">` : `<span class="noshot">${icon('leaf')}</span>`}<span class="grow"><b>${esc(otherName(k))}</b>${o ? `<br><i class="muted">${esc(o.sci)}</i>` : ''}</span>${o?.from ? `<span class="muted">${esc(t('al_from', L(o.from)))}</span>` : ''}</div>`;
+    const o = otherById[k], shot = S.finds.find(q => q.plant_id === 'other' && q.name?.split('|')[0] === k && q.thumb && !q.thumb.startsWith('other:'));
+    return `<div class="row">${shot ? `<img src="${esc(shot.thumb)}" alt="">` : `<span class="noshot">${icon('leaf')}</span>`}<span class="grow"><b>${esc(otherName(k, S.finds.find(q => q.name?.startsWith(k + '|'))?.name.split('|')[1]))}</b>${o ? `<br><i class="muted">${esc(o.sci)}</i>` : ''}</span>${o?.from ? `<span class="muted">${esc(t('al_from', L(o.from)))}</span>` : ''}</div>`;
   }).join('')}</div></div>`;
 }
 

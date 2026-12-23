@@ -3,6 +3,7 @@ import { icon } from '../ui/icons.js';
 import { t, L, getLang } from '../i18n.js';
 import { verdict } from '../core/verdict.js';
 import { plantById } from '../data/plants.js';
+import { otherKey } from '../data/others.js';
 import { zoneFor } from '../data/zones.js';
 import { identify } from '../services/identify.js';
 import { S, refresh, saveCache, plantInfo } from '../state.js';
@@ -18,18 +19,20 @@ export function render(main) {
   const f = { thumb: null, idImg: null, lat: null, lng: null, acc: null, gps: 'idle', plant: null, note: '', confidence: null, idName: null, stage: null, group: null, name: null };
   let gpsPromise = null;
 
+  // Asked when the camera opens, and again when the photo is there: on some phones the page sleeps behind
+  // the camera and the first try runs out of time. The second try of each round accepts a rougher place.
+  const ask = opts => new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, opts));
   const getGps = () => {
-    if (gpsPromise) return gpsPromise;
+    if (f.gps === 'ok') return gpsPromise;
     f.gps = 'busy';
-    gpsPromise = new Promise(res => {
-      if (!navigator.geolocation) { f.gps = 'off'; return res(); }
-      navigator.geolocation.getCurrentPosition(
-        p => { f.lat = p.coords.latitude; f.lng = p.coords.longitude; f.acc = p.coords.accuracy; f.gps = 'ok'; res(); },
-        () => { f.gps = 'off'; res(); },
-        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
-      );
-    });
-    return gpsPromise;
+    const mine = gpsPromise = (async () => {
+      let p = null;
+      try { p = await ask({ enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }); }
+      catch (e) { if (e?.code !== 1) p = await ask({ enableHighAccuracy: false, timeout: 4000, maximumAge: 60000 }).catch(() => null); }   // 1 = the player said no
+      if (p && f.gps !== 'ok') { f.lat = p.coords.latitude; f.lng = p.coords.longitude; f.acc = p.coords.accuracy; f.gps = 'ok'; }
+      else if (!p && mine === gpsPromise && f.gps !== 'ok') f.gps = 'off';
+    })();
+    return mine;
   };
 
   const stepPhoto = () => {
@@ -65,7 +68,7 @@ export function render(main) {
     }
     if (v.kind === 'card') { f.plant = v.id; f.confidence = v.score; f.idName = v.name; f.stage = v.stage; return stepNote(); }
     // no card: a sleeping page (native), a traveller (foreign) or a mystery (nobody could tell). All of them give something small.
-    if (v.kind === 'native' || v.kind === 'alien') { Object.assign(f, { plant: 'other', group: v.kind, name: v.common || v.name }); return save(); }
+    if (v.kind === 'native' || v.kind === 'alien') { Object.assign(f, { plant: 'other', group: v.kind, name: otherKey(v.name, v.common) }); return save(); }
     const plain = v.common || v.name;
     const [title, text, art] = {
       unsure: [t('find_unsure_t'), t('find_unsure_p') + (v.name ? `<br><span class="muted">${esc(t('find_maybe', plain, Math.round(v.score * 100)))}</span>` : ''), 'question'],

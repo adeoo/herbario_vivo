@@ -490,6 +490,8 @@ export function claimFinds(f, finds) {
 function claimTree(f, o) {
   const p = o.plant_id, day = dayOf(o), was = level(f, p), r = { find: o.id, plant: p, kind: 'c', n: 0, why: 'known' };
   let tree = f.found.find(q => q.p === p && (o.lat != null ? near(q, o) : q.lat == null));
+  // Found together, but the partner's phone did not know the place: it is the tree the partner just brought.
+  if (!tree && o.together && o.lat != null && (tree = f.found.find(q => q.p === p && q.lat == null && q.last === day && !q.u.includes(o.user_id)))) Object.assign(tree, { lat: o.lat, lng: o.lng });
   const isNew = !tree;
   if (!tree) f.found.push((tree = { p, lat: o.lat ?? null, lng: o.lng ?? null, k: '', u: [], last: day }));
   const others = tree.u.some(u => u !== o.user_id), kind = o.together ? 't' : others ? 's' : 'c';
@@ -523,7 +525,7 @@ function stamp(f, o, day, r) {
   if (stampsOf(p).every(q => page.st[q])) { page.rings++; page.full = year; f.honey += D.RING_HONEY; r.ring = page.rings; }
 }
 function claimOther(f, o) {
-  const day = dayOf(o), group = o.group || 'mystery', key = o.name || '?', r = { find: o.id, other: key, group, points: 0, honey: 0 };
+  const day = dayOf(o), group = o.group || 'mystery', [key, common] = (o.name || '?').split('|'), r = { find: o.id, other: key, name: common, group, points: 0, honey: 0 };
   if (group === 'native') {
     r.first = !f.sleep[key]; f.sleep[key] ||= day;
     if (r.first) { f.honey += D.SLEEP_HONEY; r.honey = D.SLEEP_HONEY; r.p = pool(f)[f.found.length % pool(f).length]; addSeed(f, r.p); f.c.other++; }

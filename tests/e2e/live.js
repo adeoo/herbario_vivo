@@ -46,7 +46,20 @@ await step('a photo is recognised by itself and gives its card, seeds and stamp'
 await step('a photo of bark, and a plant without a card, work too', async () => {
   await photo({ results: [{ name: 'Tibouchina granulosa', score: 0.6 }, { name: 'Pleroma granulosum', score: 0.5 }], organ: 'bark', native: { native: true } });
   await page.waitForSelector('#go, .reveal'); if (await page.locator('#note').count()) await page.locator('#go').tap(); await page.waitForSelector('.reveal .stack'); await shot('bark');
-  await photo({ results: [{ name: 'Rosa chinensis', score: 0.7, common: 'Rosa' }], organ: 'flower', native: { native: false } }); await page.waitForSelector('.reveal .stack'); await shot('traveller');
+  await photo({ results: [{ name: 'Rosa chinensis', score: 0.7, common: 'Rosa' }], organ: 'flower', native: { native: false } }); await page.waitForSelector('.reveal .stack'); await shot('traveller'); assert.equal(db.sql("select name from forest_finds where plant_id = 'other'"), 'Rosa chinensis|Rosa'); assert.ok(!(await page.locator('.reveal').textContent()).includes('|'));
+  await go('#/album'); await page.waitForSelector('.otherrows'); assert.match(await page.locator('.otherrows').textContent(), /^Rosa$/);
+});
+await step('the phone slept behind the camera and the first location try failed: it asks again', async () => {
+  await page.evaluate(() => { const g = navigator.geolocation, real = g.getCurrentPosition.bind(g); let n = 0; g.getCurrentPosition = (ok, no, o) => (++n <= 2 ? setTimeout(() => no({ code: 3 }), 50) : real(ok, no, o)); });
+  answer = { results: [{ name: 'Eugenia uniflora', score: 0.8 }], organ: 'leaf', native: { native: true } };
+  await page.locator('.tabs a.find').tap(); await page.waitForSelector('#takebtn'); await page.evaluate(() => document.getElementById('takebtn').onclick()); await page.waitForTimeout(400);
+  await page.setInputFiles('#cam', 'tests/e2e/leaf.png'); await page.waitForSelector('.reveal .stack');
+  assert.equal(db.sql("select count(*) from forest_finds where plant_id = 'pitanga' and lat is not null"), '2');
+});
+await step('a plant found together: its Dupla card is open, with the picture you have now until its own is painted', async () => {
+  db.sql(`update forests set state = replace(state::text, '"k":"c"', '"k":"ct"')::json, version = version + 1`);
+  await page.waitForFunction(() => window.HV.S.forest.found.some(o => o.k === 'ct'), null, { timeout: 25000 }); await go('#/album/quaresmeira'); await page.waitForSelector('.bigcard.dupla:not(.shut)');
+  await page.locator('.bigcard.dupla').scrollIntoViewIfNeeded(); await shot('dupla'); assert.match(await page.locator('.bigcard.dupla img').first().getAttribute('src'), /quaresmeira-(broto|dupla)/);
 });
 await step('settings: name is saved online, no test tools', async () => {
   await go('#/settings'); await page.waitForSelector('#leave'); assert.equal(await page.locator('#tereset').count(), 0); await shot('settings');
