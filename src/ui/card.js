@@ -46,5 +46,5 @@ export function duplaCard(id) {
   return `<div class="bigcard dupla ${open ? '' : 'shut'}">
     <div class="hd"><h2>${esc(p.short)}</h2><span class="stage dupla">${icon('heart')} ${t('du_name')}</span></div>
     <div class="pic">${open ? plantScene(id, painted ? 'dupla' : LEVEL_CLASS[E.level(S.forest, id)]) : plantImg(id)}</div>
-    <p class="b" style="margin-top:8px">${t(painted ? 'du_open_p' : open ? 'du_ink_p' : 'du_shut_p')}</p></div>`;
+    <p class="b" style="margin-top:8px">${t(open ? 'du_open_p' : 'du_shut_p')}</p></div>`;
 }

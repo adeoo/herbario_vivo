@@ -40,8 +40,7 @@ export function render(main) {
       <label class="camera-box" for="cam" style="cursor:pointer">${f.thumb ? `<img src="${f.thumb}" alt="">` : `<span class="corners"></span><span class="big big-ic">${icon('camera')}</span>`}</label>
       <input id="cam" type="file" accept="image/*" capture="environment" hidden>
       <p class="center b" style="margin:10px 0">${t('find_take_p')}</p>
-      <label class="btn y" for="cam" id="takebtn">${icon('camera')} ${t('find_take')}</label>
-      <p class="muted center">${t('map_gps_note')}</p></div>`;
+      <label class="btn y" for="cam" id="takebtn">${icon('camera')} ${t('find_take')}</label></div>`;
     main.querySelector('#cam').onchange = async e => {
       const file = e.target.files?.[0];
       if (!file) return;

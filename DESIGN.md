@@ -40,6 +40,7 @@ These rules come from the standards most app teams follow: Apple's Human Interfa
 3. Every text exists in English and Portuguese, in the language files. No text written inside screen code.
 4. Notifications (toasts) are one short line, at most about 60 characters, and disappear after about 4 seconds.
 5. Error messages say what happened and what to do next, with no codes or technical words.
+- Stay inside the story. No text may mention unfinished work, missing pictures, how the game is built, or speak to its makers. If something is not ready, show a normal stand-in and say nothing (Adel, 23 Dec 2026).
 
 ## 6. Feedback and notifications
 1. Use a toast only to confirm something the player just did, or for a short error.
