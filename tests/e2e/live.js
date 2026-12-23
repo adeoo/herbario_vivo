@@ -47,7 +47,7 @@ await step('a photo of bark, and a plant without a card, work too', async () => 
   await photo({ results: [{ name: 'Tibouchina granulosa', score: 0.6 }, { name: 'Pleroma granulosum', score: 0.5 }], organ: 'bark', native: { native: true } });
   await page.waitForSelector('#go, .reveal'); if (await page.locator('#note').count()) await page.locator('#go').tap(); await page.waitForSelector('.reveal .stack'); await shot('bark');
   await photo({ results: [{ name: 'Rosa chinensis', score: 0.7, common: 'Rosa' }], organ: 'flower', native: { native: false } }); await page.waitForSelector('.reveal .stack'); await shot('traveller'); assert.equal(db.sql("select name from forest_finds where plant_id = 'other'"), 'Rosa chinensis|Rosa'); assert.ok(!(await page.locator('.reveal').textContent()).includes('|'));
-  await go('#/album'); await page.waitForSelector('.otherrows'); assert.match(await page.locator('.otherrows').textContent(), /^Rosa$/);
+  await go('#/album'); await page.locator('[data-tab="trees"]').tap(); await page.waitForSelector('.otherrows'); assert.match(await page.locator('.otherrows').textContent(), /^Rosa$/);
 });
 await step('the phone slept behind the camera and the first location try failed: it asks again', async () => {
   await page.evaluate(() => { const g = navigator.geolocation, real = g.getCurrentPosition.bind(g); let n = 0; g.getCurrentPosition = (ok, no, o) => (++n <= 2 ? setTimeout(() => no({ code: 3 }), 50) : real(ok, no, o)); });
