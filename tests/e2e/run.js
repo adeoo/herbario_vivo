@@ -129,7 +129,8 @@ await step('everything is still there after closing the game', async () => { con
 await step('map diary: small trees where they were found, and what is missing', async () => {
   await page.locator('a[href="#/map"]').tap(); await page.waitForSelector('.pin'); await page.waitForTimeout(file ? 1500 : 4000); await shot('map'); await noOverflow();
   assert.ok(await page.locator('.todo a').count() >= 3);
-  await page.locator('.pin').first().dispatchEvent('click'); await page.waitForSelector('#mbox #go'); await shot('map-tree'); await page.locator('#cl').tap();
+  await page.evaluate(() => window.__hvMap?.jumpTo({ zoom: 18 }));   // close enough for every tree to stand alone
+  await page.locator('.pin:not(.in):not(.many)').first().dispatchEvent('click'); await page.waitForSelector('#mbox #go'); await shot('map-tree'); await page.locator('#cl').tap();
 });
 await step('album, plant page and walking deck', async () => {
   await page.locator('a[href="#/album"]').tap(); await page.waitForSelector('.grid3'); await shot('album'); await page.evaluate(() => scrollTo(0, 9999)); await shot('album-travellers'); await noOverflow(); await page.locator('[data-plant="embauba"]').tap(); await page.waitForSelector('.bigcard'); await shot('plant-page'); await noOverflow();
