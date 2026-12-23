@@ -12,6 +12,7 @@ import { createLocalBackend } from './backend/local.js';
 import { loadArtManifest } from './art/index.js';
 import { esc, toast, errText, modalOpen } from './ui/dom.js';
 import { renderAuth } from './screens/auth.js';
+import { renderNewPassword } from './screens/password.js';
 import { renderTutorial } from './screens/tutorial.js';
 import * as MapScreen from './screens/map.js';
 import * as Album from './screens/album.js';
@@ -44,6 +45,7 @@ async function boot() {
   S.api = useLocal ? createLocalBackend() : createForestBackend();
   try { S.user = await S.api.init(); if (CONFIG.forestTest && useLocal) S.user = await startTest(); } catch (e) { console.error(e); S.user = null; }
   if (!S.user) return renderAuth(app, onSignedIn);
+  if (S.api.newPassword) return renderNewPassword(app, onSignedIn);
   await onSignedIn();
 }
 

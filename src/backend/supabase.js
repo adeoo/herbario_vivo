@@ -6,6 +6,8 @@ export function createSupabaseBackend(auth = {}) {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, ...auth }
   });
   let user = null;
+  // The link in the "Forgot password?" email opens the game with this in the address.
+  const link = new URLSearchParams(location.hash.slice(1));
   const ok = ({ data, error }) => { if (error) throw friendlyError(error); return data; };
 
   return {
@@ -14,6 +16,9 @@ export function createSupabaseBackend(auth = {}) {
     async init() {
       const { data } = await sb.auth.getSession();
       user = data.session?.user || null;
+      this.newPassword = !!user && link.get('type') === 'recovery';
+      if (!user && link.has('error_code')) this.signInTrouble = 'old_link';
+      if (link.has('error_code') || link.has('access_token')) history.replaceState(null, '', location.pathname + location.search);
       return user;
     },
     onAuth(cb) { sb.auth.onAuthStateChange((_e, s) => { user = s?.user || null; cb(user); }); },
@@ -49,6 +54,10 @@ export function createSupabaseBackend(auth = {}) {
     },
     async resetPassword(email) {
       ok(await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }));
+    },
+    async setPassword(password) {
+      const { error } = await sb.auth.updateUser({ password });
+      if (error && error.code !== 'same_password') throw friendlyError(error);   // typing the password you already have is fine
     },
     async signOut() { await sb.auth.signOut(); user = null; },
 

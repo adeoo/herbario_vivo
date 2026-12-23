@@ -1,6 +1,6 @@
 // Service worker: keeps the app shell offline and caches art as it is seen.
 // Bump VERSION on every release so phones pick up the new files.
-const VERSION = 'hv-2.4.0';
+const VERSION = 'hv-2.4.1';
 const SHELL = ['./', 'index.html', 'styles.css', 'manifest.webmanifest', 'vendor/supabase.js', 'icons/icon-192.png', 'art/plants/manifest.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('message', e => { if (e.data === 'skip') self.skipWaiting(); });

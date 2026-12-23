@@ -5,6 +5,7 @@ import { S, refresh, saveCache, dropCache, yourPartner, myName } from '../state.
 import { route, setDemo } from '../main.js';
 import { CONFIG } from '../config.js';
 import { resetTest } from '../forest/testmode.js';
+import { passwordSheet } from './password.js';
 import { partnerForm, bindPartnerForm, renderTutorial } from './tutorial.js';
 import { esc, confirmBox, toast, errText, info } from '../ui/dom.js';
 
@@ -18,6 +19,7 @@ export function render(main) {
         <button class="btn sm" id="inst">${icon('device-mobile')} ${t('set_install')}</button>
         <button class="btn sm" id="tut">${icon('graduation-cap')} ${t('set_tutorial')}</button>
         <button class="btn sm" id="about">${icon('info')} ${t('set_about')}</button>
+        ${CONFIG.forestTest || S.api.kind === 'local' ? '' : `<button class="btn sm" id="pw">${icon('lock')} ${t('set_password')}</button>`}
         ${CONFIG.forestTest && !CONFIG.sharedForest ? '' : `<button class="btn sm" id="out">${icon('sign-out')} ${t(solo ? 'auth_signin' : 'set_signout')}</button>`}
       </div>
       <p class="muted center" style="margin-top:8px">${CONFIG.forestTest ? '' : esc(S.user?.email || '') + ' · '}v${window.HV?.CONFIG.version || ''}</p>
@@ -51,6 +53,7 @@ export function render(main) {
       await refresh(['finds', 'pair']); saveCache(); toast(t('set_reset_done')); route();
     } catch (e) { toast(errText(e)); }
   };
+  main.querySelector('#pw')?.addEventListener('click', passwordSheet);
   const out = main.querySelector('#out');
   if (out) out.onclick = async () => {
     if (solo) return setDemo(false);   // the forest without an account stays on this phone

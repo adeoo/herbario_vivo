@@ -597,3 +597,5 @@ body.in-forest .toast { top: calc(var(--safe-t) + 124px); }
 /* a new card */
 .reveal .sticker { --w: min(62vw, 230px); margin: 4px auto 34px; animation: pop .7s cubic-bezier(.2, 1.6, .4, 1); }
 @media (prefers-reduced-motion: reduce) { .st-body, .turned .st-body, .sticker:not(.turned) .st-body { transition: none; } .reveal .sticker { animation: none; } }
+/* new password */
+.pwshow { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; } .pwshow input { width: 22px; height: 22px; accent-color: var(--dg); } #pwf { text-align: left; } #pwf [readonly] { background: transparent; border-color: transparent; padding-left: 0; }

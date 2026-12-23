@@ -9,7 +9,7 @@ const BUILD = globalThis.HV_BUILD || (globalThis.location?.hostname === 'adeoo.g
 
 export const CONFIG = {
   appName: 'Herbário Vivo',
-  version: '2.4.0' + (BUILD === 'live' ? '' : '-test'),
+  version: '2.4.1' + (BUILD === 'live' ? '' : '-test'),
   forestTest: BUILD !== 'live',
   sharedForest: BUILD !== 'test',
   supabaseUrl: 'https://utjgzmxnyxiqgmtzaeta.supabase.co',

@@ -7,7 +7,7 @@ import { createSupabaseBackend } from './supabase.js';
 const MINE = 'hv_foresttest_me_v1';   // name, language and tutorial of this version stay on this phone
 
 export function createForestBackend() {
-  const live = createSupabaseBackend(CONFIG.forestTest ? { flowType: 'pkce' } : {}), sb = live.client, liveProfile = live.getProfile, liveInit = live.init, photos = new Map();
+  const live = createSupabaseBackend(CONFIG.forestTest ? { flowType: 'pkce' } : {}), sb = live.client, liveProfile = live.getProfile, liveInit = live.init.bind(live), photos = new Map();
   const fail = code => { throw Object.assign(new Error(code), { code }); };
   const call = async (fn, args) => {
     const { data, error } = await sb.rpc(fn, args);
@@ -18,7 +18,6 @@ export function createForestBackend() {
   const mine = () => { try { return JSON.parse(localStorage.getItem(MINE + live.user.id)) || {}; } catch { return {}; } };
   const own = {
     // Coming back from Google the address holds ?code= (all good) or ?error=. Supabase uses the code by itself.
-    signInTrouble: null,
     async init() {
       const q = new URLSearchParams(location.search), back = q.has('code') || q.has('error'), user = await liveInit();
       if (back) {

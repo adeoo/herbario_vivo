@@ -15,9 +15,10 @@ let n = 0, page, answer;
 const shot = async t => { await page.waitForTimeout(400); await page.screenshot({ path: `${OUT}/${String(++n).padStart(2, '0')}-${t}.png` }); };
 const step = async (name, fn) => { try { await fn(); console.log('✔', name); } catch (e) { console.log('✘', name, '\n   ', e.message.split('\n').slice(0, 6).join('\n    ')); problems.push(name); await shot('FAIL'); } };
 
-async function phone(who) {
+const net = { on: true };
+async function phone(who, hash = '') {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 785 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', geolocation: { latitude: -23.5614, longitude: -46.6566 }, permissions: ['geolocation'] });
-  await ctx.route(/fonts\.|openfreemap/, r => r.abort()); await routeTo(db, ctx, { on: true }, []);
+  await ctx.route(/fonts\.|openfreemap/, r => r.abort()); await routeTo(db, ctx, net, []);
   await ctx.route(LIVE + '/functions/v1/identify', r => r.request().method() === 'OPTIONS' ? r.fallback() : r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: answer }));
   await ctx.addInitScript(([l, key, session]) => {
     window.HV_BUILD = 'live';
@@ -26,7 +27,7 @@ async function phone(who) {
   }, [lang, `sb-${new URL(LIVE).host.split('.')[0]}-auth-token`, who && JSON.stringify({ access_token: token(who), refresh_token: 'x', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: PLAYERS[who], email: who + '@example.com' } })]);
   const p = await ctx.newPage(); p.setDefaultTimeout(9000);
   p.on('pageerror', e => problems.push(e.message)); p.on('console', m => { if (/missing (text|icon)/.test(m.text())) problems.push(m.text()); });
-  await p.goto(`http://localhost:${PORT}/`); return p;
+  await p.goto(`http://localhost:${PORT}/${hash}`); return p;
 }
 const forest = () => page.evaluate(() => JSON.parse(JSON.stringify(window.HV.S.forest)));
 const go = h => page.evaluate(x => { location.hash = x; }, h);
@@ -83,6 +84,20 @@ await step('invite again and accept: both land in the same new forest', async ()
 });
 await step('a new player sees sign up, and can try it without an account', async () => {
   page = await phone(null); await page.waitForSelector('[data-m="signup"].on'); await shot('welcome'); assert.equal(await page.locator('#google').count(), 0); await page.locator('#demo').tap(); await page.waitForTimeout(1500); await shot('demo');
+});
+await step('the link from the "Forgot password?" email: type a new password, and you are in', async () => {
+  page = await phone(null, `#access_token=${token('bia')}&expires_in=3600&refresh_token=x&token_type=bearer&type=recovery`); await page.waitForSelector('#pwf'); await shot('new-password');
+  assert.equal(await page.inputValue('#pwf [name=username]'), 'bia@example.com'); assert.ok(!page.url().includes('access_token'));
+  await page.fill('#pwf [name=password]', '123'); await page.locator('#pwf [type=submit]').tap(); assert.notEqual(await page.textContent('#pwerr'), ''); assert.equal(net.password, undefined);
+  await page.fill('#pwf [name=password]', 'floresta1'); await page.locator('#pwf [type=submit]').tap(); await page.waitForSelector('.tabs'); assert.equal(net.password, 'floresta1');
+  await page.reload(); await page.waitForSelector('.tabs'); assert.equal(await page.locator('#pwf').count(), 0, 'asked once');
+});
+await step('settings: change the password without the old one', async () => {
+  await go('#/settings'); await page.locator('#pw').tap(); await page.locator('#pwshow').tap(); await page.fill('#pwf [name=password]', 'floresta2'); await shot('change-password'); await page.locator('#pwf [type=submit]').tap();
+  await page.waitForSelector('.toast'); await shot('settings-password'); assert.equal(net.password, 'floresta2'); assert.equal(await page.locator('#modal.on').count(), 0);
+});
+await step('an old link says so', async () => {
+  page = await phone(null, '#error=access_denied&error_code=otp_expired&error_description=x'); await page.waitForSelector('#forgot'); assert.notEqual(await page.textContent('#err'), ''); await shot('old-link');
 });
 
 await browser.close(); server.kill(); db.stop();
