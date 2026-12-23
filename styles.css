@@ -470,7 +470,8 @@ body { background: var(--cream); }
 .ghost { opacity: .5; } .ghost > path:first-child { fill: #ffffff66; stroke: #fff; stroke-width: 2.5; stroke-dasharray: 7 6; stroke-linejoin: round; } .ghost .wet { fill: #7fd0e0; }
 .tiles.ready .ghost { opacity: .85; } .tiles.ready .ghost > path:first-child { fill: #fff3c4b8; stroke: var(--icon-soft); stroke-width: 3; }
 .landtag { translate: -50% -50%; scale: var(--k, 1); width: 38px; height: 38px; border-radius: 50%; background: #fffaf0b3; display: grid; place-items: center; } .landtag .ic { width: 22px; height: 22px; }
-.landtag.ready { background: var(--paper); box-shadow: var(--sh); animation: bob 1.8s ease-in-out infinite; }
+/* no "bob" here: it would replace the translate that centres the tag, and push it sideways */
+.landtag.ready { background: var(--paper); box-shadow: var(--sh); }
 .cell { fill: #ffffffa0; stroke: #fff; stroke-width: 4; stroke-linejoin: round; } .cell.good { fill: #ffe58a; }
 .paw { translate: -50% -50%; width: 26px; } .paw .ic { width: 26px; height: 26px; display: block; }
 .fworld { border: 0; background: radial-gradient(circle at 50% 40%, var(--mist), var(--mist2)); }
