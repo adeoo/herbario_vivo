@@ -113,12 +113,43 @@ function addOverlays(ml, map, finds, rev, species) {
   for (const p of PARKS) add(ml, map, el(`<span class="parkt" role="img" aria-label="${esc(p.name)}">${parkTree()}</span>`, 'park', () => toast(p.name + ' · ' + t('map_park'))), p.lng, p.lat, 'bottom');
 
   // every real tree you found is a small painted tree, standing where it really is
-  S.trees.filter(p => p.lat != null).forEach((p, n) => {
+  const pins = S.trees.filter(p => p.lat != null).map((p, n) => {
     // who found it is shown by colour AND a letter/heart (never colour alone)
     const who = p.users.size > 1 ? 'both' : p.users.has(me()) ? 'me' : 'pa';
-    const badge = who === 'both' ? icon('heart') : esc(initial(who === 'me' ? myName() : partnerName() || '?'));
-    add(ml, map, el(`<span class="mtree">${treeLive(p.plant, 'florida', n)}</span><span class="pinwho ${who}">${badge}</span>`, 'pin tree', () => showPin(p)), p.lng, p.lat, 'bottom');
+    const pin = { p, crowd: [], badge: who === 'both' ? icon('heart') : esc(initial(who === 'me' ? myName() : partnerName() || '?')), who };
+    pin.node = el(`<span class="mtree">${treeLive(p.plant, 'florida', n)}</span><span class="pinwho"></span>`, 'pin tree', () => (pin.crowd.length > 1 ? openCrowd(ml, map, pin.crowd) : showPin(p)));
+    add(ml, map, pin.node, p.lng, p.lat, 'bottom');
+    return pin;
   });
+  const crowds = () => crowdTrees(map, pins);
+  crowds(); map.on('zoom', crowds);
+}
+
+// Trees that would cover each other become one tree with a number. It stands where one of them really is, so nothing moves.
+const CROWD = 44, CLOSE = 12;                             // pixels between two trees that can still both be tapped (CLOSE = from street level)
+function crowdTrees(map, pins) {
+  const zoom = Math.round(map.getZoom() * 4) / 4, scale = 512 * 2 ** zoom;   // a few steps on the way, not on every frame
+  if (pins.crowdZoom === zoom) return;
+  pins.crowdZoom = zoom;
+  const at = ({ p }) => { const s = Math.sin(p.lat * Math.PI / 180); return [scale * p.lng / 360, -scale * Math.log((1 + s) / (1 - s)) / (4 * Math.PI)]; };
+  const heads = [], gap = zoom >= 17 ? CLOSE : CROWD;
+  for (const pin of pins) {
+    const [x, y] = at(pin), head = heads.find(h => Math.hypot(h.x - x, h.y - y) < gap);
+    if (head) head.pin.crowd.push(pin); else { pin.crowd = [pin]; heads.push({ pin, x, y }); }
+    pin.node.classList.toggle('in', !!head);
+  }
+  for (const { pin } of heads) {
+    const n = pin.crowd.length, badge = pin.node.querySelector('.pinwho');
+    pin.node.classList.toggle('many', n > 1);
+    badge.className = 'pinwho ' + (n > 1 ? '' : pin.who); badge.innerHTML = n > 1 ? n : pin.badge;
+    if (n > 1) pin.node.setAttribute('aria-label', t('di_trees', n)); else pin.node.removeAttribute('aria-label');
+  }
+}
+// A tap on the number zooms in until the trees stand apart.
+function openCrowd(ml, map, crowd) {
+  const b = new ml.LngLatBounds(); for (const { p } of crowd) b.extend([p.lng, p.lat]);
+  if (map.getZoom() >= map.getMaxZoom() - 0.1) return showPin(crowd[0].p);   // side by side even from up close
+  map.fitBounds(b, { padding: 90, maxZoom: Math.min(map.getMaxZoom(), Math.max(map.getZoom() + 2, 17)), duration: 600 });
 }
 
 function addHere(ml, map) {

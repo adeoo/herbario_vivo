@@ -49,3 +49,16 @@ test('weekly stats and streak', () => {
   const w = weeklyStats(finds, now);
   assert.equal(w.streak, 3); assert.equal(w.thisWeek.total, 1); assert.equal(w.thisWeek.together, 1);
 });
+
+test('week: a plant found together counts once, plants without a card count too', () => {
+  const now = new Date(Date.UTC(2026, 11, 23, 15)), at = s => new Date(Date.UTC(2026, 11, 23, 10, 0, s)).toISOString();
+  const both = (plant, s, a = {}, c = {}) => [f(A, plant, -23.5324, -46.6492, { together: true, created_at: at(s), ...a }), f(C, plant, -23.5324, -46.6492, { together: true, created_at: at(s + 1), ...c })];
+  const jaca = { name: 'jacaranda', group: 'alien' };
+  const day = [...both('clusia', 0), ...both('pau-brasil', 200), ...both('other', 300, jaca, { ...jaca, lat: null, lng: null })];
+  const count = list => { const w = weeklyStats(list, now).thisWeek; return [w.total, w.together, w.apart]; };
+  assert.deepEqual(count(day), [3, 3, 0]);
+  assert.deepEqual(count([...day, f(A, 'pitanga', -23.5, -46.6, { created_at: at(900) }), f(C, 'pitanga', -23.5, -46.6, { created_at: at(5000) })]), [5, 3, 2], 'apart: one for each of you');
+  assert.deepEqual(count([...both('clusia', 0), ...both('clusia', 120, { lat: -23.54 }, { lat: -23.54 })]), [2, 2, 0], 'two trees of one plant');
+  const latin = { name: 'Tipuana tipu|Tipu tree', together: false }, latinPt = { name: 'Tipuana tipu|Tipuana', together: false };
+  assert.deepEqual(count(both('other', 0, latin, latinPt)), [1, 1, 0], 'no card, names in two languages');
+});

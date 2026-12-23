@@ -328,7 +328,8 @@ svg.ic [opacity] { fill: var(--icon-soft); opacity: 1; }
 .stars .ic.off { color: #b9b2a0; } .stars .ic.off [opacity] { fill: transparent; }
 .iconlink { min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; padding: 0; }
 /* map pins: colour + letter (you / partner) or heart (both) */
-.mk.pin { position: relative; width: 38px; height: 46px; }
+/* markers must stay position: absolute (from maplibre-gl.css), or each one pushes the next away from its place */
+.mk.pin { width: 38px; height: 46px; }
 .pinb { width: 34px; height: 34px; border: var(--b2); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: grid; place-items: center; box-shadow: var(--sh); }
 .pinb .ic { transform: rotate(45deg); width: 20px; height: 20px; }
 .pinb .ic [opacity] { fill: #fff; opacity: .7; }
@@ -456,7 +457,8 @@ body { background: var(--cream); }
 /* map */
 .mapwrap { border-radius: 26px; height: max(300px, calc(100svh - 338px)); background: #d3e8ae; }
 .mapwrap.real, .maploading { background: #d3e8ae; }
-.mk.pin.tree, .mtree { width: 66px; height: 66px; position: relative; } .mtree img { filter: none; }
+.mk.pin.tree, .mtree { width: 66px; height: 66px; } .mtree { position: relative; }
+.mk.pin.many .pinwho { background: var(--ink); color: #fff; } .mk.pin.in { display: none; } .mtree img { filter: none; }
 .mk .toy img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .parkt { display: block; width: 44px; height: 44px; padding: 4px; } .parkt img { width: 100%; height: 100%; }
 .pinwho { border: 2px solid #fff; min-width: 22px; height: 22px; line-height: 18px; border-radius: 11px; box-shadow: 0 1px 4px #0003; }

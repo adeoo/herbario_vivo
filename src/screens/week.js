@@ -25,8 +25,7 @@ export function bindWeek(f, then) {
 export async function render(main) {
   await loadForest();
   if (!main.isConnected) return;
-  const real = S.finds.filter(f => f.plant_id !== 'other');
-  const ws = weeklyStats(real);
+  const ws = weeklyStats(S.finds.filter(f => f.plant_id));
   const rev = revealedZones(S.finds.filter(f => f.plant_id)), explored = ZONES.filter(z => rev.has(z.id)).length;
   const max = Math.max(1, ...ws.keys.map(k => ws.per[k].total));
   main.innerHTML = `${header(t('week_title'), '', `<a class="iconbtn" id="gear" href="#/settings" aria-label="${t('wk_settings')}">${icon('gear-six')}</a>`)}
