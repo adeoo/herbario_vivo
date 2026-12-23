@@ -81,7 +81,10 @@ const equal = async () => { const pick = f => ({ t: f.trees.map(t => [t.p, t.x, 
 await step('both sign in with the account they already have', async () => {
   await ana.page.waitForSelector('#f'); await ana.shot('sign-in'); assert.equal(await ana.page.locator('[data-m]').count(), 0);
   await Promise.all([ana, bia].map(async p => { await p.page.fill('[name=email]', p.name + '@example.com'); await p.page.fill('[name=password]', 'secret1'); await p.page.locator('#go').tap(); await p.page.waitForSelector('.slides'); await p.page.locator('#skip').tap(); await p.page.waitForSelector('.seed'); }));
-  await equal(); assert.equal(db.sql('select count(*) from forests'), '1');
+  const f = await equal(); assert.equal(db.sql('select count(*) from forests'), '1'); assert.equal(f.bag['pitanga:c'], 1);
+  // more seeds, so there is enough to plant in this test
+  db.sql(`update forests set state = jsonb_set(state::jsonb, '{bag}', '{"pitanga:c":3,"ipe-amarelo:c":3,"quaresmeira:c":3,"jeriva:c":2}')::json, version = version + 1`);
+  await Promise.all([ana, bia].map(p => p.until(() => window.HV.S.forest.bag['pitanga:c'] === 3)));
 });
 await step('one plants, the other sees it without touching anything', async () => {
   await ana.seed('pitanga:c'); await ana.tap(0, 0); await bia.until(...trees(1)); await bia.page.waitForSelector('.tree'); await bia.shot('sees-partners-tree'); await equal();
@@ -115,7 +118,7 @@ await step('a real find: the finder sees the seeds, the partner gets the photo, 
   await bia.page.locator('a[href="#/album"]').tap(); await bia.until(() => window.HV.S.finds.length === 1 && window.HV.S.forest.bag['sibipiruna:c'] > 0); await bia.page.waitForTimeout(400); await bia.shot('album');
   // Bia finds the same tree a moment later: found together
   await bia.page.locator('.tabs a.find').tap(); await bia.page.setInputFiles('#cam', 'tests/e2e/leaf.png'); await bia.page.locator('[data-pick="sibipiruna"]').tap(); await bia.page.locator('#go').tap(); await bia.page.waitForSelector('.reveal .bigcard'); await bia.shot('find-together');
-  const f = await equal(); assert.ok(f.bag['sibipiruna:t'] >= 1); await ana.until(() => window.HV.S.finds.length === 2 && window.HV.S.finds.every(x => x.thumb));
+  const f = await equal(); assert.equal(f.bag['sibipiruna:t'], 2, 'one twin seed each'); assert.equal(f.bag['sibipiruna:c'], undefined); await ana.until(() => window.HV.S.finds.length === 2 && window.HV.S.finds.every(x => x.thumb));
 });
 await step('deck and week follow the partner', async () => {
   await Promise.all([ana, bia].map(p => p.page.evaluate(() => { location.hash = '#/album/sibipiruna'; }))); await ana.page.locator('#deck').tap(); await bia.until(() => window.HV.S.forest.deck.includes('sibipiruna')); await bia.page.waitForTimeout(300);

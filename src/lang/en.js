@@ -32,7 +32,7 @@ export default {
   tut_slides: [
     { t: 'The lost pages', p: 'A storm tore the Living Herbarium apart. Its pages flew all over the city, and its forest fell asleep. The Curupira, guardian of the woods, asks you two for help.' },
     { t: 'Find real plants', p: 'Take a photo of a plant on a walk. A native plant wakes up its card and gives you a seed.' },
-    { t: 'Alone, both or together', p: 'One photo, one seed.\nFound by one of you: a common seed.\nThen your partner finds the same tree: a strong seed that grows at once.\nFound together: a twin seed each, a different kind of tree.' },
+    { t: 'Alone, both or together', p: 'One photo, one seed.\nOne of you finds a tree: common.\nYour partner finds it later: strong, it grows at once.\nYou find it together: twins, a different kind of tree.' },
     { t: 'Plant your forest', p: 'You share one big forest. Plant any seed on any free tile. It grows overnight.' },
     { t: 'Animals move in', p: 'Each animal wants certain trees side by side. Once home, it leaves gifts. New animals keep arriving all year.' }
   ],

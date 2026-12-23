@@ -28,7 +28,7 @@ export default {
   tut_slides: [
     { t: 'As páginas perdidas', p: 'Uma tempestade rasgou o Herbário Vivo. As páginas voaram pela cidade, e a floresta dele adormeceu. O Curupira, guardião da mata, pede a ajuda de vocês dois.' },
     { t: 'Ache plantas de verdade', p: 'Fotografe uma planta no passeio. Uma planta nativa acorda a carta dela e dá uma semente.' },
-    { t: 'Só um, os dois ou juntos', p: 'Uma foto, uma semente.\nAchada por um de vocês: uma semente comum.\nDepois o outro acha a mesma árvore: uma semente forte, que cresce na hora.\nAchada juntos: uma semente gêmea para cada um, um tipo diferente de árvore.' },
+    { t: 'Só um, os dois ou juntos', p: 'Uma foto, uma semente.\nSó um achou: comum.\nO outro achou depois: forte, cresce na hora.\nAcharam juntos: gêmeas, um tipo diferente de árvore.' },
     { t: 'Plante sua floresta', p: 'Vocês dividem uma grande floresta. Plante qualquer semente em qualquer espaço livre. Ela cresce de um dia para o outro.' },
     { t: 'Os bichos chegam', p: 'Cada bicho quer certas árvores lado a lado. Quando se muda, deixa presentes. Bichos novos chegam o ano todo.' }
   ],

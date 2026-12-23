@@ -19,13 +19,15 @@ function makeServer() {
     }
   };
 }
+// a new forest with a few more seeds, so there is enough to plant
+const start = () => { const f = E.newForest(DAY); for (const k of Object.keys(f.bag)) f.bag[k] = 3; return f; };
 function phone(server, saved = {}) {
   const net = { on: true, loseAnswer: false }, lost = [], down = () => { throw Object.assign(new Error('offline'), { code: 'offline' }); };
   const api = {
     openForest: async (id, v) => (net.on ? server.open(id, v) : down()),
     saveForest: async o => { if (!net.on) down(); const r = clone(server.save(clone(o))); if (net.loseAnswer) { net.loseAnswer = false; down(); } return r; }
   };
-  const s = createSync({ api, store: { get: () => clone(saved.v ?? null), set: v => (saved.v = clone(v)) }, fresh: () => E.newForest(DAY), onChange: c => lost.push(...c.lost), wait: 1e6 });
+  const s = createSync({ api, store: { get: () => clone(saved.v ?? null), set: v => (saved.v = clone(v)) }, fresh: start, onChange: c => lost.push(...c.lost), wait: 1e6 });
   return { s, net, lost, saved, get f() { return s.forest; } };
 }
 async function two() { const server = makeServer(), a = phone(server), b = phone(server); await a.s.open(); await b.s.open(); return { server, a, b }; }

@@ -196,7 +196,7 @@ export async function render(main) {
   // More gifts than you can take: the best ones are already chosen, and you may change them.
   const giftSheet = () => {
     const all = E.offers(f); if (!all.length) return toast(t('fo_full')); if (all.length <= f.picks) return collect(all);
-    const on = new Set(E.bestGifts(f));
+    const on = new Set(E.bestGifts(f)); all.sort((a, b) => on.has(b) - on.has(a));   // the chosen one is in sight
     const show = () => {
       openModal(`<h2>${t('fo_choose_t')}</h2><p>${t('fo_choose_p')}</p><div class="giftgrid">${all.map((h, i) => `<button class="giftpick ${on.has(h) ? 'on' : ''}" data-g="${i}" aria-pressed="${on.has(h)}"><span class="an">${ANIMALS_ART[h.a]}</span><b>${animalName(h.a)}</b><small>${giftText(h.a)}</small>${icon(on.has(h) ? 'check-circle' : 'circle')}</button>`).join('')}</div>
         <div class="btns sticky"><button class="btn y" id="take" ${on.size ? '' : 'disabled'}>${t('fo_choose_n')}</button></div>`, { onClose: () => {} });
