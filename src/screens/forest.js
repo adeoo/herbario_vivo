@@ -9,8 +9,9 @@ import * as D from '../data/forest.js';
 import { FAMILY, FAMILY_ICON, BOOK, animalById } from '../data/forest.js';
 import * as E from '../forest/engine.js';
 import { loadForest, act, newSeed, askDay, isMorning, wakeUp, skipDay, look, isShared, partnersNews } from '../forest/store.js';
-import { airImg, treeImg, treeLive } from '../art/index.js';
-import { ANIMALS_ART, RIPPLE, SPOT, CURUPIRA } from '../art/animals.js';
+import { airImg, treeImg, treeLive, nooksOf } from '../art/index.js';
+import { ANIMALS_ART, SPOT, CURUPIRA } from '../art/animals.js';
+import { wildlife } from '../art/life.js';
 import { TW, TH, tilePos, tileAt, groundArt, cellArt, decorArt } from '../art/tiles.js';
 import { esc, openModal, closeModal, modalOpen, ask, toast, confetti } from '../ui/dom.js';
 import { weekBox, bindWeek } from './week.js';
@@ -70,30 +71,24 @@ export async function render(main) {
   // The water tile an animal swims in, next to its tree. The one closest to the viewer, so no tree hides it.
   const waterBy = tr => E.cellsOf(tr).flatMap(([x, y]) => E.DIRS.map(([a, b]) => [x + a, y + b])).filter(([x, y]) => E.isOpen(f, x, y) && ['flog', 'sea', 'water'].includes(E.terrain(x, y))).map(c => tilePos(...c)).sort((p, r) => r[1] - p[1])[0];
   // Trees are redrawn one by one, so pictures never blink.
-  const nodes = new Map();
+  const nodes = new Map(), life = wildlife(fw, q('things'), id => nodes.get('t' + id)?.el);
   const drawThings = () => {
-    const want = new Map();
+    const want = new Map(), animals = [];
     const calm = f.trees.length > CALM, homeOf = new Map(f.homes.map(h => [h.t, h]));
     for (const tr of f.trees) {
       const h = homeOf.get(tr.id), at = E.cellsOf(tr).map(c => tilePos(...c)), w = tr.big ? 150 : tr.grown ? 78 : 54;
       const cx = at.reduce((a, p) => a + p[0], 0) / at.length, low = Math.max(...at.map(p => p[1])), base = low + (tr.big ? 8 : 12);
       const badge = tr.k !== 'c' ? `<span class="kind ${tr.k}">${icon(KIND_ICON[tr.k])}</span>` : '';
       const badge2 = !h ? '' : h.gift ? `<span class="giftb">${icon('gift')}</span>` : E.isHome(h) ? '' : `<span class="giftb nights">${icon('moon')}${E.nightsLeft(h)}</span>`;
-      // Animals live inside the picture of their tree, except swimmers, who get the water tile next to it.
-      const inside = [];
-      const lives = (a, cls, extra) => {
-        const [place, size] = SPOT[a], wet = place === 'water' && waterBy(tr), spot = place === 'water' && !wet ? 'side' : place;
-        const c = `critter toyc at-${spot} ${cls}`, beat = `--k:${size};--d:${-((tr.id * 1.3) % 7)}s`, body = `<span class="cpic">${ANIMALS_ART[a]}</span>`;
-        if (!wet) return inside.push({ spot, html: `<span class="${c}" data-t="${tr.id}" style="${beat}">${body}${extra}</span>` });
-        const s = 50 * size;
-        want.set('a' + tr.id + a, { cls: c, id: tr.id, z: Math.round(wet[1] + 1), style: `left:${wet[0] - s / 2}px;top:${wet[1] + 4 - s}px;width:${s}px;height:${s}px;${beat}`, html: body + RIPPLE + extra });
-      };
-      if (h) lives(h.a, E.isHome(h) ? '' : 'trying', badge2);
-      if (f.guest?.t === tr.id) lives(f.guest.id, 'guest', '');
+      const kind = E.hasAnts(f, tr) && !tr.big ? 'embauba-ants' : tr.p, stage = tr.big ? 'ancestral' : tr.grown ? 'florida' : 'broto';
+      // The animals themselves are moved by src/art/life.js. Swimmers get the water tile next to their tree.
+      const lives = (a, more) => { const wet = SPOT[a][0] === 'water' && waterBy(tr); animals.push({ key: a + tr.id, a, tree: tr.id, badge: '', nooks: nooksOf(kind, stage), near: E.DIRS.map(([x, y]) => E.treeAt(f, tr.x + x, tr.y + y)).filter(o => o && o !== tr && o.grown && !o.big).map(o => ({ tree: o.id, nooks: nooksOf(o.p, 'florida') })), wet, ...more }); };
+      if (h) lives(h.a, { badge: badge2, shy: !E.isHome(h), gift: !!h.gift });
+      if (f.guest?.t === tr.id) lives(f.guest.id, { guest: true });
       want.set('t' + tr.id, {
         cls: `tree ${tr.big ? 'big' : ''} ${tr.grown ? '' : 'sprout'}`, id: tr.id, z: Math.round(low),
         style: `left:${cx - w / 2}px;top:${base - w * 0.88}px;width:${w}px;height:${w}px`,
-        html: treeLive(E.hasAnts(f, tr) && !tr.big ? 'embauba-ants' : tr.p, tr.big ? 'ancestral' : tr.grown ? 'florida' : 'broto', tr.id, { animals: inside, still: calm }).replace('loading="lazy"', '') + (tr.air ? `<span class="airp">${airImg(tr.air)}</span>` : '') + badge
+        html: treeLive(kind, stage, tr.id, { home: !!h || f.guest?.t === tr.id, still: calm }).replace('loading="lazy"', '') + (tr.air ? `<span class="airp">${airImg(tr.air)}</span>` : '') + badge
       });
     }
     for (const o of f.decor) { const [px, py] = tilePos(o.x, o.y); want.set(`d${o.x},${o.y}`, { cls: 'decor', z: Math.round(py), style: `left:${px - 30}px;top:${py - 40}px;width:60px;height:60px`, html: decorArt(o.id) }); }
@@ -115,6 +110,7 @@ export async function render(main) {
       if (w.giant) n.el.dataset.giant = w.giant;
       n.sig = sig;
     }
+    life.sync(animals, drawn);
   };
   let drawn = false;
   const drawCells = () => {
@@ -230,9 +226,11 @@ export async function render(main) {
     }
     const g = target.closest?.('[data-giant]');
     if (g) return giant(...g.dataset.giant.split(',').map(Number));
-    const an = target.closest?.('.critter'), home = an && f.homes.find(h => h.t === +an.dataset.t);
+    const an = target.closest?.('.critter'), home = an && f.homes.find(h => h.t === +an.dataset.t && h.a === an.dataset.a);
+    if (an) life.poke(an);   // it always answers a tap
     if (home?.gift) return E.offers(f).length > f.picks || E.seedCount(f) >= D.BASKET ? giftSheet() : collect([home]);
-    if (an) return treeSheet(f.trees.find(o => o.id === +an.dataset.t));
+    if (home && !E.isHome(home)) return treeSheet(f.trees.find(o => o.id === home.t));   // still trying the tree: honey can help
+    if (an) return;
     const el = target.closest?.('[data-t]');
     const tr = E.treeAt(f, x, y) || (el && f.trees.find(o => o.id === +el.dataset.t));
     if (tr) return treeSheet(tr);
@@ -348,7 +346,7 @@ export async function render(main) {
   const skip = () => { if (!modalOpen()) morning(skipDay()); };
   const wake = async () => { if (document.visibilityState !== 'visible') return; await askDay(); newDay(); };   // the app was left open overnight
   document.addEventListener('forest-next-day', skip); document.addEventListener('visibilitychange', wake);
-  cleanup = () => { document.removeEventListener('forest-next-day', skip); document.removeEventListener('forest-changed', changed); document.removeEventListener('visibilitychange', wake); cleanup = null; };
+  cleanup = () => { life.stop(); document.removeEventListener('forest-next-day', skip); document.removeEventListener('forest-changed', changed); document.removeEventListener('visibilitychange', wake); cleanup = null; };
 
   draw();
   cam ? clamp() : ((cam = { x: 0, y: 0, s: 1 }), middle());

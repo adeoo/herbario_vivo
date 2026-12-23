@@ -66,6 +66,14 @@ await step('next day: a letter, and the thrush moves in', async () => {
   await nextDay(); await page.waitForSelector('#modal.on .letterhead'); await shot('letter'); await page.locator('#mbox [data-k]').first().tap();
   await page.waitForSelector('#modal.on .animal-big'); await shot('new-animal'); await ok(); const f = await F(); assert.deepEqual(f.seen, ['sabia']); assert.equal(f.bag['jeriva:c'], 1);
 });
+await step('an animal answers a tap, and its tree still opens', async () => {
+  const c = page.locator('.critter[data-a="sabia"]'); assert.equal(await c.count(), 1); assert.ok(await page.locator('.nook.in-leaves .front').count(), 'leaves in front of the bird');
+  const moves = () => c.evaluate(e => e.getAnimations({ subtree: true }).filter(a => !(a instanceof CSSAnimation)).length);
+  await page.waitForFunction(() => document.querySelector('.critter[data-a="sabia"] .cmove').style.opacity === '');
+  await c.locator('.cmove').dispatchEvent('pointerdown', { pointerId: 8, clientX: 200, clientY: 300 }); await c.locator('.cmove').dispatchEvent('pointerup', { pointerId: 8, clientX: 200, clientY: 300 });
+  await page.waitForTimeout(80); assert.ok(await moves() > 0 || await page.locator('.bit.sign').count() > 0, 'it moves'); assert.equal(await page.locator('#modal.on').count(), 0); await shot('animal-tapped');
+  await tapSq(1, 0); await page.waitForSelector('#modal.on .sheetart'); await page.locator('#mbox [data-k]').last().tap();
+});
 await step('honey grows a sprout, and digging up gives the seed back', async () => {
   await seed('ipe-amarelo:c'); await tapSq(0, 3); await page.locator('.seed.on').tap(); await tapSq(0, 3); await shot('tree-sheet');
   const h = (await F()).honey; await page.locator('#mbox [data-k]').first().tap(); await page.waitForTimeout(200); await ok(); let f = await F(); assert.equal(f.honey, h - 1); assert.ok(f.trees.at(-1).grown);

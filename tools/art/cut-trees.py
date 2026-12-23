@@ -1,13 +1,15 @@
 """Turns painted toy trees (plain background, 1:1) into the little forest trees.
 
     python3 tools/art/cut-trees.py <folder with <plant>.webp files>
+    python3 tools/art/cut-trees.py --nooks      only looks for the nooks again, in the trees that are already there
 
 Needs: pip install numpy pillow scipy. For each plant it writes to art/trees/
   <plant>.webp        the whole tree, standing still (map, seed basket)
   <plant>-base.webp   the ground and the lower trunk
   <plant>-crown.webp  everything above; it sways around the point where both meet
 and updates art/trees/manifest.json: which tree each stage uses, and under "spots"
-  pivot = height of that meeting point, perch = where a bird's feet touch the crown, [from the left, from the top], all in %.
+  pivot = height of that meeting point, nooks = places in the crown where an animal can come out of the leaves
+  (and hide in them again), best one first, [from the left, from the top], all in %.
 """
 import json, sys
 from pathlib import Path
@@ -17,7 +19,8 @@ from scipy import ndimage as nd
 from cutout import cut, picture
 
 OUT = Path(__file__).resolve().parents[2] / 'art/trees'
-SIZE, STILL, FOOT, PERCH_X = 400, 192, .88, .69
+SIZE, STILL, FOOT = 400, 192, .88
+ANIMAL = .42   # size of an animal next to its tree (--s in styles.css)
 
 
 def without_rim(a, fig, shadow):
@@ -64,12 +67,28 @@ def tree(path):
     g = int(((ground - (y1 - s * FOOT)) / s) * 640 - .10 * 640)
     rows = np.arange(int(.38 * 640), g)
     neck = int(np.median(rows[wide[rows] <= wide[rows].min() * 1.12]))
-    # the perch: a full patch of leaves on the right shoulder, or else (palms) the heart of the crown
-    for x, half in ((PERCH_X, 60), (.5, 30)):
-        k = int(x * 640)
-        full = np.where((al[:, k - half:k + half].mean(1) > .9)[:int(.5 * 640)])[0]
-        if len(full): break
-    return sq, neck / 640, (x, full[0] / 640 if len(full) else .2)
+    return sq, neck / 640
+
+
+def nooks(crown):
+    """Where an animal can hide: a patch of leaves with no holes, as big as the animal when it ducks."""
+    al = np.asarray(crown.resize((100, 100)))[..., 3] > 150
+    Y, X = np.mgrid[0:100, 0:100] / 100
+    top = [np.argmax(c) / 100 if c.any() else 1 for c in al.T]
+    spots = []
+    for xi in range(20, 81, 2):
+        for yi in range(int(top[xi] * 100) + 2, 66, 2):
+            x, y = xi / 100, yi / 100
+            patch = ((X - x) / (.45 * ANIMAL)) ** 2 + ((Y - y - .34 * ANIMAL) / (.34 * ANIMAL)) ** 2 < 1
+            spots.append((al[patch].mean(), x, y))
+    good = [s for s in spots if s[0] > .97] or [max(spots)]
+    out = []
+    # two shoulders and the top, then two places lower down between the leaves
+    for x, deep in ((.68, .05), (.32, .05), (.5, .03), (.36, .22), (.63, .24)):
+        want = (x, top[int(x * 100)] + deep)
+        _, a, b = min(good, key=lambda s: abs(s[1] - want[0]) + abs(s[2] - want[1]))
+        if all(abs(a - p) + abs(b - q) > .15 for p, q in out): out.append((a, b))
+    return [[round(a * 100), round(b * 100)] for a, b in out]
 
 
 def ants(sq):
@@ -86,13 +105,20 @@ def ants(sq):
     return big.resize(sq.size, Image.LANCZOS)
 
 
+def save(mf, man):
+    mf.write_text(json.dumps(man, indent=1, ensure_ascii=False) + '\n')
+
+
 def main(folder):
     mf = OUT / 'manifest.json'
     man = json.loads(mf.read_text())
     spots = man.setdefault('spots', {})
+    if folder == '--nooks':
+        for name in spots: spots[name] = {'pivot': spots[name]['pivot'], 'nooks': nooks(Image.open(OUT / f'{name}-crown.webp'))}
+        return save(mf, man)
     todo = [(f.stem, *tree(f)) for f in sorted(Path(folder).glob('*.webp'))]
-    todo += [(n + '-ants', ants(sq), neck, perch) for n, sq, neck, perch in todo if n == 'embauba']
-    for name, sq, neck, perch in todo:
+    todo += [(n + '-ants', ants(sq), neck) for n, sq, neck in todo if n == 'embauba']
+    for name, sq, neck in todo:
         a = np.asarray(sq).astype(np.float32)
         y = (np.arange(640) / 640)[:, None]
         crown, base = a.copy(), a.copy()
@@ -103,9 +129,9 @@ def main(folder):
         sq.resize((STILL, STILL), Image.LANCZOS).save(OUT / f'{name}.webp', quality=88)
         for stage in ('florida',) if name.endswith('-ants') else ('florida', 'ancestral'):
             man[f'{name}-{stage}'] = name
-        spots[name] = {'pivot': round(neck * 100, 1), 'perch': [round(perch[0] * 100), round(float(perch[1]) * 100 + 4, 1)]}
+        spots[name] = {'pivot': round(neck * 100, 1), 'nooks': nooks(Image.fromarray(crown.astype(np.uint8), 'RGBA'))}
         print(name, spots[name])
-    mf.write_text(json.dumps(man, indent=1, ensure_ascii=False) + '\n')
+    save(mf, man)
 
 
 main(sys.argv[1])
