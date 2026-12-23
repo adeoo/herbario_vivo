@@ -7,13 +7,15 @@ Made for phones (Android Chrome, iPhone Safari). It can be added to the home scr
 - **Play:** https://adeoo.github.io/herbario_vivo/
 - **Try without an account:** https://adeoo.github.io/herbario_vivo/?demo (saved only on that phone)
 
-## Forest test version (this branch)
+## The forest
 
-This branch replaces the Clareira card game with a shared forest to plant in. It is a **test** (`forestTest: true` in `src/config.js`) and never changes the live site or the live game's tables.
+The same code runs everywhere; `src/config.js` looks at the address. On GitHub Pages it is the **live game** (accounts, one shared forest per pair, Pl@ntNet). Anywhere else, such as the test site, it is the **test version**: no account, saved only on that phone, with "Pretend walk" and "Next day". The test version never goes online, so trying things there can't change the real forest.
+
+**Publishing:** try it on the test branch, run the checks, raise `version` in `src/config.js` and `VERSION` in `sw.js`, then move `master` to it.
 
 - **Map** = diary: each real tree you found is a small tree standing where it was found.
 - **Seeds:** found by one = common; the same tree found by both = strong (grows at once); found together = twin (counts as fruit and flower tree). Twin seeds come only from finds together.
-- **Cards:** one per native plant. Different real trees raise it: Sprout, Bloom, Ancestral. Season stamps (leaf, flower, fruit) come from what Pl@ntNet sees in the photo; in the test you pick them by hand.
+- **Cards:** one per native plant. Different real trees raise it: Sprout, Bloom, Ancestral. Season stamps (leaf, flower, fruit) come from what Pl@ntNet sees in the photo; in the test version you pick them by hand.
 - **Plants without a card:** natives are "sleeping pages" (honey + a seed), foreign plants are "travellers" (travel points, only for decorations), unknown ones are "mystery pages".
 - **Forest:** endless land of hexagon tiles (pieces of 7) with rivers, ponds, rocks, logs, wildflowers and sea. Animals move in when the right trees touch, some only after a few nights, and leave one gift per kind each day (5 a day). Life opens new land; honey can open it early.
 - **A year of news:** animals hear about the forest in chapters, guests visit in their real months, and the Curupira sends letters and a small weekly wish.
@@ -31,13 +33,13 @@ This branch replaces the Clareira card game with a shared forest to plant in. It
 
 All numbers are in `src/data/forest.js`. After changing one, run the simulation: a pair that walks twice a week should meet all 24 animals in about 10 to 12 months. Rules: `src/forest/engine.js`. Screen: `src/screens/forest.js`. Test tools (pretend walk, next day): `src/forest/testmode.js`.
 
-- **One forest, two phones** (`sharedForest: true`): both partners sign in with their live account and share the forest, basket, honey, cards, deck and day. "Try it without an account" keeps a separate forest on that phone only.
-  - *Database:* `supabase/shared-forest.sql`, applied as migration `shared_forest`. Two closed tables (`forests`, `forest_finds`) that only the `forest_...` functions can reach. The live game's tables are only read, to know who your partner is.
+- **One forest, two phones** (live game): both partners sign in and share the forest, basket, honey, cards, deck and day. "Try it without an account" keeps a separate forest on that phone only.
+  - *Database:* `supabase/shared-forest.sql`, applied as migration `shared_forest`. Two closed tables (`forests`, `forest_finds`) that only the `forest_...` functions can reach. Accounts, names and partners stay in the older tables (`profiles`, `pairs`); the old `finds` and `clareira_runs` tables are no longer used.
   - *Changing the forest:* screens call `act('plant', ...)`, never the rules directly. A new kind of move is one line in `src/forest/moves.js`: name places (x, y), not tree numbers, and answer null when it is not possible.
   - *Both at once, or no internet:* `src/forest/sync.js` keeps this phone's unsent moves and plays them on top of the newest forest.
   - *Changing what a saved forest looks like:* raise `v` in `newForest` and convert older ones when they load. The database refuses saves from an older `v`.
   - *Continue with Google:* the button shows by itself once Google is switched on in Supabase (Authentication > Providers) and works only on addresses in Authentication > URL configuration > Redirect URLs. A new address for the game must be added there. The Google client's redirect URI is `https://utjgzmxnyxiqgmtzaeta.supabase.co/auth/v1/callback`. The client secret lives only in Supabase. Same verified email = same account.
-  - *Check it:* `npm test`, and `POSTGREST=/path/to/postgrest node tests/e2e/shared.js` (two phones on a practice database).
+  - *Check it:* `npm test`, and `POSTGREST=/path/to/postgrest node tests/e2e/shared.js` (two phones on a practice database) and `node tests/e2e/live.js` (the live game on the same practice database).
 - **Where it runs:** on its own test website (the Cloudflare Worker `herbario-vivo`, settings in `wrangler.jsonc`, rebuilt on every push to this branch). Never inside the live site.
 - **One-file copy:** `npm run onefile` writes `dist/forest-test.html`.
 

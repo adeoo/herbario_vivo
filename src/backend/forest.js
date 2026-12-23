@@ -1,13 +1,13 @@
 // Online backend of the shared forest (supabase/shared-forest.sql).
-// Signs in with the same account as the live game and only READS who you are and who your partner is.
-// Everything it writes goes to the forest's own tables, so the live game never notices this version.
+// Accounts, names and partners come from supabase.js; finds and the forest have their own tables.
+// In the two-phone tests ('shared' in src/config.js) accounts and partners are only read, never changed.
 import { CONFIG } from '../config.js';
 import { createSupabaseBackend } from './supabase.js';
 
 const MINE = 'hv_foresttest_me_v1';   // name, language and tutorial of this version stay on this phone
 
 export function createForestBackend() {
-  const live = createSupabaseBackend({ flowType: 'pkce' }), sb = live.client, liveProfile = live.getProfile, liveInit = live.init, photos = new Map();
+  const live = createSupabaseBackend(CONFIG.forestTest ? { flowType: 'pkce' } : {}), sb = live.client, liveProfile = live.getProfile, liveInit = live.init, photos = new Map();
   const fail = code => { throw Object.assign(new Error(code), { code }); };
   const call = async (fn, args) => {
     const { data, error } = await sb.rpc(fn, args);
@@ -38,13 +38,6 @@ export function createForestBackend() {
       const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } });
       if (error) fail('google');
     },
-    identify: undefined,                 // in the test you pick the plant from the list
-    signUp: undefined,                   // accounts and partners are made in the live game
-    async invite() { fail('pair_live'); },
-    async accept() { fail('pair_live'); },
-    async leave() { fail('pair_live'); },
-    async getProfile() { const p = await liveProfile(); return { ...p, tutorial_done: false, ...mine() }; },
-    async updateProfile(patch) { localStorage.setItem(MINE + live.user.id, JSON.stringify({ ...mine(), ...patch })); },
     async listRuns() { return []; },
     async saveRun() {},
 
@@ -62,5 +55,14 @@ export function createForestBackend() {
     saveForest: o => call('forest_save', { p_id: o.id, p_version: o.version, p_state: o.state, p_device: o.device, p_seq: o.seq }),
     restartForest: id => call('forest_restart', { p_id: id })
   };
-  return Object.assign(live, own);
+  const onlyInTests = {
+    identify: undefined,                 // in the test you pick the plant from the list
+    signUp: undefined,                   // accounts and partners are made in the live game
+    async invite() { fail('pair_live'); },
+    async accept() { fail('pair_live'); },
+    async leave() { fail('pair_live'); },
+    async getProfile() { const p = await liveProfile(); return { ...p, tutorial_done: false, ...mine() }; },
+    async updateProfile(patch) { localStorage.setItem(MINE + live.user.id, JSON.stringify({ ...mine(), ...patch })); }
+  };
+  return Object.assign(live, own, CONFIG.forestTest ? onlyInTests : { hasGoogle: undefined });   // no Google button in the live game for now
 }

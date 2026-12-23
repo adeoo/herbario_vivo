@@ -33,7 +33,7 @@ export function plantInfo(id) {
 }
 export const foundPlants = () => [...new Set(S.trees.map(o => o.plant))];
 
-const CK = CONFIG.forestTest ? 'hv_foresttest_cache_v2' : 'hv_cache_v1';
+const CK = CONFIG.forestTest ? 'hv_foresttest_cache_v2' : 'hv_cache_v2';
 export async function refresh(parts = ['pair', 'finds', 'runs']) {
   const jobs = [];
   if (parts.includes('profile')) jobs.push(S.api.getProfile().then(p => (S.profile = p)));
@@ -50,6 +50,7 @@ export async function refresh(parts = ['pair', 'finds', 'runs']) {
 export function saveCache() {
   try { localStorage.setItem(CK, JSON.stringify({ uid: me(), profile: S.profile, pairState: S.pairState, finds: S.finds.map(f => ({ ...f, thumb: null })), runs: S.runs })); } catch { /* full */ }
 }
+export const dropCache = () => localStorage.removeItem(CK);
 export function loadCache() {
   try {
     const c = JSON.parse(localStorage.getItem(CK));

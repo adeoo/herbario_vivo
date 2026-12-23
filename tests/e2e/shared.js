@@ -59,6 +59,7 @@ async function phone(name, view) {
   const net = { on: true }, seen = [], ctx = await browser.newContext({ viewport: view, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: lang === 'pt' ? 'pt-BR' : 'en-GB', geolocation: { latitude: -23.5614, longitude: -46.6566 }, permissions: ['geolocation'] });
   await ctx.route(/fonts\.|openfreemap/, r => r.abort()); await routeTo(db, ctx, net, seen);
   await ctx.addInitScript(l => { if (!localStorage.getItem('hv_lang')) localStorage.setItem('hv_lang', l); }, lang);
+  await ctx.addInitScript(() => { window.HV_BUILD = 'shared'; });
   const page = await ctx.newPage(); page.setDefaultTimeout(9000); let n = 0;
   page.on('pageerror', e => problems.push(`${name}: ${e.message}`));
   page.on('console', m => { if (m.type() === 'error' && process.env.VERBOSE) console.log('   ', name, m.text()); if (/missing (text|icon)/.test(m.text())) problems.push(m.text()); });

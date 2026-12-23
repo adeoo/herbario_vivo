@@ -7,7 +7,6 @@ import { icon } from './ui/icons.js';
 import { CONFIG } from './config.js';
 import { t, setLang, getLang } from './i18n.js';
 import { S, refresh, saveCache, loadCache, initial, myName, partnerName, yourPartner } from './state.js';
-import { createSupabaseBackend } from './backend/supabase.js';
 import { createForestBackend } from './backend/forest.js';
 import { createLocalBackend } from './backend/local.js';
 import { loadArtManifest } from './art/index.js';
@@ -41,8 +40,8 @@ async function boot() {
   setLang(getLang());
   app.innerHTML = `<div class="loading-screen"><div class="spinner"></div><p class="b">${t('loading')}</p></div>`;
   await loadArtManifest();
-  const useLocal = (CONFIG.forestTest && !CONFIG.sharedForest) || location.protocol === 'file:' || isDemo() || !window.supabase;
-  S.api = useLocal ? createLocalBackend() : CONFIG.forestTest ? createForestBackend() : createSupabaseBackend();
+  const useLocal = !CONFIG.sharedForest || location.protocol === 'file:' || isDemo() || !window.supabase;
+  S.api = useLocal ? createLocalBackend() : createForestBackend();
   try { S.user = await S.api.init(); if (CONFIG.forestTest && useLocal) S.user = await startTest(); } catch (e) { console.error(e); S.user = null; }
   if (!S.user) return renderAuth(app, onSignedIn);
   await onSignedIn();
@@ -61,7 +60,7 @@ export async function onSignedIn() {
   }
   if (S.profile?.lang && S.profile.lang !== getLang() && !localStorage.getItem('hv_lang')) setLang(S.profile.lang);
   if (!S.profile?.tutorial_done) return renderTutorial(app, async () => { await S.api.updateProfile({ tutorial_done: true }).catch(() => {}); S.profile.tutorial_done = true; saveCache(); location.hash = '#/forest'; route(); }, { skipPartner: CONFIG.forestTest });
-  if (!location.hash) location.hash = CONFIG.forestTest ? '#/forest' : '#/map';
+  if (!location.hash) location.hash = '#/forest';
   route();
 }
 

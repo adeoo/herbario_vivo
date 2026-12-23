@@ -1,5 +1,5 @@
 // Only for the test version: ready-made players, pretend walks and "next day".
-// Delete this file (and its uses in main.js / settings.js / find.js) when the forest goes live.
+// The live game never shows them (forestTest in src/config.js).
 import { icon } from '../ui/icons.js';
 import { t, L } from '../i18n.js';
 import { S, refresh, yourPartner } from '../state.js';

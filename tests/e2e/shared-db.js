@@ -30,6 +30,18 @@ export async function startDb() {
     alter default privileges in schema public grant all on functions to anon, authenticated, service_role;`);
   sql(fs.readFileSync('supabase/schema.sql', 'utf8'), true);
   sql(fs.readFileSync('supabase/shared-forest.sql', 'utf8'), true);
+  // the pair functions, copied from the online database (migration init_schema)
+  sql(`create function public.accept_invite(p_pair uuid) returns uuid language plpgsql security definer set search_path to 'public' as $$ declare r pairs; begin
+      select * into r from pairs where id = p_pair and status='pending'; if r.id is null then raise exception 'invite not found'; end if;
+      if r.invite_email <> lower(auth.jwt()->>'email') then raise exception 'invite is for another email'; end if;
+      update pairs set status='ended' where a = auth.uid() and status='pending'; update pairs set b = auth.uid(), status='active' where id = p_pair;
+      update finds set pair_id = p_pair where pair_id is null and user_id in (r.a, auth.uid()); return p_pair; end $$;
+    create function public.invite_partner(p_email text) returns uuid language plpgsql security definer set search_path to 'public' as $$ declare pid uuid; e text := lower(trim(p_email)); begin
+      if auth.uid() is null then raise exception 'not signed in'; end if; if e = lower(auth.jwt()->>'email') then raise exception 'cannot invite yourself'; end if;
+      if exists (select 1 from pairs where status='active' and (a=auth.uid() or b=auth.uid())) then raise exception 'already paired'; end if;
+      update pairs set status='ended' where a = auth.uid() and status='pending'; insert into pairs(a, invite_email) values (auth.uid(), e) returning id into pid; return pid; end $$;
+    create function public.leave_pair() returns void language plpgsql security definer set search_path to 'public' as $$ begin
+      update pairs set status='ended' where (a=auth.uid() or b=auth.uid()) and status <> 'ended'; end $$;`, true);
   sql(Object.entries(PLAYERS).map(([n, id]) => `insert into auth.users values ('${id}', '${n}@example.com', '{"name":"${n[0].toUpperCase() + n.slice(1)}"}');`).join('') +
     `insert into pairs(a, b, invite_email, status) values ('${PLAYERS.ana}', '${PLAYERS.bia}', 'bia@example.com', 'active');`);
   const rest = spawn(process.env.POSTGREST || 'postgrest', [], { stdio: 'ignore', env: { ...process.env, PGRST_DB_URI: uri, PGRST_DB_SCHEMAS: 'public', PGRST_DB_ANON_ROLE: 'anon', PGRST_JWT_SECRET: SECRET, PGRST_SERVER_PORT: String(api), PGRST_SERVER_HOST: '127.0.0.1' } });

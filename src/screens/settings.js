@@ -1,7 +1,7 @@
 // Settings: name, language, partner, help, and the things that can't be undone at the bottom.
 import { icon } from '../ui/icons.js';
 import { t, getLang, setLang } from '../i18n.js';
-import { S, refresh, saveCache, yourPartner, myName } from '../state.js';
+import { S, refresh, saveCache, dropCache, yourPartner, myName } from '../state.js';
 import { route, setDemo } from '../main.js';
 import { CONFIG } from '../config.js';
 import { resetTest } from '../forest/testmode.js';
@@ -56,7 +56,7 @@ export function render(main) {
     if (solo) return setDemo(false);   // the forest without an account stays on this phone
     const demo = S.api.kind === 'local';
     await S.api.signOut();
-    localStorage.removeItem('hv_cache_v1');
+    dropCache();
     if (demo) setDemo(false); else location.reload();
   };
 }
