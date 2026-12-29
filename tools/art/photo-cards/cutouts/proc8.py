@@ -30,6 +30,12 @@ GR=['1c4a28','2c8438','64c04c','b4e46a','f4fac0'];MP=['7a0c5c','c81e8c','f04cb4'
 GJ=['12402c','1f7044','4aa84c','9ed85c','eef8b0'];OJ=['a84a08','e8820c','ffb01e','ffd44a','fff2b0'];WJ=['3a3230','75675e','aa9c8c','d8ccb8','f8f0e0']
 GG=['0e3c30','147048','30a858','88dc6c','e4f8b8'];WG=['3c2418','84583a','c49a70','eed0a4','fff4dc']
 kw=dict(k1=.3,k2=.7,ik=.6,bark=.5,bk=.6,wr=(-.15,1.0))
+GI=['2a5a1c','4f9430','8cc63f','c8e860','f4f8b4'];YI=['a85a06','e8940c','ffb81c','ffd84a','fff2a8'];WI=['32261e','6a5444','a48a70','d8c2a2','f8ecd4']
+GP=['1e4634','4a8a52','8cc070','c8e492','f6f8d0'];WP=['4a4630','7e7852','aaa67c','ebe5c6','fffbea']
+GB=['163c26','2a6c38','5ca63e','a8d85a','eef6b0'];PB=['9c1454','e03080','ff60a6','ff9ecb','ffe0ee'];WB=['30382a','66724e','9eaa7c','d2d8ae','f4f6de']
+GA=['16402c','2c7440','66a83c','aed456','eef4b0'];RA=['6e0f14','b81e1e','e8402c','ff8a5c','ffd0a8'];OA=['8a2410','d8501c','f58a30','ffb860','ffe4b0'];WA=['3a1f1a','7a4636','b57a58','e2b48c','fbe8cc']
+GM=['12402e','22704a','4ca060','9cd07c','e8f4b8'];VM=['5a1a8a','a83cc8','ea78d0','ffc4e8','ffffff'];WM=['3a2a30','745860','a88e8e','d8c4bc','f8ece4']
+def lift(n,q): return None
 Q={
 'si0':lambda:TF('si0','sibipiruna-0',620,GS,WS,.34,.3,**kw),
 'si1':lambda:TF('si1','sibipiruna-1',1080,GS,WS,.3,.45,YS,.45,**kw),
@@ -54,5 +60,15 @@ Q={
 'gu3d':lambda:flower('gu3d','guaimbe-3b',900,1.35,1.35),
 'gu0':lambda:TF('gu0','guaimbe-0',860,GG,WG,.34,.25,**kw),
 'gu1':lambda:TF('gu1','guaimbe-1',1120,GG,WG,.28,.35,**kw),
-'gu2':lambda:TF('gu2','guaimbe-2',1430,GG,WG,.28,.35,**kw)}
+'gu2':lambda:TF('gu2','guaimbe-2',1430,GG,WG,.28,.35,**kw),
+'ia0':lambda:TF('ia0','ipe-amarelo-0',760,GI,WI,.34,.3,**kw),'ia1':lambda:TF('ia1','ipe-amarelo-1',1150,GI,WI,.3,.45,YI,.4,**kw),'ia2':lambda:TF('ia2','ipe-amarelo-2',1400,GI,WI,.3,.4,YI,.4,**kw),
+'ia3a':lambda:bloom('ia3a','ipe-amarelo-3a',1000,['b06406','ee9a0e','ffbe1e','ffd848','fff0a0'],.14),'ia3b':lambda:bloom('ia3d','ipe-amarelo-3b',1150,['b06406','ee9a0e','ffbe1e','ffd848','fff0a0'],.14),
+'pf0':lambda:TF('pf0','pau-ferro-0',820,GP,WP,.3,.35,YS,.45,**kw),'pf1':lambda:TF('pf1','pau-ferro-1',1150,GP,WP,.3,.45,YS,.45,**kw),'pf2':lambda:TF('pf2','pau-ferro-2',1440,GP,WP,.3,.4,YS,.45,**kw),
+'pf3a':lambda:flower('pf3a','pau-ferro-3a',1050,.7,1.35),'pf3b':lambda:flower('pf3b','pau-ferro-3b',1050,.85,1.1),
+'pa0':lambda:TF('pa0','paineira-0',620,GB,WB,.34,.3,**kw),'pa1':lambda:TF('pa1','paineira-1',1150,GB,WB,.3,.45,PB,.35,**kw),'pa2':lambda:TF('pa2','paineira-2',1430,GB,WB,.3,.4,PB,.35,**kw),
+'pa3a':lambda:flower('pa3a','paineira-3a',1100,.75,1.25),'pa3b':lambda:flower('pa3b','paineira-3b',1000,.8,1.2),
+'ar0':lambda:TF('ar0','aroeira-0',900,GA,WA,.34,.3,OA,.4,**kw),'ar1':lambda:TF('ar1','aroeira-1',1130,GA,WA,.3,.45,RA,.4,**kw),'ar2':lambda:TF('ar2','aroeira-2',1440,GA,WA,.3,.4,RA,.4,**kw),
+'ar3a':lambda:flower('ar3a','aroeira-3a',980,.8,1.15),'ar3b':lambda:flower('ar3b','aroeira-3b',760,.8,1.15),
+'ma0':lambda:TF('ma0','manaca-0',860,GM,WM,.34,.35,VM,.35,**kw),'ma1':lambda:TF('ma1','manaca-1',1130,GM,WM,.3,.45,VM,.35,**kw),'ma2':lambda:TF('ma2','manaca-2',1420,GM,WM,.3,.4,VM,.35,**kw),
+'ma3a':lambda:flower('ma3a','manaca-3a',1250,.85,1.2),'ma3b':lambda:flower('ma3b','manaca-3b',860,.8,1.3)}
 if __name__=='__main__':Q[sys.argv[1]]()
