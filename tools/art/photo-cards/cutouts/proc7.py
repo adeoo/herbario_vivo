@@ -1,7 +1,7 @@
 # proc7.py <key> : batch 1, photo cut-out -> sticker picture in k/
 import sys
 _s=open('proc6.py').read().split("J[sys.argv[1]]()")[0].replace("SH={'ian3':'ian3shade.png','pan3':'pan3shade.png'}.get(sys.argv[1])","SH=None");exec(_s)
-GC=['123f3a','1c7552','4fb257','a8de6c','f0fac4'];GD=['23402a','47792f','8aba3a','cde468','f9f9c8'];GP=['14402e','237a3c','58b13a','b2dc50','f6f3a8'];WC=['3a2320','70493a','a87c5c','d9b48c','f8e4c2'];WD=['4a2a1e','94603f','d39c70','f3cfa6','fff2de'];CRM=['cf9a3a','ffe183','fff4c0','fffdee','ffffff']
+GC=['123f3a','1c7552','4fb257','a8de6c','f0fac4'];GD=['23402a','47792f','8aba3a','cde468','f9f9c8'];GP=['14402e','237a3c','58b13a','b2dc50','f6f3a8'];WC=['3a2320','70493a','a87c5c','d9b48c','f8e4c2'];WD=['4a2a1e','94603f','d39c70','f3cfa6','fff2de'];CRM=['c79a62','f2dfb0','fff8e2','ffffff','ffffff']
 def T(n,o,W,pal,wood,wpal,keep,ev,sh=False,**k):
   global SH;SH='b1/'+n+'shade.png' if sh else None;treat3('b1/'+n+'cut.png',W,pal,'k/'+o+'.png',wf('b1/'+n) if wood=='map' else wood,wpal,keep,ev,**k)
 def flower(n,o,W,gam=.75,sat=1.15,lift=1.0,ink=.25,sc=2):

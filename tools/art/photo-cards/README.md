@@ -3,10 +3,17 @@
 How the cards made from real photos are built. The heavy files (cut-out pictures, fonts) are in the project folder, `plant-game/photo-cards/pipeline/`; copy `k/*.png` and `k/fonts` next to these files first.
 
 1. **Photo**: pick from the list of copyright-free photos (`cc0-photos-all-plants.tsv` in the project folder). `cutouts/cs.py` makes contact sheets.
-2. **Cut out**: `cutouts/masks.py` (BiRefNet) for clear subjects; `cut6.py` to `cut10.py` for trees that need help by hand.
+2. **Cut out**: `cutouts/masks.py` (BiRefNet) for clear subjects; `cut6.py` to `cut11.py` for trees that need help by hand.
 3. **Sticker look**: `cutouts/proc6.py`, `proc7.py`, `proc8.py` (colours, outlines).
 4. **Scene**: `plants.js`, `plants2.js`, `plants3.js`, `plants4.js`, with the drawing tools of `lib.js`. `node render.js preview <plant>` shows it, `node render.js game <plant>` writes the two layers.
 5. **Into the game**: `python3 tools/art/add-photo-cards.py <folder>`.
+
+## Art check before a card is finished
+- **Place**: the background is somewhere the plant really grows in Brazil (look it up; a cactus desert for an Atlantic Forest tree was wrong).
+- **Tree**: one full round crown that joins the trunk, no copied or mirrored parts, a straight believable trunk, no flat or boxy top.
+- **Bloom** really shows the plant's flowers, in their real colour; flowers and fruit are photos, not drawings.
+- **Steps**: Ancestral is clearly bigger than Bloom; the light is even over the whole crown.
+- **Series**: no two plants share a scene, and the thumbnail is readable.
 
 Rules for how a card must look: `DESIGN.md`, section 12.
 
