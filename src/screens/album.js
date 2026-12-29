@@ -83,9 +83,9 @@ function detail(main, id, kind) {
   const myFinds = S.finds.filter(q => q.plant_id === id).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   const photos = myFinds.filter(q => q.thumb), goal = E.levelGoal(f, id), page = f.pages[id] || { st: {}, rings: 0 };
   const LV = ['broto', 'florida', 'ancestral'], now = LV[l - 1], shown = [...LV.filter(k => hasSticker(id, k)), 'dupla'];   // every sticker you earned, then the Dupla or its empty place
-  const top = `<header class="top"><a class="iconbtn" href="#/album" aria-label="${t('back')}">${icon('caret-left')}</a><h1 class="sr">${found ? esc(L(p.name)) : t('card_unknown')}</h1></header>`;
+  const top = `<header class="top"><a class="iconbtn" href="#/album" aria-label="${t('back')}">${icon('caret-left')}</a><h1 class="sr">${esc(L(p.name))}</h1></header>`;
   if (!found) {
-    main.innerHTML = `${top}<div class="plantpage"><div class="shelf one"><div>${bigCard(id)}</div></div><section class="lead"><h2>${t('card_unknown')}</h2><p>${t('card_unknown_p')} ${esc(L(p.hint))}</p></section><section>${year(p)}</section></div>`;
+    main.innerHTML = `${top}<div class="plantpage"><div class="shelf one"><div>${bigCard(id)}</div></div><section class="lead"><h2>${esc(p.short)}</h2>${L(p.name) === p.short ? '' : `<p class="b">${esc(L(p.name))}</p>`}<p>${t('card_unknown')}. ${t('card_unknown_p')} ${esc(L(p.hint))}</p></section><section>${year(p)}</section></div>`;
     return;
   }
   main.innerHTML = `${top}<div class="plantpage">

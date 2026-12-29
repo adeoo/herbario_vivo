@@ -21,19 +21,19 @@ const levelOf = id => (S.forest ? E.level(S.forest, id) : plantInfo(id).kind ? 1
 const edge = pic => `<span class="st-shade"></span><span class="st-edge"><span class="st-pic">${pic}<i class="st-light"></i></span></span>`;
 
 const inDeck = id => (S.forest?.deck.includes(id) ? `<span class="indeck">${icon('cards', { label: t('al_deck') })}</span>` : '');
-const place = (id, cls, inner, name, word = '', page = '') => `<a class="spot ${cls}" href="#/album/${id}${page}" data-plant="${id}"${name ? '' : ` aria-label="${t('card_unknown')}"`}>${inner}${name ? `<b>${esc(name)}</b>` : ''}${word ? `<small>${word}</small>` : ''}</a>`;
+const place = (id, cls, inner, name, word = '', page = '') => `<a class="spot ${cls}" href="#/album/${id}${page}" data-plant="${id}"${/\bnone\b/.test(cls) ? ` aria-label="${esc(name)}, ${t('card_unknown')}"` : ''}>${inner}<b>${esc(name)}</b>${word ? `<small>${word}</small>` : ''}</a>`;
 const mini = (id, cls) => `<span class="sticker mini ${cls} ${isPhoto(id, cls)}">${artOf(id, cls)}</span>`;
 
 // The sticker of a plant at the level it has now (map).
 export function tile(id) {
   const l = levelOf(id), cls = LEVEL_CLASS[l];
-  return l ? place(id, cls, mini(id, cls), plantById[id].short, levelName(l)) : place(id, 'none', `<span class="st-empty">${plantImg(id)}</span>`, '???');
+  return l ? place(id, cls, mini(id, cls), plantById[id].short, levelName(l)) : place(id, 'none', `<span class="st-empty">${plantImg(id)}</span>`, plantById[id].short);
 }
 
-// Trees page of the album: the tree itself, or its shadow.
+// Trees page of the album: the tree itself, or its shadow. The name is always there, so you know what to look for.
 export function treeTile(id) {
   const l = levelOf(id);
-  return place(id, 'tree ' + (l ? LEVEL_CLASS[l] : 'none'), plantImg(id) + (l ? inDeck(id) : ''), l ? plantById[id].short : '???', l ? levelName(l) : '');
+  return place(id, 'tree ' + (l ? LEVEL_CLASS[l] : 'none'), plantImg(id) + (l ? inDeck(id) : ''), plantById[id].short, l ? levelName(l) : '');
 }
 
 // Sticker book. A sticker you earned stays in the book when the plant grows. Rare plants start at Bloom, so they have no Sprout.
@@ -50,8 +50,8 @@ function artOf(id, kind, corner = '') {
   return layers ? `${layers[0]}<i class="st-light"></i>${corner}${layers[1]}` : edge(plantScene(id, k)) + corner;
 }
 export function bookSpot(id, kind, n) {
-  const name = levelOf(id) ? plantById[id].short : '';
-  // an empty place shows only its number, so it gives nothing away
+  const name = plantById[id].short;
+  // an empty place shows its number and the plant's name, so you know what to look for, but never the picture
   return hasSticker(id, kind) ? place(id, kind, mini(id, kind), name, '', '/' + kind) : place(id, 'none', `<span class="st-empty"><i>${n}</i></span>`, name, '', '/' + kind);
 }
 
