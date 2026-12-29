@@ -6,7 +6,7 @@ import { FAMILY, FREQ, isRare } from '../data/forest.js';
 import { ZONES } from '../data/zones.js';
 import { S, plantInfo } from '../state.js';
 import * as E from '../forest/engine.js';
-import { hasScene, plantImg, plantScene } from '../art/index.js';
+import { hasScene, photoCard, plantImg, plantScene } from '../art/index.js';
 import { esc } from './dom.js';
 
 export const zoneName = id => ZONES.find(z => z.id === id)?.name || (id === 'fora' ? (getLang() === 'pt' ? 'Fora de SP' : 'Outside SP') : '');
@@ -22,7 +22,7 @@ const edge = pic => `<span class="st-shade"></span><span class="st-edge"><span c
 
 const inDeck = id => (S.forest?.deck.includes(id) ? `<span class="indeck">${icon('cards', { label: t('al_deck') })}</span>` : '');
 const place = (id, cls, inner, name, word = '', page = '') => `<a class="spot ${cls}" href="#/album/${id}${page}" data-plant="${id}"${name ? '' : ` aria-label="${t('card_unknown')}"`}>${inner}${name ? `<b>${esc(name)}</b>` : ''}${word ? `<small>${word}</small>` : ''}</a>`;
-const mini = (id, cls) => `<span class="sticker mini ${cls}">${edge(artOf(id, cls))}</span>`;
+const mini = (id, cls) => `<span class="sticker mini ${cls} ${isPhoto(id, cls)}">${artOf(id, cls)}</span>`;
 
 // The sticker of a plant at the level it has now (map).
 export function tile(id) {
@@ -42,7 +42,13 @@ export const kindName = kind => (kind === 'dupla' ? t('du_name') : levelName(LEV
 export const hasKind = (id, kind) => kind !== 'broto' || !isRare(id);   // does this sticker exist?
 export const hasSticker = (id, kind) => hasKind(id, kind) && (kind === 'dupla' ? E.hasDupla(S.forest, id) : levelOf(id) >= LEVEL_CLASS.indexOf(kind));
 // A Dupla that is not painted yet shows the picture of the card you have now, so nothing is given away.
-const artOf = (id, kind) => plantScene(id, kind === 'dupla' && !hasScene(id, 'dupla') ? LEVEL_CLASS[levelOf(id)] : kind);
+const artKind = (id, kind) => (kind === 'dupla' && !hasScene(id, 'dupla') ? LEVEL_CLASS[levelOf(id)] : kind);
+const isPhoto = (id, kind) => (photoCard(id, artKind(id, kind)) ? 'photo' : '');
+// A photo card brings its own edge, and its tree comes out of the card: the light and the peeling corner go between its two layers.
+function artOf(id, kind, corner = '') {
+  const k = artKind(id, kind), layers = photoCard(id, k);
+  return layers ? `${layers[0]}<i class="st-light"></i>${corner}${layers[1]}` : edge(plantScene(id, k)) + corner;
+}
 export function bookSpot(id, kind, n) {
   const name = levelOf(id) ? plantById[id].short : '';
   // an empty place shows only its number, so it gives nothing away
@@ -57,8 +63,8 @@ const emptySpot = (id, name) => `<div class="sticker empty"><div class="st-empty
 // One big sticker, or its empty place. back = what is written behind it; without it the sticker does not turn over.
 export function sticker(id, kind, back = '') {
   if (!hasSticker(id, kind)) return emptySpot(id, kindName(kind));
-  return `<div class="sticker ${kind} ${back ? 'turns' : ''}"><div class="st-body">
-    <div class="st-front">${edge(artOf(id, kind))}${back ? peel('al_turn') : ''}<p class="st-name"><b>${esc(plantById[id].short)}</b><span>${kindName(kind)}</span></p></div>
+  return `<div class="sticker ${kind} ${isPhoto(id, kind)} ${back ? 'turns' : ''}"><div class="st-body">
+    <div class="st-front">${artOf(id, kind, back ? peel('al_turn') : '')}<p class="st-name" style="--n:${plantById[id].short.length}"><b>${esc(plantById[id].short)}</b><span>${kindName(kind)}</span></p></div>
     ${back ? `<div class="st-back" inert>${peel('al_turn_back')}${back}</div>` : ''}</div></div>`;
 }
 

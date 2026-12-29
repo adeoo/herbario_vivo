@@ -88,3 +88,12 @@ The album is a book and every card is a sticker in it. References: Panini albums
 5. A peeling corner means "this turns over", and it is a real button.
 6. An earned sticker stays in the book when the plant grows. Rare plants start at Bloom, so they have no Sprout place.
 7. Two tabs: Stickers (all of them: Sprout, Bloom, Dupla, Ancestral) and Trees (what you found, sets, plants without a card).
+
+### Photo cards (approved by Adel, 29 Dec 2026)
+The cards are being replaced, in batches, by cards made from real copyright-free photos. The forest trees do not change.
+1. The plant is a real photo (the photo itself must be CC0), cut out, with brown outlines and stronger colours. The place around it is drawn. No AI painting.
+2. Same plant, same colours on every level. Sprout stays inside the card, Bloom comes out of it, Ancestral towers over it on a shiny background, Dupla is a real pair seen up close.
+3. Every plant has its own place, weather and time of day. No scene comes back on another plant, and a sun is not the default.
+4. Before a card goes in: full crown, nothing cut off, no holes or loose bits, a trunk that joins the crown and has a believable size, readable at album size.
+5. Never describe or show the Dupla of a new plant to Adel before it is earned, and show only one or two samples of a batch.
+

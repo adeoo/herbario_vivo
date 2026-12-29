@@ -19,7 +19,14 @@ export async function loadArtManifest() {
     if (r.ok) trees = await r.json();
   } catch { /* the plant pictures are used instead */ }
 }
-export const hasScene = (id, stage) => !!manifest[`${id}-${stage}-scene`];
+export const hasScene = (id, stage) => !!(manifest[`${id}-${stage}-scene`] || manifest[`${id}-${stage}-back`]);
+
+// A card made from a real photo has two layers: the card with its scene, and what comes out of the card.
+export function photoCard(id, stage) {
+  if (stage === 'ancestral' && !hasScene(id, stage)) stage = 'florida';   // the Bloom picture stands in
+  const back = manifest[`${id}-${stage}-back`], top = manifest[`${id}-${stage}-top`];
+  return back && top ? [back, top].map((f, i) => `<img class="${i ? 'st-top' : 'st-card'}" src="${src(f)}" alt="" loading="lazy" draggable="false">`) : null;
+}
 
 export const plantFile = (id, stage = 'florida') => { const file = manifest[`${id}-${stage}`], toy = trees[`${id}-${stage}`]; return file ? src(file) : toy ? treeSrc(toy + '.webp') : ''; };
 
