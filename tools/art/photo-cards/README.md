@@ -3,9 +3,9 @@
 How the cards made from real photos are built. The heavy files (cut-out pictures, fonts) are in the project folder, `plant-game/photo-cards/pipeline/`; copy `k/*.png` and `k/fonts` next to these files first.
 
 1. **Photo**: pick from the list of copyright-free photos (`cc0-photos-all-plants.tsv` in the project folder). `cutouts/cs.py` makes contact sheets.
-2. **Cut out**: `cutouts/masks.py` (BiRefNet) for clear subjects; `cut6.py`, `cut7.py`, `cut8.py` for trees that need help by hand.
-3. **Sticker look**: `cutouts/proc6.py`, `proc7.py` (colours, outlines).
-4. **Scene**: `plants.js`, `plants2.js`, with the drawing tools of `lib.js`. `node render.js preview <plant>` shows it, `node render.js game <plant>` writes the two layers.
+2. **Cut out**: `cutouts/masks.py` (BiRefNet) for clear subjects; `cut6.py` to `cut9.py` for trees that need help by hand.
+3. **Sticker look**: `cutouts/proc6.py`, `proc7.py`, `proc8.py` (colours, outlines).
+4. **Scene**: `plants.js`, `plants2.js`, `plants3.js`, with the drawing tools of `lib.js`. `node render.js preview <plant>` shows it, `node render.js game <plant>` writes the two layers.
 5. **Into the game**: `python3 tools/art/add-photo-cards.py <folder>`.
 
 Rules for how a card must look: `DESIGN.md`, section 12.
@@ -20,3 +20,8 @@ All photos are CC0 (free for any use, no credit required), from iNaturalist. We 
 | Clúsia | 463145766, 598269922, 618187146, 598269940, 604601272 |
 | Dedaleiro | 664476749, 348740060, 348738137, 664476729, 93329460 |
 | Pitanga | 614866945, 735455660, 423859411, 731346729, 476477150 |
+| Sibipiruna | 246576415, 160173981, 209435305, 715178046, 770079091, 770079158 |
+| Primavera | 58774399, 253987457, 524331184, 60973663, 261347178 |
+| Quaresmeira | 351380558, 476802841, 618694504, 547661513, 68357721, 354843763 |
+| Jerivá | 259787953, 476801753, 426338985, 473418149, 286282230, 221760126 |
+| Guaimbê | 631909146, 465331484, 618175855, 346394947, 352276512 |
