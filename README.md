@@ -66,7 +66,7 @@ Plain HTML, CSS and JavaScript. No build step: every file in this folder is what
 | `styles.css` | All colours and shapes (variables at the top) | restyle |
 | `supabase/schema.sql` | Database tables and security rules | change what is saved |
 
-**Cards from real photos:** two pictures per card in `art/plants/` (`<plant>-<level>-back` = the card and its scene, `-top` = the tree that comes out of it). How they are made: `tools/art/photo-cards/README.md`. Plants without them still use the older painted picture.
+**Cards from real photos:** two pictures per card in `art/plants/` (`<plant>-<level>-back` = the card and its scene, `-top` = the tree that comes out of it). How they are made: `tools/art/photo-cards/README.md`. All 24 plants have them since version 2.8.0.
 
 ## Rules in one breath
 

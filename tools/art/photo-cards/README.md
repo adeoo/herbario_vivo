@@ -3,9 +3,9 @@
 How the cards made from real photos are built. The heavy files (cut-out pictures, fonts) are in the project folder, `plant-game/photo-cards/pipeline/`; copy `k/*.png` and `k/fonts` next to these files first.
 
 1. **Photo**: pick from the list of copyright-free photos (`cc0-photos-all-plants.tsv` in the project folder). `cutouts/cs.py` makes contact sheets.
-2. **Cut out**: `cutouts/masks.py` (BiRefNet) for clear subjects; `cut6.py` to `cut11.py` for trees that need help by hand.
+2. **Cut out**: `cutouts/masks.py` (BiRefNet) for clear subjects; `cut6.py` to `cut13.py` for trees that need help by hand.
 3. **Sticker look**: `cutouts/proc6.py`, `proc7.py`, `proc8.py` (colours, outlines).
-4. **Scene**: `plants.js`, `plants2.js`, `plants3.js`, `plants4.js`, with the drawing tools of `lib.js`. `node render.js preview <plant>` shows it, `node render.js game <plant>` writes the two layers.
+4. **Scene**: `plants.js`, `plants2.js`, `plants3.js` to `plants6.js`, with the drawing tools of `lib.js`. `node render.js preview <plant>` shows it, `node render.js game <plant>` writes the two layers.
 5. **Into the game**: `python3 tools/art/add-photo-cards.py <folder>`.
 
 ## Art check before a card is finished
@@ -37,3 +37,12 @@ All photos are CC0 (free for any use, no credit required), from iNaturalist. We 
 | Paineira | 247283486, 347728670, 209297814, 355378523, 360018717, 114520021 |
 | Aroeira | 60642904, 128598929, 156843112, 111563062, 57241887 |
 | Manacá | 349674378, 349839569, 713348279, 505618365, 436314017, 547661513 (bark of a quaresmeira, same genus) |
+| Jabuticaba | 654186485, 600735488, 312570822, 197945593, 206654991, 215198002, 580144193 |
+| Goiabeira | 285531721, 9056607, 251715307, 42806825, 268087256, 122898145, 31205130, 31205127 |
+| Ipê-branco | 59089504, 52802812, 735061008, 313221987 |
+| Embaúba | 478319753, 477657234, 170904626, 174745971, 174745891, 341527181 |
+| Caliandra | 487477854, 530370703, 108489274, 414007177, 557150297, 580144193 (bark of a jabuticaba) |
+| Cravo-do-mato | 394828091, 388729126, 249345109, 101700365, 344179745, 344179739, 580144193 (the branch is a jabuticaba) |
+| Juçara | 221756725, 221756009, 221763146, 221763092, 173857198, 145828117, 204182414 |
+| Guapuruvu | 352387407, 567866267, 441431239, 623371017, 87439747, 455149171, 626605919, 580557350 |
+| Jatobá | 104414788, 695835573, 99472382, 176469749, 347569139, 211848694 |
