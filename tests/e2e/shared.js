@@ -59,6 +59,7 @@ async function phone(name, view) {
   const net = { on: true }, seen = [], ctx = await browser.newContext({ viewport: view, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: lang === 'pt' ? 'pt-BR' : 'en-GB', geolocation: { latitude: -23.5614, longitude: -46.6566 }, permissions: ['geolocation'] });
   await ctx.route(/fonts\.|openfreemap/, r => r.abort()); await routeTo(db, ctx, net, seen);
   await ctx.addInitScript(l => { if (!localStorage.getItem('hv_lang')) localStorage.setItem('hv_lang', l); }, lang);
+  await ctx.addInitScript(() => Object.defineProperty(navigator, 'mediaDevices', { value: undefined }));   // photos come from the phone's own camera app here; run.js tests the camera inside the game
   await ctx.addInitScript(() => { window.HV_BUILD = 'shared'; });
   const page = await ctx.newPage(); page.setDefaultTimeout(9000); let n = 0;
   page.on('pageerror', e => problems.push(`${name}: ${e.message}`));
@@ -123,6 +124,16 @@ await step('a real find: the finder sees the seeds, the partner gets the photo, 
 await step('deck and week follow the partner', async () => {
   await Promise.all([ana, bia].map(p => p.page.evaluate(() => { location.hash = '#/album/sibipiruna'; }))); await ana.page.locator('#deck').tap(); await bia.until(() => window.HV.S.forest.deck.includes('sibipiruna')); await bia.page.waitForTimeout(300);
   assert.equal(await ana.page.locator('#deck').textContent(), await bia.page.locator('#deck').textContent()); await equal();
+});
+await step('a plant both photographed before it had a card: each one wakes it up, and the seed comes once', async () => {
+  for (const [i, w] of ['ana', 'bia'].entries()) assert.ok((await rpc(db, w, 'forest_find_add', { p: { id: `30000000-0000-4000-8000-00000000000${i}`, plant_id: 'other', group: 'native', name: 'Psidium cattleyanum|Araçá', lat: -23.55, lng: -46.65, thumb: PHOTO } })).status < 300);
+  await Promise.all([ana, bia].map(async p => { await p.page.evaluate(() => { location.hash = '#/forest'; }); await p.page.reload(); await p.page.waitForSelector('#wk-go'); }));
+  await ana.shot('asleep'); await ana.page.locator('#wk-go').tap(); await ana.page.waitForSelector('[data-go="plant"]'); await ana.shot('awake'); await ana.page.locator('[data-go="close"]').tap();
+  await bia.until(() => window.HV.S.forest.woken.araca?.length === 1); await bia.page.locator('#wk-go').tap(); await bia.page.waitForSelector('[data-go="close"]'); await bia.shot('partner-awake'); assert.equal(await bia.page.locator('[data-go="plant"]').count(), 0); await bia.page.locator('[data-go="close"]').tap();
+  await ana.until(() => window.HV.S.forest.woken.araca.length === 2);
+  const f = await equal(); assert.equal(f.bag['araca:t'], 1, 'one twin seed for the two'); assert.equal(f.woken.araca.length, 2); assert.deepEqual(f.sleep, {});
+  await ana.page.reload(); await ana.page.waitForSelector('.seed'); await ana.page.waitForTimeout(900); assert.equal(await ana.page.locator('#wk-go').count(), 0, 'only once');
+  assert.ok(await ana.page.evaluate(() => window.HV.S.finds.filter(q => q.plant_id === 'araca' && q.together).length === 2));
 });
 await step('start over: both get a new forest, and the old one is kept hidden', async () => {
   await ana.page.evaluate(() => { location.hash = '#/settings'; }); await ana.page.waitForSelector('#tereset'); await ana.shot('settings'); await ana.page.locator('#tereset').tap(); await ana.page.waitForSelector('#modal.on'); await ana.shot('start-over'); await ana.page.locator('#mbox [data-k]').first().tap();

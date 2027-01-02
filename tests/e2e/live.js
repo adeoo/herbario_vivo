@@ -20,6 +20,7 @@ async function phone(who, hash = '', before) {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 785 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', geolocation: { latitude: -23.5614, longitude: -46.6566 }, permissions: ['geolocation'] });
   await ctx.route(/fonts\.|openfreemap/, r => r.abort()); await routeTo(db, ctx, net, []);
   await ctx.route(LIVE + '/functions/v1/identify', r => r.request().method() === 'OPTIONS' ? r.fallback() : r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: answer }));
+  await ctx.addInitScript(() => Object.defineProperty(navigator, 'mediaDevices', { value: undefined }));   // photos come from the phone's own camera app here; run.js tests the camera inside the game
   await ctx.addInitScript(([l, key, session]) => {
     window.HV_BUILD = 'live';
     if (localStorage.getItem('hv_lang')) return;

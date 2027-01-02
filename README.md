@@ -16,6 +16,7 @@ The same code runs everywhere; `src/config.js` looks at the address. On GitHub P
 - **Map** = diary: each real tree you found is a small tree standing where it was found.
 - **Seeds:** one photo, one seed: each player's first photo of a tree gives 1 seed. Found by one = common; the same tree found by both = strong (grows at once); found together = twin (counts as fruit and flower tree). Twin seeds come only from finds together.
 - **Cards:** one per native plant. Different real trees raise it: Sprout, Bloom, Ancestral. Season stamps (leaf, flower, fruit) come from what Pl@ntNet sees in the photo; in the test version you pick them by hand.
+- **Waking up cards:** when a sleeping plant gets its card, the card waits for the player to wake it (`src/ui/wake.js`, rules in `wakeCard` in `src/forest/engine.js`). The old finds count as real trees, the pair gets one seed, and each partner has the moment on their own phone. Try it on the test version with `?sleepers` in the address (start the test over first).
 - **Plants without a card:** natives are "sleeping pages" (honey + a seed), foreign plants are "travellers" (travel points, only for decorations), unknown ones are "mystery pages".
 - **Forest:** endless land of hexagon tiles (pieces of 7) with rivers, ponds, rocks, logs, wildflowers and sea. Animals move in when the right trees touch, some only after a few nights, and leave one gift per kind each day (you take one a day). Life opens new land; honey can open it early.
 - **A year of news:** animals hear about the forest in chapters, guests visit in their real months, and the Curupira sends letters and a small weekly wish.
@@ -25,7 +26,7 @@ The same code runs everywhere; `src/config.js` looks at the address. On GitHub P
 
 | To add | Edit |
 |---|---|
-| a plant with a card | `src/data/plants.js` (texts, months), one line in `FAMILY` and `FREQ` in `src/data/forest.js`, its picture cut with `python3 tools/art/cut-trees.py <folder>`, its painted cards added with `python3 tools/art/add-cards.py <folder>` |
+| a plant with a card | `src/data/plants.js` or `plants-76.js` (texts, months), one line in `FAMILY` and `FREQ` in `src/data/forest.js`, its picture cut with `python3 tools/art/cut-trees.py <folder>` (a sheet with several plants first goes through `split-sheet.py`) plus a `<plant>-broto: sprout` line in `art/trees/manifest.json`, its painted cards added with `python3 tools/art/add-cards.py <folder>` |
 | a plant without a card | one line in `src/data/others.js` |
 | an animal | one line in `ANIMALS` and its place in `CHAPTERS` (`src/data/forest.js`), its picture cut with `python3 tools/art/cut-animals.py <folder>`, its place in the forest and its trick in `SPOT`, and its eyes in `EYES` (`src/art/animals.js`), its name in both `src/lang/` files |
 | a seasonal guest | the same, in `GUESTS` with its months |
