@@ -52,6 +52,7 @@ Plain HTML, CSS and JavaScript. No build step: every file in this folder is what
 | Folder / file | What's inside | Change it when you want to… |
 |---|---|---|
 | `src/data/plants.js` | The plant cards: role in the puzzle, number of copies, rarity, album set | add or remove a plant |
+| `src/data/closeups.js` | The two close-ups and their words on the page of a plant not found yet | add a plant, or change what to look for |
 | `src/data/catalog.js` | Names, facts, hints, seasons (generated from the art folder) | — (edit the art folder's `data/<id>.json`, then run `node tools/import-art.js`) |
 | `art/plants/` | Painted pictures + `manifest.json` | swap art: overwrite a file with the same name |
 | `art/trees/` | Little toy trees for the map and forest: a still picture plus a `-base` and a `-crown` layer (the crown moves in the breeze), listed in `manifest.json` | run `tools/art/cut-trees.py` on a folder with painted trees on a plain background: it cuts them, makes the layers and updates the list |

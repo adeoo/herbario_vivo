@@ -146,17 +146,24 @@ await step('drag moves the forest without planting or opening anything', async (
 });
 await step('animal book: this chapter, the next one, and the guests', async () => { await page.locator('#book').tap(); await page.waitForSelector('.abook'); await shot('animal-book'); await noOverflow(); assert.ok(await page.locator('.nextrow .an').count() >= 1); await page.locator('#cl').tap(); });
 await step('everything is still there after closing the game', async () => { const a = await F(); await page.reload(); await page.waitForSelector('.tray'); const b = await F(); assert.equal(b.trees.length, a.trees.length); assert.deepEqual(b.bag, a.bag); assert.equal(b.day, a.day); });
-await step('map diary: small trees where they were found, and what is missing', async () => {
+await step('map diary: small trees where they were found', async () => {
   await page.locator('a[href="#/map"]').tap(); await page.waitForSelector('.pin'); await page.waitForTimeout(file ? 1500 : 4000); await shot('map'); await noOverflow();
-  assert.ok(await page.locator('.todo a').count() >= 3);
+  assert.equal(await page.locator('.mapsheet').count(), 0, 'a pair sees only the map');
   await page.evaluate(() => window.__hvMap?.jumpTo({ zoom: 18 }));   // close enough for every tree to stand alone
   await page.locator('.pin:not(.in):not(.many)').first().dispatchEvent('click'); await page.waitForSelector('#mbox #go'); await shot('map-tree'); await page.locator('#cl').tap();
 });
 await step('album, plant page and walking deck', async () => {
-  await page.locator('a[href="#/album"]').tap(); await page.waitForSelector('.grid3'); await shot('stickers'); await noOverflow(); assert.ok(await page.locator('.spot.none b').evaluateAll(all => all.length && all.every(b => b.textContent.trim() && !b.textContent.includes('?'))), 'every empty place says which plant goes there'); await page.locator('[data-jump="dupla"]').tap(); await page.waitForTimeout(700); await shot('stickers-dupla'); await page.locator('[data-tab="trees"]').tap(); await shot('album'); await page.evaluate(() => scrollTo(0, 9999)); await shot('album-travellers'); await noOverflow(); await page.locator('[data-plant="embauba"]').tap(); await page.waitForSelector('.sticker'); await shot('plant-page'); await noOverflow(); await page.locator('.st-front .st-peel').first().tap(); await page.waitForSelector('.sticker.turned'); await shot('plant-back'); await page.locator('.st-back .st-peel').first().tap(); assert.equal(await page.locator('.sticker.turned').count(), 0);
+  await page.locator('a[href="#/album"]').tap(); await page.waitForSelector('.grid3'); await shot('stickers'); await noOverflow(); assert.ok(await page.locator('.spot.none b').evaluateAll(all => all.length && all.every(b => b.textContent.trim() && !b.textContent.includes('?'))), 'every empty place says which plant goes there');
+  const wide = await page.locator('#book-broto .sticker, #book-broto .st-empty, #book-florida .st-empty').evaluateAll(all => [...new Set(all.map(e => Math.round(e.getBoundingClientRect().width)))]); assert.ok(Math.max(...wide) - Math.min(...wide) <= 1, 'cards and empty places have one size: ' + wide);
+  await page.locator('[data-jump="dupla"]').tap(); await page.waitForTimeout(700); await shot('stickers-dupla'); await page.locator('[data-tab="trees"]').tap(); await shot('album'); await page.evaluate(() => scrollTo(0, 9999)); await shot('album-travellers'); await noOverflow(); await page.locator('[data-plant="embauba"]').tap(); await page.waitForSelector('.sticker'); await shot('plant-page'); await noOverflow(); await page.locator('.st-front .st-peel').first().tap(); await page.waitForSelector('.sticker.turned'); await shot('plant-back'); await page.locator('.st-back .st-peel').first().tap(); assert.equal(await page.locator('.sticker.turned').count(), 0);
   await page.locator('#deck').tap(); assert.deepEqual((await F()).deck, ['embauba']); await shot('deck');
 });
-const openFrom = async from => { await page.evaluate(h => { location.hash = '#/' + h; }, from); await page.waitForSelector(from === 'map' ? '#gl canvas, .todo' : from === 'forest' ? '.tray' : '#takebtn'); await page.waitForTimeout(500); };
+await step('a plant not found yet: its name, two close-ups and its months', async () => {
+  await page.evaluate(() => { location.hash = '#/album/pau-ferro'; }); await page.waitForSelector('.closeup'); await page.waitForTimeout(400); await shot('not-found-yet'); await noOverflow();
+  assert.equal(await page.locator('.closeup').count(), 2); assert.ok((await page.locator('figcaption').allTextContents()).every(x => x.trim())); assert.ok(await page.locator('.year').count());
+  assert.ok(await page.locator('.closeup').evaluateAll(all => Promise.all(all.map(e => new Promise(r => { const i = new Image(); i.onload = () => r(true); i.onerror = () => r(false); i.src = getComputedStyle(e).backgroundImage.slice(5, -2); })))).then(x => x.every(Boolean)), 'the pictures load');
+});
+const openFrom = async from => { await page.evaluate(h => { location.hash = '#/' + h; }, from); await page.waitForSelector(from === 'map' ? '#gl canvas, .mapwrap svg' : from === 'forest' ? '.tray' : '#takebtn'); await page.waitForTimeout(500); };
 const cameraOn = () => page.waitForFunction(() => { const v = document.getElementById('live'); return v && !v.hidden && v.videoWidth > 0 && !document.getElementById('takebtn').disabled; });
 const phoneCamera = async () => {
   const opens = tap => Promise.all([page.waitForEvent('filechooser'), tap()]).then(([c]) => c);

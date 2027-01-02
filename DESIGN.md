@@ -87,10 +87,13 @@ The album is a book and every card is a sticker in it. References: Panini albums
 1. The painting is the card. Only the name and the level sit on it. Everything else is on the back or below, on the plain page.
 2. The edge tells the level: Sprout = plain paper, Bloom = petals, Ancestral = gold with growth rings, Dupla = pearl foil. No other colours or badges on a sticker.
 3. No boxes and no title icons on the pages of the album: use type size and space to show what matters.
-4. An empty place shows its number and the plant's name, so players know what to look for (asked for by Adel, 29 Dec 2026). A Dupla or an Ancestral that is not earned never shows its picture.
+4. An empty place shows its number and the plant's name, so players know what to look for (asked for by Adel, 29 Dec 2026). A Dupla or an Ancestral that is not earned never shows its picture. Every card and every empty place has the same size, and its name under it (Adel, 2 Jan 2027).
 5. A peeling corner means "this turns over", and it is a real button.
 6. An earned sticker stays in the book when the plant grows. Rare plants start at Bloom, so they have no Sprout place.
 7. Two tabs: Stickers (all of them: Sprout, Bloom, Dupla, Ancestral) and Trees (what you found, sets, plants without a card).
+8. Found and missing plants stay together in one list, never in separate lists. No tips, tilted cards or decoration on the album pages: Adel found that messy (2 Jan 2027).
+9. Tips open only when you tap a plant not found yet: two close-ups with a few words each (`src/data/closeups.js`), then its months. They are cut from the plant's own Bloom picture, never from a Dupla or an Ancestral.
+10. The map has no tips. It is for looking back at what you found: players walk without it open (Adel, 2 Jan 2027).
 
 ### Photo cards (approved by Adel, 29 Dec 2026)
 The cards are being replaced, in batches, by cards made from real copyright-free photos. The forest trees do not change.

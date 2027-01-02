@@ -30,6 +30,12 @@ export function photoCard(id, stage) {
 
 export const plantFile = (id, stage = 'florida') => { const file = manifest[`${id}-${stage}`], toy = trees[`${id}-${stage}`]; return file ? src(file) : toy ? treeSrc(toy + '.webp') : ''; };
 
+// A close-up: a round cut of the plant's Bloom picture. at = [x, y, width] in pixels of that picture (src/data/closeups.js).
+export function closeUp(id, [x, y, d]) {
+  const file = manifest[`${id}-florida-top`], W = 1200, H = 1590, pc = (p, all) => ((100 * (p - d / 2)) / (all - d)).toFixed(2) + '%';
+  return file ? `<span class="closeup" style="background-image:url('${src(file)}');background-size:${((100 * W) / d).toFixed(1)}% auto;background-position:${pc(x, W)} ${pc(y, H)}"></span>` : '';
+}
+
 // The plant alone (transparent): tiles, board squares, pickers.
 export function plantImg(id, stage = 'florida', cls = '') {
   const file = manifest[`${id}-${stage}`];
