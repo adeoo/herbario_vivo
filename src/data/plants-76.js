@@ -1,4 +1,4 @@
-// The 76 plants added in January 2027 (plants.js puts them after the first 24). Same fields as there.
+// The 79 plants added in January 2027 (plants.js puts them after the first 24). Same fields as there.
 //  plantnet.names = other scientific names of the same plant. alsoCounts = close relatives and garden hybrids that open the same card.
 //  Months are general knowledge for south-east Brazil. An empty list = nobody would notice it, so there is no stamp for it.
 export const MORE_PLANTS = [

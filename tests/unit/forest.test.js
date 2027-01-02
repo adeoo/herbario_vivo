@@ -217,9 +217,13 @@ test('found on the same walk, minutes and steps apart: it wakes up as found toge
   const g = fresh(), c = { ...b, created_at: '2027-01-02T13:00:00Z' }; E.claimFinds(g, [a, c]); assert.ok(!E.wakeCard(g, 'araca', 'a', [a, c]).dupla, 'an hour apart is not together');
 });
 test('a plant without a card keeps sleeping, and one whose card is already there joins without a scene', () => {
-  const f = fresh(), s = old('w1', 'a', 'Sapindus saponaria|Saboeiro'), c = old('w2', 'a', 'Clusia panapanari|Clusia'); E.claimFinds(f, [s, c]);
+  const f = fresh(), s = old('w1', 'a', 'Myrcia splendens|Guamirim'), c = old('w2', 'a', 'Clusia panapanari|Clusia'); E.claimFinds(f, [s, c]);
   f.found.push({ p: 'clusia', k: 'c', u: ['a'], lat: 1, lng: 1, last: f.date }); assert.deepEqual(E.toWake(f, 'a'), ['clusia']);
   assert.equal(E.wakeCard(f, 'clusia', 'a', [c]).n, 0); assert.deepEqual(E.toWake(f, 'b'), []); assert.deepEqual(Object.keys(f.sleep).length, 1);
+});
+test('the last three plants found in a real forest before they had a card wake up too', () => {
+  const f = fresh(), three = [old('w1', 'a', 'Sapindus saponaria|Sabão-de-soldado'), old('w2', 'a', 'Dieffenbachia seguine|Comigo-ninguém-pode'), old('w3', 'a', 'Rhodocactus grandifolius|Ora Pro-Nóbis')];
+  E.claimFinds(f, three); assert.deepEqual(E.toWake(f, 'a').sort(), ['comigo-ninguem-pode', 'ora-pro-nobis-de-arvore', 'saboeiro']);
 });
 test('a forest from before the 76 plants: who lives there stays with the old wish, newcomers ask for one more', () => {
   const f = fresh(); for (const [p, x, y] of [['jeriva', 0, 0], ['pitanga', 1, 0], ['pitanga', 0, 1]]) put(f, p, x, y); nights(f, 1); assert.equal(lives(f, 'maritaca'), 0, 'two neighbours are not enough any more');
