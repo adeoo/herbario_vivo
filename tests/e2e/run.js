@@ -99,6 +99,18 @@ await step('plants without a card: traveller, sleeping page, mystery', async () 
   for (const [o, name] of [['ficus', 'traveller'], ['inga', 'sleeping-page'], ['?', 'mystery']]) { await page.locator('#te-walk').tap(); await page.locator(`[data-o="${o}"]`).tap(); await page.waitForSelector('#modal.on .reveal'); await shot(name); await ok(); }
   const f = await F(); assert.equal(f.points, 4); assert.deepEqual(Object.keys(f.sleep), ['inga']);
 });
+await step('sleeping cards wake up when you press, one after the other', async () => {
+  const p2 = await (await browser.newContext({ ...DEVICES[device], isMobile: true, hasTouch: true, ignoreHTTPSErrors: true })).newPage(); p2.setDefaultTimeout(10000); p2.on('pageerror', e => problems.push('wake-up: ' + e.message));
+  await p2.addInitScript(l => localStorage.setItem('hv_lang', l), lang); await p2.goto(URL_ + (URL_.includes('?') ? '&' : '?') + 'sleepers');
+  const snap2 = async name => { await p2.waitForTimeout(600); await p2.screenshot({ path: `${OUT}/${String(++n).padStart(2, '0')}-${name}.png` }); }, W = () => p2.evaluate(() => window.HV.S.forest);
+  await p2.waitForSelector('.slides'); for (let i = 0; i < 5; i++) await p2.locator('#next').tap();
+  await p2.waitForSelector('#wk-go'); await snap2('wake-asleep'); await p2.locator('#wk-go').tap(); await p2.waitForSelector('[data-go="next"]'); await p2.waitForTimeout(900); await snap2('wake-awake');
+  assert.ok(await p2.evaluate(() => { const b = document.querySelector('#mbox .btn.y').getBoundingClientRect(); return b.bottom < innerHeight; }), 'the button is on the screen');
+  let f = await W(); assert.equal(Object.keys(f.sleep).length, 2); assert.equal(Object.keys(f.woken).length, 1); assert.equal(f.found.length, 1);
+  await p2.locator('[data-go="next"]').tap(); await p2.locator('#wk-later').tap(); await p2.locator('a[href="#/album"]').tap(); await p2.locator('[data-tab="trees"]').tap(); assert.equal(await p2.locator('[data-wake]').count(), 2);
+  await p2.locator('[data-wake]').first().scrollIntoViewIfNeeded(); await snap2('wake-album'); await p2.locator('[data-wake]').first().tap(); await p2.locator('#wk-go').tap(); await p2.locator('[data-go="plant"]').tap(); await p2.waitForSelector('.tray');
+  f = await W(); assert.equal(Object.keys(f.sleep).length, 1); await p2.reload(); await p2.waitForSelector('#wk-go'); await p2.close();   // the last one asks again the next time
+});
 await step('decorations: buy with points, put on a tile, take back', async () => {
   await page.locator('#shop').scrollIntoViewIfNeeded(); await page.locator('#shop').tap(); await page.waitForSelector('[data-buy]'); await shot('decorations'); await page.locator('[data-buy="mushrooms"]').tap(); await page.waitForTimeout(200);
   await tapSq(0, 3); let f = await F(); assert.equal(f.points, 1); assert.equal(f.decor.length, 1); await shot('decorated'); await tapSq(0, 3); f = await F(); assert.equal(f.decor.length, 0); assert.equal(f.box.mushrooms, 1);

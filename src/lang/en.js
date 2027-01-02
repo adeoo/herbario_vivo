@@ -331,7 +331,7 @@ export default {
   st_le: 'Leaf', st_fl: 'Flower', st_fr: 'Fruit',
   al_deck: 'Walking deck', al_deck_p: 'Surprise seeds come only from these plants. With an empty deck they come from all your plants.', al_deck_in: 'Put in the walking deck', al_deck_out: 'Take out of the deck', al_deck_full: 'The deck holds 5 plants. Take one out first.', al_deck_rare: 'Rare plants never come as surprise seeds.',
   wk_t: 'This card is ready to wake up', wk_p: d => `You met it on ${d}. It has been dreaming ever since.`, wk_p_no: 'It has been dreaming since the day you met it.', wk_go: 'Wake it up', wk_count: (i, n) => `${i} of ${n}`,
-  wk_awake: n => `${n} is awake!`, wk_seed: n => `1 ${n} seed for your forest`, wk_partner: 'Your partner woke it up too. The seed is in your basket.', wk_next: 'Wake the next one',
+  wk_awake: n => `${n} is awake!`, wk_seed: '1 seed for your forest', wk_partner: 'Your partner woke it up too. The seed is in your basket.', wk_next: 'Wake the next one',
   al_sleep: 'Sleeping pages', al_sleep_p: 'Native plants still dreaming. One day their pages may wake up.', al_alien: 'Travellers', al_alien_p: 'Plants from other countries.', al_from: n => `From ${n}`,
   fq_A: 'Everywhere', fq_B: 'Common', fq_C: 'Uncommon', fq_D: 'Rare',
   wk_forest: (a, b) => `Forest: ${a} ${a === 1 ? 'tree' : 'trees'}, ${b} ${b === 1 ? 'animal' : 'animals'}`,

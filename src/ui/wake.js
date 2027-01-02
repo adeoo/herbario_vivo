@@ -47,10 +47,11 @@ function asleep(p, count) {
       <div class="wk-card"><span class="wk-photo ${shot ? '' : 'none'}">${shot ? `<img src="${esc(shot)}" alt="">` : plantImg(p)}</span><span class="wk-moon">${icon('moon')}</span><b>${esc(plantById[p].short)}</b></div>
       <p>${esc(first ? t('wk_p', fmtDate(first.day ? first.day + 'T12:00' : first.created_at, getLang())) : t('wk_p_no'))}</p>
       <div class="btns"><button class="btn y" id="wk-go">${icon('sun-horizon')} ${t('wk_go')}</button><button class="btn ghost" id="wk-later">${t('pt_later')}</button></div></div>`);
+    document.getElementById('mbox').scrollTop = 0;
     const box = document.querySelector('#mbox .wake'), card = box.querySelector('.wk-card');
     const go = async () => {
       if (box.classList.contains('stirs')) return;
-      box.classList.add('stirs'); box.querySelectorAll('button').forEach(b => (b.disabled = true));
+      box.classList.add('stirs');
       if (!calm()) await wait(SHAKE);
       res(true);
     };
@@ -65,7 +66,7 @@ function awake(p, r, count, more) {
     openModal(`<div class="wake reveal">${count}<h2>${esc(t('wk_awake', name))}</h2>${r.dupla ? duplaCard(p) : bigCard(p)}<div class="gotlist">
       ${r.dupla ? line('heart', t('du_new')) : ''}
       ${r.level > 1 ? line('cards', t('di_level', levelName(r.level))) : ''}
-      ${r.n ? line('plant', t('wk_seed', name)) : line('users', t('wk_partner'))}</div>
+      ${r.n ? line('plant', t('wk_seed')) : line('users', t('wk_partner'))}</div>
       <div class="btns">${more ? `<button class="btn y" data-go="next">${t('wk_next')}</button>` : r.n ? `<button class="btn y" data-go="plant">${icon('plant')} ${t('di_plant')}</button>` : ''}<button class="btn ${more || r.n ? 'ghost' : 'y'}" data-go="close">${t('close')}</button></div></div>`);
     document.getElementById('mbox').scrollTop = 0;
     confetti();

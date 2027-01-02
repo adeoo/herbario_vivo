@@ -325,7 +325,7 @@ export default {
   st_le: 'Folha', st_fl: 'Flor', st_fr: 'Fruto',
   al_deck: 'Baralho de passeio', al_deck_p: 'As sementes surpresa vêm só destas plantas. Com o baralho vazio, vêm de todas as suas plantas.', al_deck_in: 'Pôr no baralho de passeio', al_deck_out: 'Tirar do baralho', al_deck_full: 'Cabem 5 plantas no baralho. Tire uma primeiro.', al_deck_rare: 'Plantas raras nunca vêm como semente surpresa.',
   wk_t: 'Esta carta está pronta para acordar', wk_p: d => `Vocês a conheceram em ${d}. Desde então, ela sonha.`, wk_p_no: 'Ela sonha desde o dia em que vocês se conheceram.', wk_go: 'Acordar', wk_count: (i, n) => `${i} de ${n}`,
-  wk_awake: n => `${n} acordou!`, wk_seed: n => `1 semente de ${n} para a floresta`, wk_partner: 'Seu par também a acordou. A semente está na cesta de vocês.', wk_next: 'Acordar a próxima',
+  wk_awake: n => `${n} acordou!`, wk_seed: '1 semente para a floresta', wk_partner: 'Seu par também a acordou. A semente está na cesta de vocês.', wk_next: 'Acordar a próxima',
   al_sleep: 'Páginas adormecidas', al_sleep_p: 'Plantas nativas que ainda sonham. Um dia as páginas delas podem acordar.', al_alien: 'Viajantes', al_alien_p: 'Plantas de outros países.', al_from: n => `De: ${n}`,
   fq_A: 'Em todo lugar', fq_B: 'Comum', fq_C: 'Incomum', fq_D: 'Rara',
   wk_forest: (a, b) => `Floresta: ${a} ${a === 1 ? 'árvore' : 'árvores'}, ${b} ${b === 1 ? 'bicho' : 'bichos'}`,

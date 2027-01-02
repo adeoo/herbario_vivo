@@ -16,7 +16,7 @@ test('ours in 2nd place with a fair score -> card', () => {
   assert.equal(verdict({ results: R(['Eugenia pyriformis', 0.4], ['Eugenia uniflora', 0.3]), native: { native: true } }).kind, 'card');
 });
 test('ours in 2nd place but far behind -> judged on top guess', () => {
-  assert.equal(verdict({ results: R(['Eugenia involucrata', 0.7], ['Eugenia uniflora', 0.13]), native: { native: true } }).kind, 'native');
+  assert.equal(verdict({ results: R(['Eugenia dysenterica', 0.7], ['Eugenia uniflora', 0.13]), native: { native: true } }).kind, 'native');
 });
 test('native without card', () => {
   const v = verdict({ results: R(['Tibouchina mutabilis', 0.6]), native: { native: true, inSP: true } });

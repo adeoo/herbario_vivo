@@ -23,7 +23,10 @@ SIZE, STILL, FOOT = 400, 192, .88
 ANIMAL = .42   # size of an animal next to its tree (--s in styles.css)
 
 
-def without_rim(a, fig, shadow):
+ON_LOG = {'cravo-do-mato', 'guaimbe', 'barba-de-velho', 'caraguata', 'imbe-furado', 'flor-de-maio', 'chuva-de-ouro', 'cacto-macarrao'}   # air plants
+
+
+def without_rim(a, fig, shadow, log=False):
     """Removes the brown side of the toy base: in every column, all that is under the last green."""
     h, w = fig.shape
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
@@ -35,7 +38,7 @@ def without_rim(a, fig, shadow):
         col = np.where(grass[top:, x])[0]
         if len(col): last[x] = top + col[-1]
     xs = np.where(last > 0)[0]
-    if len(xs) < .15 * w:   # stands on a branch instead of grass: only its shadow goes
+    if log or len(xs) < .15 * w:   # stands on a branch instead of grass: only its shadow goes
         low = np.arange(h)[:, None] > ys[-1] - .045 * h
         fig = nd.binary_opening(fig & ~(shadow & low), iterations=2)
         x = np.where(fig.any(0))[0]
@@ -55,7 +58,7 @@ def without_rim(a, fig, shadow):
 
 def tree(path):
     a, fig, shadow = cut(path)
-    keep, cx, ground = without_rim(a, fig, shadow)
+    keep, cx, ground = without_rim(a, fig, shadow, path.stem in ON_LOG)
     im = picture(a, keep)
     x0, y0, x1, y1 = im.getbbox()
     half = max(cx - x0, x1 - cx)
@@ -65,7 +68,8 @@ def tree(path):
     al = np.asarray(sq)[..., 3] > 120
     wide = al.sum(1)
     g = int(((ground - (y1 - s * FOOT)) / s) * 640 - .10 * 640)
-    rows = np.arange(int(.38 * 640), g)
+    first = np.argmax(wide > 0)   # low plants: not in the air above them
+    rows = np.arange(max(int(.38 * 640), int(first + .6 * (g - first))), g)
     neck = int(np.median(rows[wide[rows] <= wide[rows].min() * 1.12]))
     return sq, neck / 640
 
@@ -76,8 +80,9 @@ def nooks(crown):
     Y, X = np.mgrid[0:100, 0:100] / 100
     top = [np.argmax(c) / 100 if c.any() else 1 for c in al.T]
     spots = []
+    LOW = max(66, int(min(top) * 100) + 24)   # low plants: their leaves begin further down
     for xi in range(20, 81, 2):
-        for yi in range(int(top[xi] * 100) + 2, 66, 2):
+        for yi in range(int(top[xi] * 100) + 2, LOW, 2):
             x, y = xi / 100, yi / 100
             patch = ((X - x) / (.45 * ANIMAL)) ** 2 + ((Y - y - .34 * ANIMAL) / (.34 * ANIMAL)) ** 2 < 1
             spots.append((al[patch].mean(), x, y))

@@ -73,6 +73,82 @@
  "jatoba-florida": "jatoba",
  "jatoba-ancestral": "jatoba",
  "jatoba-broto": "sprout",
+ "cambara-broto": "sprout",
+ "vedelia-broto": "sprout",
+ "ruelia-broto": "sprout",
+ "biri-broto": "sprout",
+ "begonia-broto": "sprout",
+ "iris-broto": "sprout",
+ "barba-de-velho-broto": "sprout",
+ "abacaxi-broto": "sprout",
+ "mandacaru-broto": "sprout",
+ "caraguata-broto": "sprout",
+ "bananeira-do-mato-broto": "sprout",
+ "maracuja-broto": "sprout",
+ "alamanda-broto": "sprout",
+ "araucaria-broto": "sprout",
+ "mulungu-broto": "sprout",
+ "cajueiro-broto": "sprout",
+ "butia-broto": "sprout",
+ "xaxim-broto": "sprout",
+ "brinco-de-princesa-broto": "sprout",
+ "gengibre-azul-broto": "sprout",
+ "cana-de-macaco-broto": "sprout",
+ "onze-horas-broto": "sprout",
+ "pingo-de-sangue-broto": "sprout",
+ "trapoeraba-broto": "sprout",
+ "dormideira-broto": "sprout",
+ "aguape-broto": "sprout",
+ "salsa-da-praia-broto": "sprout",
+ "cipo-de-sao-joao-broto": "sprout",
+ "sininho-broto": "sprout",
+ "justicia-rosa-broto": "sprout",
+ "imbe-furado-broto": "sprout",
+ "aroeira-salsa-broto": "sprout",
+ "corticeira-broto": "sprout",
+ "abrico-de-macaco-broto": "sprout",
+ "cacaueiro-broto": "sprout",
+ "urucum-broto": "sprout",
+ "goiaba-serrana-broto": "sprout",
+ "buriti-broto": "sprout",
+ "begonia-maculata-broto": "sprout",
+ "lantana-lilas-broto": "sprout",
+ "dama-da-noite-broto": "sprout",
+ "viuvinha-broto": "sprout",
+ "unha-de-gato-broto": "sprout",
+ "salvia-azul-broto": "sprout",
+ "salvia-vermelha-broto": "sprout",
+ "lanterninha-broto": "sprout",
+ "dipladenia-broto": "sprout",
+ "caete-broto": "sprout",
+ "acucena-broto": "sprout",
+ "vitoria-regia-broto": "sprout",
+ "araca-broto": "sprout",
+ "pata-de-vaca-broto": "sprout",
+ "jenipapo-broto": "sprout",
+ "monguba-broto": "sprout",
+ "cassia-rosa-broto": "sprout",
+ "canafistula-broto": "sprout",
+ "macauba-broto": "sprout",
+ "maracuja-doce-broto": "sprout",
+ "flor-de-maio-broto": "sprout",
+ "chuva-de-ouro-broto": "sprout",
+ "cacto-macarrao-broto": "sprout",
+ "ora-pro-nobis-broto": "sprout",
+ "tamboril-broto": "sprout",
+ "angico-broto": "sprout",
+ "acoita-cavalo-broto": "sprout",
+ "sangra-dagua-broto": "sprout",
+ "chal-chal-broto": "sprout",
+ "cereja-broto": "sprout",
+ "uvaia-broto": "sprout",
+ "grumixama-broto": "sprout",
+ "cambuci-broto": "sprout",
+ "cedro-broto": "sprout",
+ "pau-formiga-broto": "sprout",
+ "falso-barbatimao-broto": "sprout",
+ "sombreiro-broto": "sprout",
+ "mutambo-broto": "sprout",
  "spots": {
   "goiabeira": {
    "pivot": 56.9,
@@ -143,7 +219,7 @@
    ]
   },
   "jabuticaba": {
-   "pivot": 62.0,
+   "pivot": 62,
    "nooks": [
     [
      66,
@@ -169,7 +245,7 @@
    ]
   },
   "manaca": {
-   "pivot": 62.0,
+   "pivot": 62,
    "nooks": [
     [
      64,
@@ -350,7 +426,7 @@
    ]
   },
   "cravo-do-mato": {
-   "pivot": 77.0,
+   "pivot": 77,
    "nooks": [
     [
      46,
@@ -411,7 +487,7 @@
    ]
   },
   "jatoba": {
-   "pivot": 63.0,
+   "pivot": 63,
    "nooks": [
     [
      68,
@@ -487,6 +563,1206 @@
      6
     ]
    ]
+  },
+  "abacaxi": {
+   "pivot": 71.4,
+   "nooks": [
+    [
+     50,
+     40
+    ]
+   ]
+  },
+  "abrico-de-macaco": {
+   "pivot": 70.8,
+   "nooks": [
+    [
+     50,
+     2
+    ]
+   ]
+  },
+  "acoita-cavalo": {
+   "pivot": 56.6,
+   "nooks": [
+    [
+     58,
+     8
+    ]
+   ]
+  },
+  "acucena": {
+   "pivot": 66.6,
+   "nooks": [
+    [
+     48,
+     37
+    ]
+   ]
+  },
+  "aguape": {
+   "pivot": 60.8,
+   "nooks": [
+    [
+     58,
+     31
+    ]
+   ]
+  },
+  "alamanda": {
+   "pivot": 68.9,
+   "nooks": [
+    [
+     66,
+     19
+    ],
+    [
+     38,
+     8
+    ],
+    [
+     36,
+     22
+    ]
+   ]
+  },
+  "angico": {
+   "pivot": 65.8,
+   "nooks": [
+    [
+     66,
+     16
+    ]
+   ]
+  },
+  "araca": {
+   "pivot": 72.2,
+   "nooks": [
+    [
+     64,
+     13
+    ],
+    [
+     36,
+     17
+    ],
+    [
+     50,
+     8
+    ],
+    [
+     62,
+     27
+    ]
+   ]
+  },
+  "araucaria": {
+   "pivot": 49.2,
+   "nooks": [
+    [
+     52,
+     3
+    ]
+   ]
+  },
+  "aroeira-salsa": {
+   "pivot": 70.3,
+   "nooks": [
+    [
+     62,
+     12
+    ],
+    [
+     34,
+     16
+    ],
+    [
+     50,
+     5
+    ]
+   ]
+  },
+  "bananeira-do-mato": {
+   "pivot": 72.7,
+   "nooks": [
+    [
+     46,
+     13
+    ]
+   ]
+  },
+  "barba-de-velho": {
+   "pivot": 76.9,
+   "nooks": [
+    [
+     62,
+     16
+    ],
+    [
+     40,
+     17
+    ],
+    [
+     50,
+     11
+    ],
+    [
+     62,
+     32
+    ]
+   ]
+  },
+  "begonia-maculata": {
+   "pivot": 70.5,
+   "nooks": [
+    [
+     48,
+     22
+    ]
+   ]
+  },
+  "begonia": {
+   "pivot": 71.1,
+   "nooks": [
+    [
+     66,
+     29
+    ],
+    [
+     34,
+     33
+    ],
+    [
+     50,
+     24
+    ],
+    [
+     62,
+     44
+    ]
+   ]
+  },
+  "biri": {
+   "pivot": 72.3,
+   "nooks": [
+    [
+     52,
+     32
+    ]
+   ]
+  },
+  "brinco-de-princesa": {
+   "pivot": 67.8,
+   "nooks": [
+    [
+     56,
+     19
+    ]
+   ]
+  },
+  "buriti": {
+   "pivot": 67.2,
+   "nooks": [
+    [
+     48,
+     7
+    ]
+   ]
+  },
+  "butia": {
+   "pivot": 66.4,
+   "nooks": [
+    [
+     54,
+     16
+    ]
+   ]
+  },
+  "cacaueiro": {
+   "pivot": 70.2,
+   "nooks": [
+    [
+     60,
+     10
+    ],
+    [
+     42,
+     11
+    ],
+    [
+     50,
+     3
+    ]
+   ]
+  },
+  "cacto-macarrao": {
+   "pivot": 77.0,
+   "nooks": [
+    [
+     64,
+     20
+    ],
+    [
+     38,
+     18
+    ],
+    [
+     50,
+     14
+    ],
+    [
+     36,
+     36
+    ]
+   ]
+  },
+  "caete": {
+   "pivot": 73.0,
+   "nooks": [
+    [
+     54,
+     26
+    ],
+    [
+     40,
+     35
+    ],
+    [
+     58,
+     44
+    ]
+   ]
+  },
+  "cajueiro": {
+   "pivot": 67.5,
+   "nooks": [
+    [
+     68,
+     18
+    ],
+    [
+     32,
+     18
+    ],
+    [
+     50,
+     15
+    ]
+   ]
+  },
+  "cambara": {
+   "pivot": 71.1,
+   "nooks": [
+    [
+     66,
+     16
+    ],
+    [
+     32,
+     21
+    ],
+    [
+     50,
+     9
+    ],
+    [
+     36,
+     37
+    ],
+    [
+     62,
+     34
+    ]
+   ]
+  },
+  "cambuci": {
+   "pivot": 65.9,
+   "nooks": [
+    [
+     66,
+     13
+    ],
+    [
+     34,
+     12
+    ],
+    [
+     50,
+     3
+    ],
+    [
+     36,
+     28
+    ],
+    [
+     62,
+     28
+    ]
+   ]
+  },
+  "cana-de-macaco": {
+   "pivot": 69.8,
+   "nooks": [
+    [
+     50,
+     37
+    ]
+   ]
+  },
+  "canafistula": {
+   "pivot": 68.3,
+   "nooks": [
+    [
+     44,
+     19
+    ]
+   ]
+  },
+  "caraguata": {
+   "pivot": 61.7,
+   "nooks": [
+    [
+     50,
+     33
+    ]
+   ]
+  },
+  "cassia-rosa": {
+   "pivot": 73.3,
+   "nooks": [
+    [
+     64,
+     27
+    ],
+    [
+     38,
+     27
+    ]
+   ]
+  },
+  "cedro": {
+   "pivot": 61.6,
+   "nooks": [
+    [
+     56,
+     13
+    ],
+    [
+     40,
+     14
+    ]
+   ]
+  },
+  "cereja": {
+   "pivot": 70.0,
+   "nooks": [
+    [
+     50,
+     24
+    ]
+   ]
+  },
+  "chal-chal": {
+   "pivot": 68.9,
+   "nooks": [
+    [
+     58,
+     15
+    ],
+    [
+     38,
+     23
+    ],
+    [
+     56,
+     29
+    ]
+   ]
+  },
+  "chuva-de-ouro": {
+   "pivot": 59.8,
+   "nooks": [
+    [
+     46,
+     31
+    ]
+   ]
+  },
+  "cipo-de-sao-joao": {
+   "pivot": 67.8,
+   "nooks": [
+    [
+     68,
+     16
+    ],
+    [
+     32,
+     11
+    ],
+    [
+     50,
+     3
+    ],
+    [
+     36,
+     27
+    ],
+    [
+     62,
+     25
+    ]
+   ]
+  },
+  "corticeira": {
+   "pivot": 67.0,
+   "nooks": [
+    [
+     68,
+     16
+    ],
+    [
+     34,
+     15
+    ],
+    [
+     50,
+     8
+    ]
+   ]
+  },
+  "dama-da-noite": {
+   "pivot": 73.1,
+   "nooks": [
+    [
+     64,
+     15
+    ],
+    [
+     36,
+     12
+    ],
+    [
+     50,
+     5
+    ],
+    [
+     42,
+     22
+    ],
+    [
+     60,
+     27
+    ]
+   ]
+  },
+  "dipladenia": {
+   "pivot": 72.2,
+   "nooks": [
+    [
+     64,
+     17
+    ],
+    [
+     38,
+     13
+    ],
+    [
+     36,
+     28
+    ],
+    [
+     62,
+     31
+    ]
+   ]
+  },
+  "dormideira": {
+   "pivot": 68.3,
+   "nooks": [
+    [
+     56,
+     25
+    ],
+    [
+     36,
+     40
+    ],
+    [
+     62,
+     41
+    ]
+   ]
+  },
+  "falso-barbatimao": {
+   "pivot": 68.8,
+   "nooks": [
+    [
+     66,
+     23
+    ],
+    [
+     32,
+     21
+    ],
+    [
+     50,
+     12
+    ]
+   ]
+  },
+  "flor-de-maio": {
+   "pivot": 56.4,
+   "nooks": [
+    [
+     52,
+     28
+    ]
+   ]
+  },
+  "gengibre-azul": {
+   "pivot": 69.5,
+   "nooks": [
+    [
+     48,
+     31
+    ]
+   ]
+  },
+  "goiaba-serrana": {
+   "pivot": 66.2,
+   "nooks": [
+    [
+     68,
+     15
+    ],
+    [
+     32,
+     15
+    ],
+    [
+     50,
+     6
+    ]
+   ]
+  },
+  "grumixama": {
+   "pivot": 72.3,
+   "nooks": [
+    [
+     64,
+     23
+    ],
+    [
+     38,
+     24
+    ],
+    [
+     50,
+     8
+    ],
+    [
+     62,
+     37
+    ]
+   ]
+  },
+  "imbe-furado": {
+   "pivot": 59.8,
+   "nooks": [
+    [
+     48,
+     30
+    ]
+   ]
+  },
+  "iris": {
+   "pivot": 71.9,
+   "nooks": [
+    [
+     46,
+     43
+    ]
+   ]
+  },
+  "jenipapo": {
+   "pivot": 58.6,
+   "nooks": [
+    [
+     48,
+     7
+    ]
+   ]
+  },
+  "justicia-rosa": {
+   "pivot": 58.3,
+   "nooks": [
+    [
+     50,
+     28
+    ]
+   ]
+  },
+  "lantana-lilas": {
+   "pivot": 67.2,
+   "nooks": [
+    [
+     46,
+     42
+    ]
+   ]
+  },
+  "lanterninha": {
+   "pivot": 73.8,
+   "nooks": [
+    [
+     50,
+     19
+    ]
+   ]
+  },
+  "macauba": {
+   "pivot": 71.6,
+   "nooks": [
+    [
+     56,
+     9
+    ]
+   ]
+  },
+  "mandacaru": {
+   "pivot": 63.7,
+   "nooks": [
+    [
+     54,
+     28
+    ]
+   ]
+  },
+  "maracuja-doce": {
+   "pivot": 72.7,
+   "nooks": [
+    [
+     64,
+     16
+    ],
+    [
+     40,
+     12
+    ],
+    [
+     50,
+     5
+    ],
+    [
+     60,
+     31
+    ]
+   ]
+  },
+  "maracuja": {
+   "pivot": 73.3,
+   "nooks": [
+    [
+     62,
+     11
+    ],
+    [
+     38,
+     13
+    ],
+    [
+     46,
+     26
+    ]
+   ]
+  },
+  "monguba": {
+   "pivot": 61.4,
+   "nooks": [
+    [
+     52,
+     6
+    ]
+   ]
+  },
+  "mulungu": {
+   "pivot": 63.0,
+   "nooks": [
+    [
+     46,
+     10
+    ]
+   ]
+  },
+  "mutambo": {
+   "pivot": 71.7,
+   "nooks": [
+    [
+     62,
+     34
+    ],
+    [
+     40,
+     33
+    ]
+   ]
+  },
+  "onze-horas": {
+   "pivot": 64.2,
+   "nooks": [
+    [
+     68,
+     36
+    ],
+    [
+     46,
+     37
+    ]
+   ]
+  },
+  "ora-pro-nobis": {
+   "pivot": 72.3,
+   "nooks": [
+    [
+     62,
+     13
+    ],
+    [
+     38,
+     13
+    ],
+    [
+     50,
+     8
+    ],
+    [
+     58,
+     24
+    ]
+   ]
+  },
+  "pata-de-vaca": {
+   "pivot": 63.1,
+   "nooks": [
+    [
+     42,
+     18
+    ]
+   ]
+  },
+  "pau-formiga": {
+   "pivot": 61.6,
+   "nooks": [
+    [
+     50,
+     25
+    ]
+   ]
+  },
+  "pingo-de-sangue": {
+   "pivot": 71.2,
+   "nooks": [
+    [
+     54,
+     32
+    ],
+    [
+     34,
+     35
+    ]
+   ]
+  },
+  "ruelia": {
+   "pivot": 68.0,
+   "nooks": [
+    [
+     54,
+     31
+    ]
+   ]
+  },
+  "salsa-da-praia": {
+   "pivot": 65.9,
+   "nooks": [
+    [
+     68,
+     28
+    ],
+    [
+     36,
+     31
+    ],
+    [
+     50,
+     21
+    ],
+    [
+     62,
+     37
+    ]
+   ]
+  },
+  "salvia-azul": {
+   "pivot": 47.0,
+   "nooks": [
+    [
+     48,
+     20
+    ]
+   ]
+  },
+  "salvia-vermelha": {
+   "pivot": 71.7,
+   "nooks": [
+    [
+     64,
+     31
+    ],
+    [
+     38,
+     31
+    ],
+    [
+     50,
+     27
+    ]
+   ]
+  },
+  "sangra-dagua": {
+   "pivot": 61.9,
+   "nooks": [
+    [
+     60,
+     21
+    ],
+    [
+     38,
+     20
+    ],
+    [
+     50,
+     11
+    ]
+   ]
+  },
+  "sininho": {
+   "pivot": 71.6,
+   "nooks": [
+    [
+     50,
+     10
+    ]
+   ]
+  },
+  "sombreiro": {
+   "pivot": 70.9,
+   "nooks": [
+    [
+     68,
+     11
+    ],
+    [
+     36,
+     10
+    ],
+    [
+     50,
+     3
+    ],
+    [
+     36,
+     28
+    ],
+    [
+     62,
+     29
+    ]
+   ]
+  },
+  "tamboril": {
+   "pivot": 68.3,
+   "nooks": [
+    [
+     66,
+     23
+    ],
+    [
+     32,
+     22
+    ],
+    [
+     50,
+     17
+    ]
+   ]
+  },
+  "trapoeraba": {
+   "pivot": 69.8,
+   "nooks": [
+    [
+     66,
+     30
+    ],
+    [
+     34,
+     32
+    ],
+    [
+     50,
+     20
+    ],
+    [
+     62,
+     42
+    ]
+   ]
+  },
+  "unha-de-gato": {
+   "pivot": 68.1,
+   "nooks": [
+    [
+     64,
+     15
+    ],
+    [
+     36,
+     11
+    ],
+    [
+     50,
+     5
+    ]
+   ]
+  },
+  "urucum": {
+   "pivot": 69.7,
+   "nooks": [
+    [
+     64,
+     19
+    ],
+    [
+     42,
+     14
+    ],
+    [
+     50,
+     7
+    ],
+    [
+     60,
+     32
+    ]
+   ]
+  },
+  "uvaia": {
+   "pivot": 68.4,
+   "nooks": [
+    [
+     50,
+     11
+    ]
+   ]
+  },
+  "vedelia": {
+   "pivot": 62.7,
+   "nooks": [
+    [
+     46,
+     43
+    ]
+   ]
+  },
+  "vitoria-regia": {
+   "pivot": 43.0,
+   "nooks": [
+    [
+     48,
+     4
+    ]
+   ]
+  },
+  "viuvinha": {
+   "pivot": 73.4,
+   "nooks": [
+    [
+     64,
+     13
+    ],
+    [
+     34,
+     12
+    ],
+    [
+     50,
+     6
+    ]
+   ]
+  },
+  "xaxim": {
+   "pivot": 63.3,
+   "nooks": [
+    [
+     56,
+     12
+    ],
+    [
+     42,
+     11
+    ]
+   ]
   }
- }
+ },
+ "abacaxi-florida": "abacaxi",
+ "abacaxi-ancestral": "abacaxi",
+ "abrico-de-macaco-florida": "abrico-de-macaco",
+ "abrico-de-macaco-ancestral": "abrico-de-macaco",
+ "acoita-cavalo-florida": "acoita-cavalo",
+ "acoita-cavalo-ancestral": "acoita-cavalo",
+ "acucena-florida": "acucena",
+ "acucena-ancestral": "acucena",
+ "aguape-florida": "aguape",
+ "aguape-ancestral": "aguape",
+ "alamanda-florida": "alamanda",
+ "alamanda-ancestral": "alamanda",
+ "angico-florida": "angico",
+ "angico-ancestral": "angico",
+ "araca-florida": "araca",
+ "araca-ancestral": "araca",
+ "araucaria-florida": "araucaria",
+ "araucaria-ancestral": "araucaria",
+ "aroeira-salsa-florida": "aroeira-salsa",
+ "aroeira-salsa-ancestral": "aroeira-salsa",
+ "bananeira-do-mato-florida": "bananeira-do-mato",
+ "bananeira-do-mato-ancestral": "bananeira-do-mato",
+ "barba-de-velho-florida": "barba-de-velho",
+ "barba-de-velho-ancestral": "barba-de-velho",
+ "begonia-maculata-florida": "begonia-maculata",
+ "begonia-maculata-ancestral": "begonia-maculata",
+ "begonia-florida": "begonia",
+ "begonia-ancestral": "begonia",
+ "biri-florida": "biri",
+ "biri-ancestral": "biri",
+ "brinco-de-princesa-florida": "brinco-de-princesa",
+ "brinco-de-princesa-ancestral": "brinco-de-princesa",
+ "buriti-florida": "buriti",
+ "buriti-ancestral": "buriti",
+ "butia-florida": "butia",
+ "butia-ancestral": "butia",
+ "cacaueiro-florida": "cacaueiro",
+ "cacaueiro-ancestral": "cacaueiro",
+ "cacto-macarrao-florida": "cacto-macarrao",
+ "cacto-macarrao-ancestral": "cacto-macarrao",
+ "caete-florida": "caete",
+ "caete-ancestral": "caete",
+ "cajueiro-florida": "cajueiro",
+ "cajueiro-ancestral": "cajueiro",
+ "cambara-florida": "cambara",
+ "cambara-ancestral": "cambara",
+ "cambuci-florida": "cambuci",
+ "cambuci-ancestral": "cambuci",
+ "cana-de-macaco-florida": "cana-de-macaco",
+ "cana-de-macaco-ancestral": "cana-de-macaco",
+ "canafistula-florida": "canafistula",
+ "canafistula-ancestral": "canafistula",
+ "caraguata-florida": "caraguata",
+ "caraguata-ancestral": "caraguata",
+ "cassia-rosa-florida": "cassia-rosa",
+ "cassia-rosa-ancestral": "cassia-rosa",
+ "cedro-florida": "cedro",
+ "cedro-ancestral": "cedro",
+ "cereja-florida": "cereja",
+ "cereja-ancestral": "cereja",
+ "chal-chal-florida": "chal-chal",
+ "chal-chal-ancestral": "chal-chal",
+ "chuva-de-ouro-florida": "chuva-de-ouro",
+ "chuva-de-ouro-ancestral": "chuva-de-ouro",
+ "cipo-de-sao-joao-florida": "cipo-de-sao-joao",
+ "cipo-de-sao-joao-ancestral": "cipo-de-sao-joao",
+ "corticeira-florida": "corticeira",
+ "corticeira-ancestral": "corticeira",
+ "dama-da-noite-florida": "dama-da-noite",
+ "dama-da-noite-ancestral": "dama-da-noite",
+ "dipladenia-florida": "dipladenia",
+ "dipladenia-ancestral": "dipladenia",
+ "dormideira-florida": "dormideira",
+ "dormideira-ancestral": "dormideira",
+ "falso-barbatimao-florida": "falso-barbatimao",
+ "falso-barbatimao-ancestral": "falso-barbatimao",
+ "flor-de-maio-florida": "flor-de-maio",
+ "flor-de-maio-ancestral": "flor-de-maio",
+ "gengibre-azul-florida": "gengibre-azul",
+ "gengibre-azul-ancestral": "gengibre-azul",
+ "goiaba-serrana-florida": "goiaba-serrana",
+ "goiaba-serrana-ancestral": "goiaba-serrana",
+ "grumixama-florida": "grumixama",
+ "grumixama-ancestral": "grumixama",
+ "imbe-furado-florida": "imbe-furado",
+ "imbe-furado-ancestral": "imbe-furado",
+ "iris-florida": "iris",
+ "iris-ancestral": "iris",
+ "jenipapo-florida": "jenipapo",
+ "jenipapo-ancestral": "jenipapo",
+ "justicia-rosa-florida": "justicia-rosa",
+ "justicia-rosa-ancestral": "justicia-rosa",
+ "lantana-lilas-florida": "lantana-lilas",
+ "lantana-lilas-ancestral": "lantana-lilas",
+ "lanterninha-florida": "lanterninha",
+ "lanterninha-ancestral": "lanterninha",
+ "macauba-florida": "macauba",
+ "macauba-ancestral": "macauba",
+ "mandacaru-florida": "mandacaru",
+ "mandacaru-ancestral": "mandacaru",
+ "maracuja-doce-florida": "maracuja-doce",
+ "maracuja-doce-ancestral": "maracuja-doce",
+ "maracuja-florida": "maracuja",
+ "maracuja-ancestral": "maracuja",
+ "monguba-florida": "monguba",
+ "monguba-ancestral": "monguba",
+ "mulungu-florida": "mulungu",
+ "mulungu-ancestral": "mulungu",
+ "mutambo-florida": "mutambo",
+ "mutambo-ancestral": "mutambo",
+ "onze-horas-florida": "onze-horas",
+ "onze-horas-ancestral": "onze-horas",
+ "ora-pro-nobis-florida": "ora-pro-nobis",
+ "ora-pro-nobis-ancestral": "ora-pro-nobis",
+ "pata-de-vaca-florida": "pata-de-vaca",
+ "pata-de-vaca-ancestral": "pata-de-vaca",
+ "pau-formiga-florida": "pau-formiga",
+ "pau-formiga-ancestral": "pau-formiga",
+ "pingo-de-sangue-florida": "pingo-de-sangue",
+ "pingo-de-sangue-ancestral": "pingo-de-sangue",
+ "ruelia-florida": "ruelia",
+ "ruelia-ancestral": "ruelia",
+ "salsa-da-praia-florida": "salsa-da-praia",
+ "salsa-da-praia-ancestral": "salsa-da-praia",
+ "salvia-azul-florida": "salvia-azul",
+ "salvia-azul-ancestral": "salvia-azul",
+ "salvia-vermelha-florida": "salvia-vermelha",
+ "salvia-vermelha-ancestral": "salvia-vermelha",
+ "sangra-dagua-florida": "sangra-dagua",
+ "sangra-dagua-ancestral": "sangra-dagua",
+ "sininho-florida": "sininho",
+ "sininho-ancestral": "sininho",
+ "sombreiro-florida": "sombreiro",
+ "sombreiro-ancestral": "sombreiro",
+ "tamboril-florida": "tamboril",
+ "tamboril-ancestral": "tamboril",
+ "trapoeraba-florida": "trapoeraba",
+ "trapoeraba-ancestral": "trapoeraba",
+ "unha-de-gato-florida": "unha-de-gato",
+ "unha-de-gato-ancestral": "unha-de-gato",
+ "urucum-florida": "urucum",
+ "urucum-ancestral": "urucum",
+ "uvaia-florida": "uvaia",
+ "uvaia-ancestral": "uvaia",
+ "vedelia-florida": "vedelia",
+ "vedelia-ancestral": "vedelia",
+ "vitoria-regia-florida": "vitoria-regia",
+ "vitoria-regia-ancestral": "vitoria-regia",
+ "viuvinha-florida": "viuvinha",
+ "viuvinha-ancestral": "viuvinha",
+ "xaxim-florida": "xaxim",
+ "xaxim-ancestral": "xaxim"
 }
