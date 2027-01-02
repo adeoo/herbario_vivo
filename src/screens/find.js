@@ -14,7 +14,7 @@ import { header, route } from '../main.js';
 import { resultHtml } from '../ui/result.js';
 import { plantImg } from '../art/index.js';
 import { esc, toast, errText, confetti } from '../ui/dom.js';
-import { openCamera, useCamera } from '../ui/camera.js';
+import { openCamera, useCamera, liveCamera, startLive, stopLive, snap } from '../ui/camera.js';
 
 export function render(main) {
   const f = { thumb: null, idImg: null, lat: null, lng: null, acc: null, gps: 'idle', plant: null, note: '', confidence: null, idName: null, stage: null, group: null, name: null };
@@ -37,13 +37,41 @@ export function render(main) {
   };
 
   const stepPhoto = () => {
+    if (liveCamera()) return stepLive();
     main.innerHTML = `${header(t('find_title'))}<div class="find-step">
       <label class="camera-box" for="cam" style="cursor:pointer">${f.thumb ? `<img src="${f.thumb}" alt="">` : `<span class="corners"></span><span class="big big-ic">${icon('camera')}</span>`}</label>
       <p class="center b" style="margin:10px 0">${t('find_take_p')}</p>
       <label class="btn y" for="cam" id="takebtn">${icon('camera')} ${t('find_take')}</label></div>`;
   };
 
+  // what the camera sees, and one button
+  const stepLive = async () => {
+    main.innerHTML = `${header(t('find_title'))}<div class="find-step">
+      <div class="camera-box"><span class="big big-ic">${icon('camera')}</span><video id="live" playsinline muted autoplay hidden></video></div>
+      <p class="center b" style="margin:10px 0">${t('find_take_p')}</p>
+      <button class="btn y" id="takebtn" disabled>${icon('camera')} ${t('find_take')}</button></div>`;
+    const video = main.querySelector('#live'), btn = main.querySelector('#takebtn');
+    const on = await startLive(video);
+    if (on === null) return;
+    if (!on) return stepPhoto();                        // not possible here: the phone's own camera
+    video.hidden = false; btn.disabled = false;
+    getGps();
+    btn.onclick = async () => {
+      btn.disabled = true;
+      const photo = await snap(video).catch(() => null);
+      if (!photo) { btn.disabled = false; return toast(t('find_photo_bad')); }
+      onPhoto(photo);
+    };
+  };
+  // the camera rests while the game is in the background
+  const onSleep = () => {
+    if (!main.querySelector('#live')) return;
+    if (document.hidden) stopLive(); else stepPhoto();
+  };
+  document.addEventListener('visibilitychange', onSleep);
+
   const onPhoto = async file => {
+    stopLive();
     getGps();
     try { [f.thumb, f.idImg] = await shrink(file, [360, 0.72], [1280, 0.88]); } catch { f.thumb = null; }
     // Every find needs a real photo. Online, Pl@ntNet says which plant it is.
@@ -137,8 +165,9 @@ export function render(main) {
   const buttons = got => `<div class="stack" style="margin-top:16px"><a class="btn y" href="#/forest">${icon('plant')} ${t(got.points ? 'di_decorate' : 'di_plant')}</a><button class="btn" id="more">${icon('camera')} ${t('find_more')}</button></div>`;
   const bindButtons = () => { main.querySelector('#more').onclick = again; };
 
+  const release = useCamera({ onOpen: getGps, onPhoto });
   stepPhoto();
-  return useCamera({ onOpen: getGps, onPhoto });
+  return () => { release(); stopLive(); document.removeEventListener('visibilitychange', onSleep); };
 }
 
 const zoneLabel = id => (id === 'fora' ? t('map_outside') : (id || '').replace(/-/g, ' ').replace(/\b\w/g, m => m.toUpperCase()));

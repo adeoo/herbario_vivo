@@ -21,8 +21,8 @@ const server = file || url ? null : spawn(process.execPath, ['tools/serve.js', S
 await new Promise(r => setTimeout(r, 600));
 const URL_ = url || (file ? 'file://' + path.resolve(file) : `http://localhost:${PORT}/?demo`);
 
-const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'], ...(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {}) });
-const ctx = await browser.newContext({ ...DEVICES[device], isMobile: true, hasTouch: true, ignoreHTTPSErrors: true, geolocation: { latitude: -23.5614, longitude: -46.6566 }, permissions: ['geolocation'], locale: lang === 'pt' ? 'pt-BR' : 'en-GB' });
+const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-fake-device-for-media-stream', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'], ...(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {}) });
+const ctx = await browser.newContext({ ...DEVICES[device], isMobile: true, hasTouch: true, ignoreHTTPSErrors: true, geolocation: { latitude: -23.5614, longitude: -46.6566 }, permissions: ['geolocation', 'camera'], locale: lang === 'pt' ? 'pt-BR' : 'en-GB' });
 const page = await ctx.newPage(); page.setDefaultTimeout(10000);
 const problems = [];
 page.on('pageerror', e => problems.push('page error: ' + e.message));
@@ -144,17 +144,37 @@ await step('album, plant page and walking deck', async () => {
   await page.locator('a[href="#/album"]').tap(); await page.waitForSelector('.grid3'); await shot('stickers'); await noOverflow(); assert.ok(await page.locator('.spot.none b').evaluateAll(all => all.length && all.every(b => b.textContent.trim() && !b.textContent.includes('?'))), 'every empty place says which plant goes there'); await page.locator('[data-jump="dupla"]').tap(); await page.waitForTimeout(700); await shot('stickers-dupla'); await page.locator('[data-tab="trees"]').tap(); await shot('album'); await page.evaluate(() => scrollTo(0, 9999)); await shot('album-travellers'); await noOverflow(); await page.locator('[data-plant="embauba"]').tap(); await page.waitForSelector('.sticker'); await shot('plant-page'); await noOverflow(); await page.locator('.st-front .st-peel').first().tap(); await page.waitForSelector('.sticker.turned'); await shot('plant-back'); await page.locator('.st-back .st-peel').first().tap(); assert.equal(await page.locator('.sticker.turned').count(), 0);
   await page.locator('#deck').tap(); assert.deepEqual((await F()).deck, ['embauba']); await shot('deck');
 });
-await step('one tap on the camera button opens the camera, from any screen', async () => {
+const openFrom = async from => { await page.evaluate(h => { location.hash = '#/' + h; }, from); await page.waitForSelector(from === 'map' ? '#gl canvas, .todo' : from === 'forest' ? '.tray' : '#takebtn'); await page.waitForTimeout(500); };
+const cameraOn = () => page.waitForFunction(() => { const v = document.getElementById('live'); return v && !v.hidden && v.videoWidth > 0 && !document.getElementById('takebtn').disabled; });
+const phoneCamera = async () => {
   const opens = tap => Promise.all([page.waitForEvent('filechooser'), tap()]).then(([c]) => c);
-  for (const from of ['map', 'forest', 'find']) {
-    await page.evaluate(h => { location.hash = '#/' + h; }, from); await page.waitForSelector(from === 'map' ? '#gl canvas, .todo' : from === 'forest' ? '.tray' : '#takebtn'); await page.waitForTimeout(500);
-    await opens(() => page.locator('.tabs a.find').tap()); await page.waitForSelector('#takebtn'); assert.equal(await page.locator('#gl, .tray').count(), 0, 'the heavy screens are gone while the camera is open');
-  }
+  for (const from of ['map', 'forest', 'find']) { await openFrom(from); await opens(() => page.locator('.tabs a.find').tap()); await page.waitForSelector('#takebtn'); assert.equal(await page.locator('#gl, .tray').count(), 0, 'the heavy screens are gone while the camera is open'); }
   await shot('camera-closed-again');                                        // closed without a photo: the button is still there
   const c = await opens(() => page.locator('#takebtn').tap()); await c.setFiles('tests/e2e/leaf.png'); await page.waitForSelector('[data-pick]');
   await page.locator('[data-o="mangueira"]').tap(); await page.waitForSelector('.reveal #more');
   await (await opens(() => page.locator('#more').tap())).setFiles('tests/e2e/leaf.png'); await page.waitForSelector('[data-pick]');   // "Find another", with the same picture
-});
+};
+if (device === 'iphone') await step("one tap opens the iPhone's camera, from any screen", phoneCamera);
+else {
+  await step('one tap shows the live camera, from any screen, and the next tap takes the photo', async () => {
+    const choosers = []; page.on('filechooser', c => choosers.push(c));
+    await page.evaluate(() => { window.__tracks = []; const m = navigator.mediaDevices, real = m.getUserMedia.bind(m); m.getUserMedia = async o => { const s = await real(o); window.__tracks.push(...s.getTracks()); return s; }; });
+    const running = () => page.evaluate(() => window.__tracks.filter(x => x.readyState === 'live').length);
+    for (const from of ['map', 'forest', 'find']) { await openFrom(from); await page.locator('.tabs a.find').tap(); await cameraOn(); assert.equal(await page.locator('#gl, .tray').count(), 0); assert.equal(await running(), 1, 'one camera on'); }
+    await shot('camera-live'); await noOverflow();
+    await openFrom('forest'); assert.equal(await running(), 0, 'the camera is off on other screens');
+    await page.locator('.tabs a.find').tap(); await cameraOn();
+    const sleep = h => page.evaluate(h => { Object.defineProperty(document, 'hidden', { value: h, configurable: true }); Object.defineProperty(document, 'visibilityState', { value: h ? 'hidden' : 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, h);
+    await sleep(true); assert.equal(await running(), 0, 'off in the background'); await sleep(false); await cameraOn();
+    await page.locator('#takebtn').tap(); await page.waitForSelector('[data-pick]'); assert.equal(await running(), 0, 'off after the photo');
+    await page.locator('[data-o="mangueira"]').tap(); await page.waitForSelector('.reveal #more'); await shot('camera-photo-used');
+    await page.locator('#more').tap(); await cameraOn(); assert.equal(choosers.length, 0, "the phone's own question never shows");
+  });
+  await step("camera not allowed: one tap opens the phone's own camera instead", async () => {
+    await page.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('no', 'NotAllowedError'); }; });
+    await openFrom('map'); await page.locator('.tabs a.find').tap(); await page.waitForSelector('label#takebtn'); await phoneCamera();
+  });
+}
 await step('a real find with a photo gives seeds', async () => {
   await page.locator('.tabs a.find').tap(); await page.setInputFiles('#cam', 'tests/e2e/leaf.png'); await page.waitForSelector('[data-pick]'); await shot('find-pick'); await page.locator('[data-pick="sibipiruna"]').tap();
   await shot('find-note'); await page.locator('#go').tap(); await page.waitForSelector('.reveal', { timeout: 20000 }); await shot('find-seeds'); await noOverflow();
