@@ -559,5 +559,29 @@ export const MORE_PLANTS = [
     hint: { pt: 'Frutinhos pretos, duros e cheios de bolinhas, como pequenas amoras de madeira.', en: 'Hard, black, bumpy little fruits, like small wooden blackberries.' },
     fact: { pt: 'Os frutos cheiram a mel e são comida de macacos, cutias e antas.', en: 'Its fruits smell like honey and feed monkeys, agoutis and tapirs.' },
     months: { flower: [9, 10, 11], fruit: [4, 5, 6, 7, 8, 9] }
+  },
+  // Found in a real forest before they had a card (January 2027)
+  {
+    id: 'saboeiro', short: 'Saboeiro', copies: 0, rarity: 3, set: 'gigantes-da-mata',
+    name: { pt: 'Saboeiro', en: 'Soapberry (Saboeiro)' }, sci: 'Sapindus saponaria',
+    hint: { pt: 'Folhas em pares, compridas e pontudas, e cachos de bolinhas cor de mel, quase transparentes.', en: 'Long, pointed leaflets in pairs, and bunches of honey-coloured balls you can almost see through.' },
+    fact: { pt: 'A casca da fruta faz espuma na água. Muita gente já lavou roupa com ela!', en: 'The skin of the fruit makes foam in water. People have washed clothes with it!' },
+    months: { flower: [3, 4, 5, 6, 7], fruit: [7, 8, 9, 10, 11, 12] }
+  },
+  {
+    id: 'comigo-ninguem-pode', short: 'Comigo-ninguém-pode', copies: 0, rarity: 2, set: 'flores-e-folhagens',
+    name: { pt: 'Comigo-ninguém-pode', en: 'Dumb cane (Comigo-ninguém-pode)' }, sci: 'Dieffenbachia seguine',
+    hint: { pt: 'Folhas grandes e largas, verdes com manchas claras no meio. Muito comum em vasos e entradas.', en: 'Big, wide leaves, green with pale patches in the middle. Very common in pots and doorways.' },
+    fact: { pt: 'O nome é um aviso: a seiva tem cristais minúsculos que queimam a boca. É só para olhar!', en: 'Its name means "nobody can beat me", and it is a warning: tiny crystals in its sap burn the mouth. Look, but don’t touch!' },
+    months: { flower: [], fruit: [] },
+    plantnet: { names: ['Dieffenbachia picta', 'Dieffenbachia maculata', 'Dieffenbachia amoena'], alsoCounts: [] }
+  },
+  {
+    id: 'ora-pro-nobis-de-arvore', short: 'Ora-pro-nóbis-de-árvore', copies: 0, rarity: 3, set: 'trepadeiras-e-arbustos',
+    name: { pt: 'Ora-pro-nóbis-de-árvore', en: 'Rose cactus (Ora-pro-nóbis-de-árvore)' }, sci: 'Rhodocactus grandifolius',
+    hint: { pt: 'Arvorezinha com tufos de espinhos no tronco e flores cor-de-rosa que parecem rosas.', en: 'A small tree with tufts of thorns on its trunk and pink flowers that look like roses.' },
+    fact: { pt: 'Parece uma roseira, mas é um cacto, parente da ora-pro-nóbis que sobe nos muros.', en: 'It looks like a rose bush, but it is a cactus, a cousin of the ora-pro-nóbis that climbs walls.' },
+    months: { flower: [10, 11, 12, 1, 2, 3], fruit: [2, 3, 4, 5] },
+    plantnet: { names: ['Pereskia grandifolia'], alsoCounts: [] }
   }
 ];

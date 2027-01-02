@@ -135,6 +135,9 @@
  "chuva-de-ouro-broto": "sprout",
  "cacto-macarrao-broto": "sprout",
  "ora-pro-nobis-broto": "sprout",
+ "saboeiro-broto": "sprout",
+ "comigo-ninguem-pode-broto": "sprout",
+ "ora-pro-nobis-de-arvore-broto": "sprout",
  "tamboril-broto": "sprout",
  "angico-broto": "sprout",
  "acoita-cavalo-broto": "sprout",
@@ -1611,6 +1614,53 @@
      11
     ]
    ]
+  },
+  "comigo-ninguem-pode": {
+   "pivot": 68.8,
+   "nooks": [
+    [
+     56,
+     19
+    ]
+   ]
+  },
+  "ora-pro-nobis-de-arvore": {
+   "pivot": 60.9,
+   "nooks": [
+    [
+     62,
+     12
+    ],
+    [
+     36,
+     12
+    ],
+    [
+     50,
+     6
+    ]
+   ]
+  },
+  "saboeiro": {
+   "pivot": 66.1,
+   "nooks": [
+    [
+     66,
+     12
+    ],
+    [
+     32,
+     10
+    ],
+    [
+     50,
+     5
+    ],
+    [
+     36,
+     22
+    ]
+   ]
   }
  },
  "abacaxi-florida": "abacaxi",
@@ -1764,5 +1814,11 @@
  "viuvinha-florida": "viuvinha",
  "viuvinha-ancestral": "viuvinha",
  "xaxim-florida": "xaxim",
- "xaxim-ancestral": "xaxim"
+ "xaxim-ancestral": "xaxim",
+ "comigo-ninguem-pode-florida": "comigo-ninguem-pode",
+ "comigo-ninguem-pode-ancestral": "comigo-ninguem-pode",
+ "ora-pro-nobis-de-arvore-florida": "ora-pro-nobis-de-arvore",
+ "ora-pro-nobis-de-arvore-ancestral": "ora-pro-nobis-de-arvore",
+ "saboeiro-florida": "saboeiro",
+ "saboeiro-ancestral": "saboeiro"
 }
