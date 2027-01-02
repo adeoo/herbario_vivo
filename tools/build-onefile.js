@@ -9,6 +9,7 @@ for (const f of new Set(Object.values(manifest))) files[f] = 'data:image/webp;ba
 const trees = JSON.parse(read('art/trees/manifest.json'));
 for (const t of new Set(Object.values(trees))) for (const f of [`${t}.webp`, `${t}-base.webp`, `${t}-crown.webp`].filter(f => fs.existsSync('art/trees/' + f))) files[f] = 'data:image/webp;base64,' + fs.readFileSync('art/trees/' + f).toString('base64');
 for (const f of fs.readdirSync('art/animals')) files[f] = 'data:image/webp;base64,' + fs.readFileSync('art/animals/' + f).toString('base64');
+for (const f of fs.readdirSync('art/decor')) files['decor-' + f] = 'data:image/webp;base64,' + fs.readFileSync('art/decor/' + f).toString('base64');
 const script = s => `<script>${s.replace(/<\/script/g, '<\\/script')}</script>`;
 // Some phones block saving for files opened from Downloads: then the game still runs, but forgets when closed.
 const store = `try{localStorage.getItem('x')}catch(e){const m={};Object.defineProperty(window,'localStorage',{value:{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},clear(){for(const k in m)delete m[k]}}})}`;

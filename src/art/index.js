@@ -48,8 +48,6 @@ export function treeImg(id, stage = 'florida') {
 // A plant growing on another tree: only its leaves and flower, without the ground.
 export const airImg = id => `<img src="${treeSrc(trees[id + '-florida'] + '-crown.webp')}" alt="" draggable="false">`;
 
-// Small green tree that marks a park on the map.
-
 // A little tree in the forest: the crown is its own layer, so it can move in the breeze.
 // n (the tree's number) gives each tree its own rhythm. Giants also drop petals.
 // home: animals live here (src/art/life.js puts them in), so a tree that stands still gets its frame too.
