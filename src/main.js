@@ -22,6 +22,7 @@ import * as Clareira from './screens/clareira.js';
 import * as Forest from './screens/forest.js';
 import { startTest, bindTestBar, testBar } from './forest/testmode.js';
 import { loadForest } from './forest/store.js';
+import { offerWake } from './ui/wake.js';
 import * as Week from './screens/week.js';
 import * as Settings from './screens/settings.js';
 
@@ -67,9 +68,10 @@ export async function onSignedIn() {
     toast(t('offline_note'));
   }
   if (S.profile?.lang && S.profile.lang !== getLang() && !localStorage.getItem('hv_lang')) setLang(S.profile.lang);
-  if (!S.profile?.tutorial_done) return renderTutorial(app, async () => { await S.api.updateProfile({ tutorial_done: true }).catch(() => {}); S.profile.tutorial_done = true; saveCache(); location.hash = '#/forest'; route(); }, { skipPartner: S.api.kind === 'local' || (CONFIG.forestTest) });
+  if (!S.profile?.tutorial_done) return renderTutorial(app, async () => { await S.api.updateProfile({ tutorial_done: true }).catch(() => {}); S.profile.tutorial_done = true; saveCache(); location.hash = '#/forest'; await route(); offerWake(); }, { skipPartner: S.api.kind === 'local' || (CONFIG.forestTest) });
   if (!location.hash) location.hash = '#/forest';
-  route();
+  await route();
+  offerWake();
 }
 
 export function header(title, sub = '', extra = '') {
@@ -91,6 +93,7 @@ document.addEventListener('forest-changed', async e => {
   if (/^#\/(album|week)/.test(location.hash) && !modalOpen()) { const y = scrollY; await route(); scrollTo(0, y); }
   if (e.detail.lost.length) toast(t('fo_lost'));
 });
+document.addEventListener('card-awake', () => route());
 document.addEventListener('forest-trouble', e => toast(t(e.detail === 'offline' ? 'offline_note' : e.detail === 'old_game' ? 'update_ready' : 'err_generic')));
 
 let current = null;

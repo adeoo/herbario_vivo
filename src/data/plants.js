@@ -15,6 +15,7 @@
 //  set    = album page id (see SETS below)
 // ============================================================
 import CATALOG from './catalog.js';
+import { MORE_PLANTS } from './plants-76.js';
 
 export const PLANTS = [
   {
@@ -110,7 +111,8 @@ export const PLANTS = [
     name: { pt: 'Clúsia', en: 'Clusia' }, sci: 'Clusia fluminensis',
     hint: { pt: 'Arbusto de folhas grossas e arredondadas, duras como couro. Muito usado em cercas vivas.', en: 'A shrub with thick, rounded, leathery leaves. Very common in hedges.' },
     fact: { pt: 'Vem das restingas do litoral, por isso aguenta sol forte e sal.', en: 'It comes from coastal sand forests, so it handles strong sun and salt.' },
-    months: { flower: [10, 11, 12, 1, 2], fruit: [2, 3, 4, 5] }
+    months: { flower: [10, 11, 12, 1, 2], fruit: [2, 3, 4, 5] },
+    plantnet: { names: [], alsoCounts: ['Clusia panapanari'] }   // looks almost the same; the one in gardens is fluminensis
   },
   {
     id: 'guaimbe', short: 'Guaimbê', copies: 0, rarity: 1, set: 'moradoras-do-alto',
@@ -188,7 +190,8 @@ export const PLANTS = [
     hint: { pt: 'Folhas em pares, como um casquinho de boi. Vagem marrom, grossa e dura.', en: 'Leaves in pairs, like a small hoof print. Thick, hard brown pods.' },
     fact: { pt: 'A resina do seu parente antigo virou âmbar, com insetos presos há milhões de anos.', en: 'Resin from its ancient relatives became amber, with insects trapped for millions of years.' },
     months: { flower: [10, 11, 12, 1, 2], fruit: [4, 5, 6, 7, 8, 9, 10, 11] }
-  }
+  },
+  ...MORE_PLANTS
 ];
 
 export const SETS = [
@@ -198,6 +201,7 @@ export const SETS = [
   { id: 'frutas-nativas', icon: 'cherries', name: { pt: 'Frutas nativas', en: 'Native fruits' } },
   { id: 'palmeiras', icon: 'tree-palm', name: { pt: 'Palmeiras', en: 'Palms' } },
   { id: 'trepadeiras-e-arbustos', icon: 'potted-plant', name: { pt: 'Trepadeiras e arbustos', en: 'Climbers and shrubs' } },
+  { id: 'flores-e-folhagens', icon: 'flower', name: { pt: 'Flores e folhagens', en: 'Flowers and foliage' } },
   { id: 'moradoras-do-alto', icon: 'flower-lotus', name: { pt: 'Moradoras do alto', en: 'Life up high' } }
 ];
 
@@ -221,4 +225,9 @@ for (const p of PLANTS) {
 }
 
 export const plantById = Object.fromEntries(PLANTS.map(p => [p.id, p]));
+// Which card a scientific name belongs to (also older names, and close relatives that count as the same card).
+const norm = s => (s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+const byName = new Map();
+for (const p of PLANTS) for (const n of [p.sci, ...(p.plantnet?.names || []), ...(p.plantnet?.alsoCounts || [])]) if (!byName.has(norm(n))) byName.set(norm(n), p.id);
+export const plantForName = name => byName.get(norm(name)) || null;
 export const roleOf = id => plantById[id]?.role;

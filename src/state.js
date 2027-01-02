@@ -3,7 +3,8 @@
 import { buildCollection } from './core/collection.js';
 import { CONFIG } from './config.js';
 import { t } from './i18n.js';
-import { realTrees } from './forest/engine.js';
+import { realTrees, withTogether } from './forest/engine.js';
+import { cardOf } from './data/others.js';
 
 export const S = {
   api: null,          // backend (online or local)
@@ -42,8 +43,19 @@ export async function refresh(parts = ['pair', 'finds', 'runs']) {
   if (parts.includes('runs')) jobs.push(S.api.listRuns().then(r => (S.runs = r)));
   await Promise.all(jobs);
   S.col = buildCollection(S.finds, me(), S.pairState.partner?.id || null);
-  S.trees = realTrees(S.finds);
+  linkFinds();
   S.loaded = true;
+}
+
+// Finds from before a plant had its card belong to the card once it is awake: its page, the map and the week show them.
+export function linkFinds() {
+  const f = S.forest, old = {};
+  for (const q of f ? S.finds : []) {
+    const key = (q.name || '').split('|')[0], p = q.plant_id === 'other' && f.done[q.id] && !f.sleep[key] && !f.alien[key] && cardOf(key);
+    if (p) (old[p] ||= []).push(q);
+  }
+  for (const [p, finds] of Object.entries(old)) withTogether(finds).forEach((q, i) => Object.assign(finds[i], { plant_id: p, together: q.together }));
+  S.trees = realTrees(S.finds);
 }
 
 // Cache the last good data so the app opens fast and works offline (read-only).

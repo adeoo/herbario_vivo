@@ -8,18 +8,14 @@
 //   notplant -> no plant in the photo
 // Tune the numbers here.
 // ============================================================
-import { PLANTS } from '../data/plants.js';
+import { plantForName } from '../data/plants.js';
 import { ORGAN } from '../data/seasons.js';
 
 export const MIN_SCORE = 0.2;     // below this, the top guess is too weak to judge
 export const OUR_MIN = 0.12;      // one of our plants can win from 2nd/3rd place if at least this sure...
 export const OUR_RATIO = 0.3;     // ...and at least 30% as sure as the top guess
 
-const norm = s => (s || '').toLowerCase().replace(/\s+/g, ' ').trim();
-export function plantForName(name) {
-  const n = norm(name);
-  return PLANTS.find(p => [p.sci, ...(p.plantnet?.names || []), ...(p.plantnet?.alsoCounts || [])].some(x => norm(x) === n))?.id || null;
-}
+export { plantForName };
 
 export function verdict(resp) {
   if (!resp || resp.error === 'not_plant') return { kind: 'notplant' };

@@ -2,11 +2,12 @@
 import { icon } from '../ui/icons.js';
 import { t, L, getLang } from '../i18n.js';
 import { PLANTS, SETS, plantById } from '../data/plants.js';
-import { otherById } from '../data/others.js';
+import { otherById, cardOf } from '../data/others.js';
 import { isRare } from '../data/forest.js';
 import { S, me, refresh, saveCache, initial, myName, partnerName } from '../state.js';
 import * as E from '../forest/engine.js';
-import { loadForest, act, today } from '../forest/store.js';
+import { loadForest, act, today, cardsToWake } from '../forest/store.js';
+import { wakeThem } from '../ui/wake.js';
 import { header } from '../main.js';
 import { treeTile, bookSpot, hasSticker, hasKind, KINDS, kindName, sticker, plantStory, bigCard, levelName, zoneName } from '../ui/card.js';
 import { liveStickers } from '../ui/sticker.js';
@@ -52,20 +53,22 @@ function trees(main, top) {
     <div class="grid3">${list.map(p => treeTile(p.id)).join('')}</div>
     ${others(f.sleep, 'moon', t('al_sleep'), t('al_sleep_p'))}
     ${others(f.alien, 'airplane-tilt', `${t('al_alien')} · ${t('de_points', f.points)}`, t('al_alien_p'))}`;
+  main.querySelectorAll('[data-wake]').forEach(b => (b.onclick = () => wakeThem([b.dataset.wake])));
   main.querySelectorAll('[data-set]').forEach(b => (b.onclick = () => { currentSet = b.dataset.set; render(main); }));
 }
 
 // Native plants without a card yet, and plants from other countries: your photo, the name and where it comes from.
 function others(list, ic, title, text) {
-  const keys = Object.keys(list); if (!keys.length) return '';
+  const keys = Object.keys(list), ready = cardsToWake(); if (!keys.length) return '';
   return `<div class="box" style="margin-top:14px"><h3>${icon(ic)} ${esc(title)}</h3><p class="muted">${esc(text)}</p><div class="otherrows">${keys.map(k => {
     const o = otherById[k], shot = S.finds.find(q => q.plant_id === 'other' && q.name?.split('|')[0] === k && q.thumb && !q.thumb.startsWith('other:'));
-    return `<div class="row">${shot ? `<img src="${esc(shot.thumb)}" alt="">` : `<span class="noshot">${icon('leaf')}</span>`}<span class="grow"><b>${esc(otherName(k, S.finds.find(q => q.name?.startsWith(k + '|'))?.name.split('|')[1]))}</b>${o ? `<br><i class="muted">${esc(o.sci)}</i>` : ''}</span>${o?.from ? `<span class="muted">${esc(t('al_from', L(o.from)))}</span>` : ''}</div>`;
+    return `<div class="row">${shot ? `<img src="${esc(shot.thumb)}" alt="">` : `<span class="noshot">${icon('leaf')}</span>`}<span class="grow"><b>${esc(otherName(k, S.finds.find(q => q.name?.startsWith(k + '|'))?.name.split('|')[1]))}</b>${o ? `<br><i class="muted">${esc(o.sci)}</i>` : ''}</span>${ready.includes(cardOf(k)) ? `<button class="btn sm" data-wake="${cardOf(k)}">${t('wk_go')}</button>` : o?.from ? `<span class="muted">${esc(t('al_from', L(o.from)))}</span>` : ''}</div>`;
   }).join('')}</div></div>`;
 }
 
 // The plant's year: a small chart with a row for flowers and a row for fruit.
 function year(p) {
+  if (!p.months.flower.length && !p.months.fruit.length) return '';   // a fern has no flowers and no fruit
   const ms = t('months'), now = +today().slice(5, 7), inS = p.months.flower.includes(now) || p.months.fruit.includes(now);
   const row = (label, list, cls) => (list.length ? `<div class="yr ${cls}" role="img" aria-label="${esc(label)}: ${list.map(m => ms[m - 1]).join(', ')}"><b>${label}</b>${ms.map((m, k) => `<i class="${list.includes(k + 1) ? 'on' : ''}"></i>`).join('')}</div>` : '');
   return `<h2>${t('card_season')}${inS ? ` <small>${t('in_season')}</small>` : ''}</h2><div class="year"><div class="yr" aria-hidden="true"><b></b>${ms.map((m, k) => `<span class="${now === k + 1 ? 'now' : ''}">${m[0]}</span>`).join('')}</div>${row(t('card_flower'), p.months.flower, 'fl')}${row(t('card_fruit'), p.months.fruit, 'fr')}</div>`;

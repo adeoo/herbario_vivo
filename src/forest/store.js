@@ -1,7 +1,8 @@
 // Loads the forest, changes it, and turns new finds into seeds.
 // Every change goes through act(). Without an account the forest lives on this phone;
 // with an account it is shared with the partner and kept the same on both phones (sync.js).
-import { S, me, refresh } from '../state.js';
+import { S, me, refresh, linkFinds } from '../state.js';
+import { cardOf } from '../data/others.js';
 import { CONFIG } from '../config.js';
 import * as E from './engine.js';
 import { play } from './moves.js';
@@ -29,13 +30,24 @@ export async function loadForest() {
   if (!S.forest) {
     await askDay();
     if (isShared()) await openShared();
-    else { S.forest = await S.api.getForest(); S.forest ||= E.newForest(today()); await S.api.saveForest(S.forest); }
+    else { S.forest = await S.api.getForest(); S.forest = S.forest ? E.upgrade(S.forest) : E.newForest(today()); await S.api.saveForest(S.forest); }
   }
   // Each phone claims its own player's finds, so the one who took the photo sees what it gave.
   const news = S.finds.filter(q => q.plant_id && !S.forest.done[q.id] && (!isShared() || q.user_id === me())).map(({ thumb, note, ...q }) => q);
   const got = news.length ? act('claim', news) || [] : [];
   if (got.length) last = got;
+  // a sleeping plant that turns out to belong to a card you already have joins it without a scene
+  for (const p of cardsToWake()) if (!S.forest.woken[p] && E.level(S.forest, p)) wakeCard(p);
+  linkFinds();
   return got;
+}
+// Cards that wait for this player to wake them up.
+export const cardsToWake = () => E.toWake(S.forest, me());
+export const sleepingFinds = p => S.finds.filter(q => q.plant_id === 'other' && cardOf((q.name || '').split('|')[0]) === p);
+export function wakeCard(p) {
+  const r = act('wakeCard', p, me(), sleepingFinds(p).map(({ id, user_id, lat, lng, day, created_at }) => ({ id, user_id, lat, lng, day, created_at })));
+  linkFinds();
+  return r;
 }
 export const resultOf = id => last.find(r => r.find === id);
 

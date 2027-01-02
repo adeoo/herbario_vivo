@@ -39,9 +39,10 @@ export const MOVES = {
     f.news = { day, r: JSON.parse(JSON.stringify(r)) };
     return r;
   },
+  wakeCard: (f, p, user, finds) => E.wakeCard(f, p, user, finds),
   claim: (f, finds) => { const got = E.claimFinds(f, finds); return got.length ? got : null; }
 };
 // Quiet moves: nobody needs to hear that the partner's phone already did them.
-export const QUIET = ['wake', 'claim', 'deck', 'collect', 'takeWeek'];
+export const QUIET = ['wake', 'claim', 'deck', 'collect', 'takeWeek', 'wakeCard'];
 
 export function play(f, name, args) { return MOVES[name](f, ...args) || null; }

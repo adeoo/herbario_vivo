@@ -20,7 +20,7 @@ const giantAt = (f, p, x, y, k = 'c') => { for (const [i, j] of [[0, 0], [1, 0],
 const nights = (f, n) => { let r; for (let i = 0; i < n; i++) r = E.newDay(f, undefined, () => 0.3); return r; };
 
 test('lists fit together: families, how common, chapters, texts and pictures', () => {
-  for (const p of PLANTS) { assert.ok(FAMILY[p.id] && D.FREQ[p.id], p.id); assert.ok(p.months.flower.length && (p.months.fruit.length || !stampsOf(p.id).includes('fr')), p.id + ' months'); }
+  for (const p of PLANTS) { assert.ok(FAMILY[p.id] && D.FREQ[p.id], p.id); assert.ok(p.months.flower && p.months.fruit && stampsOf(p.id)[0] === 'le', p.id + ' months'); }
   assert.equal(Object.keys(FAMILY).length, PLANTS.length);
   assert.deepEqual(BOOK.slice().sort(), ANIMALS.map(a => a.id).sort(), 'every animal is in exactly one chapter');
   for (const l of Object.values(LANGS)) {
@@ -202,3 +202,26 @@ test('chapters: open with trees found, not too early, and never later than their
   const g = E.newForest('2027-01-04'); E.newDay(g, '2027-12-31'); assert.equal(g.chapter, CHAPTERS.length, 'nobody gets stuck'); assert.equal(E.nextChapter(g), null);
 });
 test('the forest can be saved and loaded', () => { const { f } = play('planner', 15, 1); const g = JSON.parse(JSON.stringify(f)); assert.deepEqual(g, f); assert.ok(E.newDay(g)); });
+// ---------- waking up cards ----------
+const old = (id, u, name, more = {}) => ({ id, user_id: u, plant_id: 'other', group: 'native', name, lat: -23.5, lng: -46.6, day: '2027-01-02', created_at: '2027-01-02T12:00:00Z', ...more });
+test('a sleeping plant wakes up: the old find counts, one seed, and the partner gets the moment too', () => {
+  const f = fresh(), o = old('w1', 'a', 'Cereus jamacaru|Mandacaru'); E.claimFinds(f, [o]); assert.deepEqual(E.toWake(f, 'a'), ['mandacaru']);
+  const bag = E.seedCount(f), r = E.wakeCard(f, 'mandacaru', 'a', [o]);
+  assert.equal(r.n, 1); assert.equal(r.level, E.level(f, 'mandacaru')); assert.ok(r.level > 0); assert.equal(E.seedCount(f), bag + 1); assert.deepEqual(f.sleep, {});
+  assert.equal(E.wakeCard(f, 'mandacaru', 'a', [o]), null, 'only once'); assert.deepEqual(E.toWake(f, 'a'), []); assert.deepEqual(E.toWake(f, 'b'), ['mandacaru']);
+  assert.equal(E.wakeCard(f, 'mandacaru', 'b', []).n, 0); assert.equal(E.seedCount(f), bag + 1); assert.deepEqual(E.toWake(f, 'b'), []);
+});
+test('found on the same walk, minutes and steps apart: it wakes up as found together', () => {
+  const f = fresh(), a = old('w1', 'a', 'Psidium cattleyanum|x'), b = old('w2', 'b', 'Psidium cattleyanum|y', { created_at: '2027-01-02T12:04:00Z', lat: -23.5001 });
+  E.claimFinds(f, [a, b]); const r = E.wakeCard(f, 'araca', 'a', [a, b]); assert.ok(r.dupla); assert.equal(r.kind, 't'); assert.equal(f.found.filter(t => t.p === 'araca').length, 1);
+  const g = fresh(), c = { ...b, created_at: '2027-01-02T13:00:00Z' }; E.claimFinds(g, [a, c]); assert.ok(!E.wakeCard(g, 'araca', 'a', [a, c]).dupla, 'an hour apart is not together');
+});
+test('a plant without a card keeps sleeping, and one whose card is already there joins without a scene', () => {
+  const f = fresh(), s = old('w1', 'a', 'Sapindus saponaria|Saboeiro'), c = old('w2', 'a', 'Clusia panapanari|Clusia'); E.claimFinds(f, [s, c]);
+  f.found.push({ p: 'clusia', k: 'c', u: ['a'], lat: 1, lng: 1, last: f.date }); assert.deepEqual(E.toWake(f, 'a'), ['clusia']);
+  assert.equal(E.wakeCard(f, 'clusia', 'a', [c]).n, 0); assert.deepEqual(E.toWake(f, 'b'), []); assert.deepEqual(Object.keys(f.sleep).length, 1);
+});
+test('a forest from before the 76 plants: who lives there stays with the old wish, newcomers ask for one more', () => {
+  const f = fresh(); for (const [p, x, y] of [['jeriva', 0, 0], ['pitanga', 1, 0], ['pitanga', 0, 1]]) put(f, p, x, y); nights(f, 1); assert.equal(lives(f, 'maritaca'), 0, 'two neighbours are not enough any more');
+  f.v = 3; delete f.woken; f.homes.push({ a: 'maritaca', t: f.trees[0].id, n: 0 }); E.upgrade(f); assert.equal(f.v, E.VERSION); nights(f, 2); assert.equal(lives(f, 'maritaca'), 1);
+});

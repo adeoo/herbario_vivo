@@ -10,17 +10,26 @@ export const FAMILY = {
   pitanga: 'fruit', jabuticaba: 'fruit', aroeira: 'fruit', jeriva: 'fruit', embauba: 'fruit', goiabeira: 'fruit', clusia: 'fruit', 'pau-ferro': 'fruit', jucara: 'fruit', jatoba: 'fruit',
   sibipiruna: 'flower', primavera: 'flower', quaresmeira: 'flower', 'ipe-amarelo': 'flower', 'ipe-roxo': 'flower', 'ipe-branco': 'flower', paineira: 'flower', manaca: 'flower',
   'pau-brasil': 'flower', caliandra: 'flower', dedaleiro: 'flower', guapuruvu: 'flower',
-  'cravo-do-mato': 'air', guaimbe: 'air'
+  'cravo-do-mato': 'air', guaimbe: 'air',
+  // January 2027
+  abacaxi: 'fruit', mandacaru: 'fruit', maracuja: 'fruit', araucaria: 'fruit', cajueiro: 'fruit', butia: 'fruit', 'aroeira-salsa': 'fruit', 'abrico-de-macaco': 'fruit', cacaueiro: 'fruit', urucum: 'fruit', 'goiaba-serrana': 'fruit', buriti: 'fruit', araca: 'fruit', jenipapo: 'fruit', monguba: 'fruit', macauba: 'fruit', 'maracuja-doce': 'fruit', 'ora-pro-nobis': 'fruit', tamboril: 'fruit', 'chal-chal': 'fruit', cereja: 'fruit', uvaia: 'fruit', grumixama: 'fruit', cambuci: 'fruit', mutambo: 'fruit',
+  cambara: 'flower', vedelia: 'flower', ruelia: 'flower', biri: 'flower', begonia: 'flower', iris: 'flower', 'bananeira-do-mato': 'flower', alamanda: 'flower', mulungu: 'flower', xaxim: 'flower', 'brinco-de-princesa': 'flower', 'gengibre-azul': 'flower', 'cana-de-macaco': 'flower', 'onze-horas': 'flower', 'pingo-de-sangue': 'flower', trapoeraba: 'flower', dormideira: 'flower', aguape: 'flower', 'salsa-da-praia': 'flower', 'cipo-de-sao-joao': 'flower', sininho: 'flower', 'justicia-rosa': 'flower', corticeira: 'flower', 'begonia-maculata': 'flower', 'lantana-lilas': 'flower', 'dama-da-noite': 'flower', viuvinha: 'flower', 'unha-de-gato': 'flower', 'salvia-azul': 'flower', 'salvia-vermelha': 'flower', lanterninha: 'flower', dipladenia: 'flower', caete: 'flower', acucena: 'flower', 'vitoria-regia': 'flower', 'pata-de-vaca': 'flower', 'cassia-rosa': 'flower', canafistula: 'flower', angico: 'flower', 'acoita-cavalo': 'flower', 'sangra-dagua': 'flower', cedro: 'flower', 'pau-formiga': 'flower', 'falso-barbatimao': 'flower', sombreiro: 'flower',
+  'barba-de-velho': 'air', caraguata: 'air', 'imbe-furado': 'air', 'flor-de-maio': 'air', 'chuva-de-ouro': 'air', 'cacto-macarrao': 'air'
 };
 export const FAMILY_ICON = { fruit: 'cherries', flower: 'flower', air: 'flower-lotus', twin: 'heart' };
-export const PALMS = ['jeriva', 'jucara'];
+export const PALMS = ['jeriva', 'jucara', 'butia', 'buriti', 'macauba'];
 
 // How often you meet a plant on a walk: A everywhere, B common, C uncommon, D rare.
 export const FREQ = {
   sibipiruna: 'A', primavera: 'A', quaresmeira: 'A', jeriva: 'A', clusia: 'A', guaimbe: 'A', 'ipe-roxo': 'A', pitanga: 'A',
   'ipe-amarelo': 'B', 'pau-ferro': 'B', paineira: 'B', aroeira: 'B', manaca: 'B', jabuticaba: 'B', goiabeira: 'B', 'ipe-branco': 'B',
   embauba: 'C', 'pau-brasil': 'C', caliandra: 'C', dedaleiro: 'C', 'cravo-do-mato': 'C',
-  jucara: 'D', guapuruvu: 'D', jatoba: 'D'
+  jucara: 'D', guapuruvu: 'D', jatoba: 'D',
+  // January 2027: how common each one is in the city is a guess
+  cambara: 'A', vedelia: 'A', ruelia: 'A', biri: 'A', begonia: 'A', 'bananeira-do-mato': 'A', alamanda: 'A', trapoeraba: 'A',
+  iris: 'B', 'barba-de-velho': 'B', abacaxi: 'B', maracuja: 'B', 'onze-horas': 'B', 'imbe-furado': 'B', 'aroeira-salsa': 'B', urucum: 'B', 'lantana-lilas': 'B', 'salvia-vermelha': 'B', dipladenia: 'B', araca: 'B', 'pata-de-vaca': 'B', monguba: 'B', canafistula: 'B', 'pau-formiga': 'B',
+  mandacaru: 'C', caraguata: 'C', araucaria: 'C', mulungu: 'C', cajueiro: 'C', butia: 'C', 'brinco-de-princesa': 'C', 'gengibre-azul': 'C', 'cana-de-macaco': 'C', 'pingo-de-sangue': 'C', dormideira: 'C', aguape: 'C', 'cipo-de-sao-joao': 'C', sininho: 'C', 'justicia-rosa': 'C', corticeira: 'C', 'abrico-de-macaco': 'C', 'dama-da-noite': 'C', viuvinha: 'C', 'unha-de-gato': 'C', 'salvia-azul': 'C', lanterninha: 'C', acucena: 'C', 'cassia-rosa': 'C', 'maracuja-doce': 'C', 'flor-de-maio': 'C', 'chuva-de-ouro': 'C', 'cacto-macarrao': 'C', 'ora-pro-nobis': 'C', tamboril: 'C', angico: 'C', 'sangra-dagua': 'C', 'chal-chal': 'C', cereja: 'C', uvaia: 'C', grumixama: 'C', 'falso-barbatimao': 'C', sombreiro: 'C',
+  xaxim: 'D', 'salsa-da-praia': 'D', cacaueiro: 'D', 'goiaba-serrana': 'D', buriti: 'D', 'begonia-maculata': 'D', caete: 'D', 'vitoria-regia': 'D', jenipapo: 'D', macauba: 'D', 'acoita-cavalo': 'D', cambuci: 'D', cedro: 'D', mutambo: 'D'
 };
 export const isRare = p => FREQ[p] === 'D';
 // Different trees needed for [Bloom, Ancestral]. The first tree is a Sprout.
@@ -63,32 +72,33 @@ export const ANTS_DAYS = 3;                  // an embauba this old has ants, an
 //   home   which tree it lives in: fruit | flower | giant | anc (Ancestral) | air (has an air plant) | rare | palm | ants | <plant id>
 //   near   what must touch that tree (a tile has 6 neighbours): any, kinds, fruit, flower, flowerKinds, giant, strong, twin,
 //          and ground: water, pond, flog (floating log), rock, log, blooms, sea
+//   plus   since January 2027 the wish asks for this many more trees (`any` and `kinds`); animals that already lived in a forest keep the old wish
 //   nights how long the wish must stay true before it moves in for good
 //   gift   what this KIND leaves every day (one gift per kind, however many live here): { same } { honey } { any } { flower } { rare }
 //   (gift.rare = the plant you have least of, never a rare plant)
 export const ANIMALS = [
   { id: 'peixeboi', home: 'rare', near: { flog: 1, twin: 2 }, land: 'lake', nights: 21, gift: { any: 1 }, life: 15, territory: 8 },
-  { id: 'onca', home: 'anc', near: { giant: 1, kinds: 3 }, nights: 21, gift: { any: 1 }, life: 15, territory: 8 },
-  { id: 'boto', near: { sea: 1, twin: 1, any: 4 }, land: 'coast', nights: 10, gift: { honey: 2 }, life: 10, territory: 4 },
-  { id: 'parda', home: 'giant', near: { rock: 1, kinds: 4 }, land: 'hills', nights: 10, gift: { any: 1 }, life: 10, territory: 5 },
+  { id: 'onca', home: 'anc', near: { giant: 1, kinds: 4 }, plus: 1, nights: 21, gift: { any: 1 }, life: 15, territory: 8 },
+  { id: 'boto', near: { sea: 1, twin: 1, any: 5 }, plus: 1, land: 'coast', nights: 10, gift: { honey: 2 }, life: 10, territory: 4 },
+  { id: 'parda', home: 'giant', near: { rock: 1, kinds: 5 }, plus: 1, land: 'hills', nights: 10, gift: { any: 1 }, life: 10, territory: 5 },
   { id: 'anta', home: 'palm', near: { flog: 1, fruit: 3 }, land: 'lake', nights: 10, gift: { rare: 1 }, life: 10, territory: 4 },
-  { id: 'bugio', home: 'giant', near: { strong: 1, any: 4 }, nights: 10, gift: { same: 1 }, life: 8, territory: 3 },
-  { id: 'lontra', near: { flog: 1, any: 4 }, land: 'lake', nights: 10, gift: { honey: 1 }, life: 8, territory: 3 },
-  { id: 'preguica', home: 'ants', near: { kinds: 4 }, land: 'oldwood', nights: 10, gift: { rare: 1 }, life: 8 },
-  { id: 'coruja', home: 'giant', near: { rock: 1, any: 3 }, land: 'hills', nights: 5, gift: { honey: 1 }, life: 8 },
-  { id: 'sagui', home: 'giant', near: { any: 5 }, nights: 5, gift: { same: 1 }, life: 4 },
-  { id: 'capivara', near: { water: 1, any: 4 }, land: 'river', nights: 5, gift: { any: 1 }, life: 6 },
-  { id: 'quati', near: { kinds: 5 }, nights: 5, gift: { any: 1 }, life: 6 },
-  { id: 'tucano', home: 'fruit', near: { giant: 1, any: 4 }, nights: 5, gift: { any: 1 }, life: 5 },
-  { id: 'teiu', near: { rock: 1, kinds: 3 }, land: 'hills', nights: 5, gift: { honey: 1 }, life: 5 },
+  { id: 'bugio', home: 'giant', near: { strong: 1, any: 5 }, plus: 1, nights: 10, gift: { same: 1 }, life: 8, territory: 3 },
+  { id: 'lontra', near: { flog: 1, any: 5 }, plus: 1, land: 'lake', nights: 10, gift: { honey: 1 }, life: 8, territory: 3 },
+  { id: 'preguica', home: 'ants', near: { kinds: 5 }, plus: 1, land: 'oldwood', nights: 10, gift: { rare: 1 }, life: 8 },
+  { id: 'coruja', home: 'giant', near: { rock: 1, any: 4 }, plus: 1, land: 'hills', nights: 5, gift: { honey: 1 }, life: 8 },
+  { id: 'sagui', home: 'giant', near: { any: 6 }, plus: 1, nights: 5, gift: { same: 1 }, life: 4 },
+  { id: 'capivara', near: { water: 1, any: 5 }, plus: 1, land: 'river', nights: 5, gift: { any: 1 }, life: 6 },
+  { id: 'quati', near: { kinds: 6 }, plus: 1, nights: 5, gift: { any: 1 }, life: 6 },
+  { id: 'tucano', home: 'fruit', near: { giant: 1, any: 5 }, plus: 1, nights: 5, gift: { any: 1 }, life: 5 },
+  { id: 'teiu', near: { rock: 1, kinds: 4 }, plus: 1, land: 'hills', nights: 5, gift: { honey: 1 }, life: 5 },
   { id: 'garca', near: { water: 1, flower: 3 }, land: 'river', nights: 5, gift: { flower: 1 }, life: 5 },
-  { id: 'tatu', near: { log: 1, kinds: 3 }, nights: 5, gift: { any: 1 }, life: 5 },
-  { id: 'perereca', near: { pond: 1, any: 4 }, land: 'lake', nights: 0, gift: { honey: 1 }, life: 5 },
+  { id: 'tatu', near: { log: 1, kinds: 4 }, plus: 1, nights: 5, gift: { any: 1 }, life: 5 },
+  { id: 'perereca', near: { pond: 1, any: 5 }, plus: 1, land: 'lake', nights: 0, gift: { honey: 1 }, life: 5 },
   { id: 'beija', home: 'air', near: { flowerKinds: 2 }, nights: 0, gift: { flower: 1 }, life: 5 },
   { id: 'gamba', near: { any: 6 }, nights: 3, gift: { any: 1 }, life: 4 },
-  { id: 'maritaca', home: 'jeriva', near: { any: 2 }, nights: 0, gift: { same: 1 }, life: 4 },
-  { id: 'borboleta', home: 'flower', near: { blooms: 1, any: 2 }, nights: 0, gift: { flower: 1 }, life: 4 },
-  { id: 'bemtevi', near: { kinds: 3 }, nights: 0, gift: { any: 1 }, life: 4 },
+  { id: 'maritaca', home: 'jeriva', near: { any: 3 }, plus: 1, nights: 0, gift: { same: 1 }, life: 4 },
+  { id: 'borboleta', home: 'flower', near: { blooms: 1, any: 3 }, plus: 1, nights: 0, gift: { flower: 1 }, life: 4 },
+  { id: 'bemtevi', near: { kinds: 4 }, plus: 1, nights: 0, gift: { any: 1 }, life: 4 },
   { id: 'jatai', home: 'flower', near: { flower: 2 }, nights: 0, gift: { honey: 1 }, life: 4 },
   { id: 'sabia', home: 'fruit', near: { fruit: 2 }, nights: 0, gift: { same: 1 }, life: 4 }
 ];

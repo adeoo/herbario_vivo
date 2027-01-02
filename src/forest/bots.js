@@ -3,11 +3,13 @@
 import * as E from './engine.js';
 import * as D from '../data/forest.js';
 import { plantById } from '../data/plants.js';
+import { MORE_PLANTS } from '../data/plants-76.js';
 import { stampsOf } from '../data/seasons.js';
 const { FAMILY, FREQ, ANIMALS, animalById } = D;
 
 const ALL = Object.keys(FAMILY);
 const RATE = { A: 0.175, B: 0.075, C: 0.025, D: 0.0075 };   // new trees of each plant, per person and walk
+const NEW = new Set(MORE_PLANTS.map(p => p.id)), NEW_RATE = 0.35;        // the plants of January 2027 are met less often (also a guess)
 const OTHER = 0.7;                                          // plants without a card, per person and walk
 function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const poisson = (l, rnd) => { let k = 0, q = rnd(); const p = Math.exp(-l); while (q > p) { q *= rnd(); k++; } return k; };
@@ -21,7 +23,7 @@ export const STYLES = ['random', 'mono', 'giants', 'planner'];
 export function play(style, days, seed = 1, { walks = 2, people = 2, street = 0, start = '2027-01-04' } = {}) {
   const rnd = rng(seed * 7919 + 3), f = E.newForest(start), log = [], news = [], pick = l => l[Math.floor(rnd() * l.length)];
   let nextFind = 1;
-  const newTree = p => ({ p, lat: -23.5 - rnd() * 0.2, lng: -46.6 - rnd() * 0.2 }), weight = p => RATE[FREQ[p]];
+  const newTree = p => ({ p, lat: -23.5 - rnd() * 0.2, lng: -46.6 - rnd() * 0.2 }), weight = p => RATE[FREQ[p]] * (NEW.has(p) ? NEW_RATE : 1);
   const anyPlant = () => { let r = rnd() * ALL.reduce((a, p) => a + weight(p), 0); return ALL.find(p => (r -= weight(p)) < 0) || ALL[0]; };
   const known = Array.from({ length: street }, () => newTree(anyPlant()));
   const walk = () => {

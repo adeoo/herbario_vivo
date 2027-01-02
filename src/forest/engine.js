@@ -17,16 +17,25 @@ import * as D from '../data/forest.js';
 import { FAMILY, ANIMALS, animalById, LIFE } from '../data/forest.js';
 import { stampsOf } from '../data/seasons.js';
 import { distKm } from '../data/zones.js';
+import { cardOf } from '../data/others.js';
 
 const START_LANDS = 3;
 export const KINDS = ['c', 's', 't', 'a'];
 const SAME_TREE_KM = 0.04;
 
+// What a saved forest looks like. Raise it when that changes, and convert older forests in upgrade().
+export const VERSION = 4;
+export function upgrade(f) {
+  if (f.v >= VERSION) return f;
+  f.homes.forEach(h => (h.old = 1));   // 4: most animals ask for one tree more; who already lives here keeps the old wish
+  f.woken ||= {}; f.v = VERSION;
+  return f;
+}
 export function newForest(today = dateKey()) {
   const f = {
-    v: 3, day: 1, date: today, honey: D.START_HONEY, bag: {}, trees: [], homes: [], lands: ['0,0', '1,0', '0,1'], seen: [], nextId: 1,
+    v: VERSION, day: 1, date: today, honey: D.START_HONEY, bag: {}, trees: [], homes: [], lands: ['0,0', '1,0', '0,1'], seen: [], nextId: 1,
     found: [], done: {}, pages: {}, sleep: {}, alien: {}, points: 0, paid: 0, deck: [], picks: 0, chapter: 1, guests: {}, decor: [], box: {},
-    c: { plant: 0, kinds: [], gifts: 0, trees: 0, stage: 0, other: 0, visit: 0 }, week: null, once: {}
+    c: { plant: 0, kinds: [], gifts: 0, trees: 0, stage: 0, other: 0, visit: 0 }, week: null, once: {}, woken: {}
   };
   for (const p of D.START_SEEDS) addSeed(f, p);
   newWeek(f);
@@ -156,17 +165,17 @@ const HOME = {
   fruit: isFruit, flower: isFlower, giant: t => t.big, anc: t => t.k === 'a', air: t => t.air, rare: t => D.isRare(t.p), palm: t => D.PALMS.includes(t.p), ipe: t => t.p.startsWith('ipe-')
 };
 // Is this animal's (or guest's) wish true for tree t?
-function fits(a, t, near, f, allGrown) {
+function fits(a, t, near, f, allGrown, less = 0) {
   if (a.home === 'ants' ? !(allGrown ? t.p === 'embauba' : hasAnts(f, t)) : a.home && !(HOME[a.home] ? HOME[a.home](t) : t.p === a.home)) return false;
   const n = a.near, T = near.trees, count = fn => T.reduce((s, o) => s + (fn(o) ? 1 : 0), 0);
-  if (n.any && T.length < n.any) return false;
+  if (n.any && T.length < n.any - less) return false;
   for (const k of GROUND) if (n[k] && near[k] < n[k]) return false;
   if (n.fruit && count(isFruit) < n.fruit) return false;
   if (n.flower && count(isFlower) < n.flower) return false;
   if (n.giant && count(o => o.big) < n.giant) return false;
   if (n.strong && count(o => o.k === 's') < n.strong) return false;
   if (n.twin && count(o => o.k === 't') < n.twin) return false;
-  if (n.kinds && new Set(T.map(o => o.p).filter(p => p !== t.p)).size < n.kinds) return false;
+  if (n.kinds && new Set(T.map(o => o.p).filter(p => p !== t.p)).size < n.kinds - less) return false;
   if (n.flowerKinds && new Set(T.filter(isFlower).map(o => o.p)).size < n.flowerKinds) return false;
   return true;
 }
@@ -187,7 +196,7 @@ export const nightsLeft = h => Math.max(0, animalById[h.a].nights - (h.n || 0));
 function settle(f, trees, homes, allGrown) {
   const g = grid(f), byId = new Map(trees.map(t => [t.id, t])), cache = new Map(), open = openAnimals(f);
   const near = t => { if (!cache.has(t.id)) cache.set(t.id, around(f, g, t, allGrown)); return cache.get(t.id); };
-  let living = homes.filter(h => { const t = byId.get(h.t), a = animalById[h.a]; return t && a && (t.grown || allGrown) && fits(a, t, near(t), f, allGrown); });
+  let living = homes.filter(h => { const t = byId.get(h.t), a = animalById[h.a]; return t && a && (t.grown || allGrown) && fits(a, t, near(t), f, allGrown, h.old ? a.plus : 0); });
   const came = [], lodgers = new Map(living.map(h => [h.t, h])), grown = trees.filter(t => t.grown || allGrown);
   for (const a of ANIMALS) {
     if (!open.has(a.id)) continue;
@@ -531,6 +540,42 @@ function stamp(f, o, day, r) {
   if (page.st[s]) return;
   page.st[s] = day; f.honey += D.STAMP_HONEY; r.stamp = s;
   if (stampsOf(p).every(q => page.st[q])) { page.rings++; page.full = year; f.honey += D.RING_HONEY; r.ring = page.rings; }
+}
+// ---------- waking up a card ----------
+// Plants found before they had a card sleep in f.sleep (or f.alien). When the card exists, the pair wakes it up.
+// f.woken remembers who already saw it wake, so both partners get the moment on their own phone.
+export const sleepersOf = (f, p) => [...Object.keys(f.sleep), ...Object.keys(f.alien)].filter(k => cardOf(k) === p);
+export function toWake(f, user) {
+  const ready = [...Object.keys(f.sleep), ...Object.keys(f.alien)].map(cardOf).filter(Boolean);
+  return [...new Set([...ready, ...Object.keys(f.woken).filter(p => !f.woken[p].includes(user))])];
+}
+const TOGETHER_MS = 600000, TOGETHER_KM = 0.06;
+const sameWalk = (a, b) => a.user_id !== b.user_id && Math.abs(new Date(a.created_at) - new Date(b.created_at)) <= TOGETHER_MS && a.lat != null && b.lat != null && distKm(a.lat, a.lng, b.lat, b.lng) <= TOGETHER_KM;
+// Old finds of a plant without a card, with "together" worked out the way the server does it for cards.
+export const withTogether = finds => finds.map(o => ({ ...o, together: !!o.together || finds.some(q => sameWalk(o, q)) }));
+// The old finds count as real trees now. Waking gives one seed of the plant, once.
+export function wakeCard(f, p, user, finds = []) {
+  const keys = sleepersOf(f, p), first = !f.woken[p];
+  if (!keys.length && (first || f.woken[p].includes(user))) return null;
+  f.woken[p] = [...new Set([...(f.woken[p] || []), user])];
+  const r = { plant: p, kind: 'c', n: 0, level: level(f, p), dupla: hasDupla(f, p), anc: false };
+  if (!keys.length) return r;
+  for (const k of keys) { delete f.sleep[k]; delete f.alien[k]; }
+  const was = r.level; if (first && was) delete f.woken[p];   // the card was there already: no scene for the partner either
+  const mine = withTogether(finds).sort(byTime);
+  for (const o of mine.length ? mine : [{ user_id: user, lat: null, lng: null }]) {
+    f.done[o.id] = 1;
+    let tree = f.found.find(q => q.p === p && (o.lat != null ? near(q, o) || (o.together && q.lat != null && distKm(q.lat, q.lng, o.lat, o.lng) <= TOGETHER_KM) : q.lat == null));
+    if (!tree) f.found.push((tree = { p, lat: o.lat ?? null, lng: o.lng ?? null, k: '', u: [], last: dayOf(o) || f.date }));
+    if (!tree.u.includes(o.user_id)) tree.u.push(o.user_id);
+    const kind = o.together ? 't' : tree.u.length > 1 ? 's' : 'c';
+    if (!tree.k.includes(kind)) tree.k += kind;
+    if ('cst'.indexOf(kind) > 'cst'.indexOf(r.kind)) r.kind = kind;
+  }
+  r.level = level(f, p); r.dupla = hasDupla(f, p);
+  if (first && !was) { addSeed(f, p, r.kind); r.n = 1; }
+  if (r.level === 3 && was < 3) { if (FAMILY[p] === 'air') addSeed(f, p, 't', 3); else addSeed(f, p, 'a'); r.anc = true; }
+  return r;
 }
 function claimOther(f, o) {
   const day = dayOf(o), group = o.group || 'mystery', [key, common] = (o.name || '?').split('|'), r = { find: o.id, other: key, name: common, group, points: 0, honey: 0 };

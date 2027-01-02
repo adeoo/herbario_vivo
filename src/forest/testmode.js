@@ -11,10 +11,21 @@ import { plantImg } from '../art/index.js';
 import { ask, openModal, closeModal, esc, confirmBox, toast, errText } from '../ui/dom.js';
 import { resultHtml, otherName } from '../ui/result.js';
 import { route } from '../main.js';
+import { dateKey } from './engine.js';
 import { loadForest, today, isShared, restartForest } from './store.js';
 
 const PLAYERS = ['Adel', 'Carol'];
-export const startTest = () => S.api.startTest(PLAYERS);
+export async function startTest() {
+  const user = await S.api.startTest(PLAYERS);
+  if (new URLSearchParams(location.search).has('sleepers') && !S.api._db().finds.length) await addSleepers();
+  return user;
+}
+// ?sleepers in the address: a new test game starts with three plants found before they had a card, to try waking them up.
+// The photos in art/test are CC0 photos from iNaturalist (376749871, 306126965, 228747184).
+async function addSleepers() {
+  for (const [i, [id, who]] of [['mandacaru', 'me'], ['brinco-de-princesa', 'both'], ['cana-de-macaco', 'partner']].entries())
+    await S.api.pretendFind({ plant: 'other', who, group: 'native', name: `${plantById[id].sci}|${L(plantById[id].name)}`, lat: PARKS[i].lat, lng: PARKS[i].lng, zone: zoneFor(PARKS[i].lat, PARKS[i].lng), thumb: `art/test/${id}.webp`, day: dateKey(new Date(Date.now() - (9 - 3 * i) * 86400000)) });
+}
 
 export const testBar = () => `<div class="testbar"><b>${icon('flask')} ${t('te_bar')}</b><button id="te-walk">${icon('footprints')} ${t('te_walk')}</button><button id="te-day">${icon('sun-horizon')} ${t('te_day')}</button></div>`;
 

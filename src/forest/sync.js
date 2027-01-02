@@ -10,6 +10,7 @@
 // Without internet the moves wait in this phone's storage and go out later.
 // No screen code here, so tests can run it: api, storage and clock come from outside.
 import { play, QUIET } from './moves.js';
+import { upgrade } from './engine.js';
 
 const clone = o => JSON.parse(JSON.stringify(o));
 
@@ -18,7 +19,7 @@ export function createSync({ api, store, fresh, onChange = () => {}, onTrouble =
   let view = null, timer = null, chain = Promise.resolve();
 
   const keep = () => store.set({ id, version, base, pending, seq, device });
-  const replay = () => { const f = clone(base), lost = []; for (const m of pending) if (!play(f, m.name, m.args)) lost.push(m); if (lost.length) pending = pending.filter(m => !lost.includes(m)); show(f); return lost.filter(m => !QUIET.includes(m.name)).map(m => m.name); };
+  const replay = () => { const f = upgrade(clone(base)), lost = []; for (const m of pending) if (!play(f, m.name, m.args)) lost.push(m); if (lost.length) pending = pending.filter(m => !lost.includes(m)); show(f); return lost.filter(m => !QUIET.includes(m.name)).map(m => m.name); };
   // The screens hold on to the forest object, so its contents change, never the object itself.
   const show = f => { if (!view) { view = f; return; } for (const k of Object.keys(view)) delete view[k]; Object.assign(view, f); };
 

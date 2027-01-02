@@ -2,14 +2,14 @@
 import { icon } from './icons.js';
 import { t, L } from '../i18n.js';
 import { plantById } from '../data/plants.js';
-import { otherById } from '../data/others.js';
+import { otherById, OWN_NAME } from '../data/others.js';
 import { STAGE_ICON } from '../data/seasons.js';
 import { FAMILY } from '../data/forest.js';
 import { bigCard, duplaCard, levelName } from './card.js';
 import { esc } from './dom.js';
 
-const line = (ic, text) => `<p class="gotline">${icon(ic)}<span>${esc(text)}</span></p>`;
-export const otherName = (key, fallback) => (otherById[key] ? L(otherById[key].name) : fallback || key);
+export const line = (ic, text) => `<p class="gotline">${icon(ic)}<span>${esc(text)}</span></p>`;
+export const otherName = (key, fallback) => (otherById[key] ? L(otherById[key].name) : OWN_NAME[key] ? L(OWN_NAME[key]) : fallback || key);
 
 // r = one result of claimFinds (src/forest/engine.js). photo = picture of the find, for plants without a card.
 export function resultHtml(r, photo) {
