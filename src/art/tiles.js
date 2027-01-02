@@ -19,7 +19,7 @@ const R = TW / 1.732, SQ = TH / (R * 1.5);
 const n1 = v => Math.round(v * 10) / 10;
 export const hexPath = (x, y, r = R) => 'M' + [0, 1, 2, 3, 4, 5].map(i => { const a = (Math.PI / 180) * (60 * i - 30); return n1(x + r * Math.cos(a)) + ' ' + n1(y + r * SQ * Math.sin(a)); }).join('L') + 'Z';
 
-const TOP = { meadow: ['#b2e06f', '#78b043'], river: ['#bce57c', '#7fb549'], lake: ['#a9dd83', '#6fae55'], hills: ['#d6d78d', '#a5a05b'], oldwood: ['#92cd62', '#5f9d40'], coast: ['#f6e3ae', '#d6b672'], water: ['#7fd0e0', '#4ea6bb'], pond: ['#8fdcd8', '#55a9a8'], flog: ['#8fdcd8', '#55a9a8'], sea: ['#5bb8dc', '#3488ae'] };
+const TOP = { meadow: ['#b4cf86', '#7f9f57'], river: ['#bcd390', '#87a55f'], lake: ['#aacb94', '#769a64'], hills: ['#d3cf9a', '#a5a05b'], oldwood: ['#98bb78', '#66894f'], coast: ['#f6e3ae', '#d6b672'], water: ['#7fd0e0', '#4ea6bb'], pond: ['#8fdcd8', '#55a9a8'], flog: ['#8fdcd8', '#55a9a8'], sea: ['#5bb8dc', '#3488ae'] };
 const WET = ['water', 'pond', 'flog', 'sea'];
 const rnd = (x, y, s) => (Math.abs(Math.imul(x * 31 + y * 17 + s * 7, 2654435761)) >>> 8) % 100;
 

@@ -128,7 +128,7 @@ export default {
 
   week_title: 'Sua semana',
   wk_new: 'achados', wk_together: 'juntos', wk_apart: 'separados',
-  wk_chart: 'Achados por semana', wk_this: 'agora',
+  wk_chart: 'Achados por semana', wk_this: 'agora', wk_first: n => `há ${n} semanas`,
   wk_streak: n => n ? `${n} semana${n === 1 ? '' : 's'} seguida${n === 1 ? '' : 's'}!` : 'Ache uma planta esta semana para começar uma sequência',
   wk_settings: 'Ajustes',
   set_lang: 'Idioma', set_name: 'Seu nome', set_tutorial: 'Ver o tutorial de novo', set_signout: 'Sair', set_password: 'Trocar senha', set_about: 'Sobre',
@@ -326,7 +326,7 @@ export default {
   al_deck: 'Baralho de passeio', al_deck_p: 'As sementes surpresa vêm só destas plantas. Com o baralho vazio, vêm de todas as suas plantas.', al_deck_in: 'Pôr no baralho de passeio', al_deck_out: 'Tirar do baralho', al_deck_full: 'Cabem 5 plantas no baralho. Tire uma primeiro.', al_deck_rare: 'Plantas raras nunca vêm como semente surpresa.',
   al_sleep: 'Páginas adormecidas', al_sleep_p: 'Plantas nativas que ainda sonham. Um dia as páginas delas podem acordar.', al_alien: 'Viajantes', al_alien_p: 'Plantas de outros países.', al_from: n => `De: ${n}`,
   fq_A: 'Em todo lugar', fq_B: 'Comum', fq_C: 'Incomum', fq_D: 'Rara',
-  wk_forest: (a, b) => `Floresta: ${a} árvores, ${b} bichos`,
+  wk_forest: (a, b) => `Floresta: ${a} ${a === 1 ? 'árvore' : 'árvores'}, ${b} ${b === 1 ? 'bicho' : 'bichos'}`,
 
   // test version
   te_bar: 'Versão de teste', te_walk: 'Passeio de mentira', te_day: 'Outro dia',
