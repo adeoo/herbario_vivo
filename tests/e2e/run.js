@@ -144,6 +144,17 @@ await step('album, plant page and walking deck', async () => {
   await page.locator('a[href="#/album"]').tap(); await page.waitForSelector('.grid3'); await shot('stickers'); await noOverflow(); assert.ok(await page.locator('.spot.none b').evaluateAll(all => all.length && all.every(b => b.textContent.trim() && !b.textContent.includes('?'))), 'every empty place says which plant goes there'); await page.locator('[data-jump="dupla"]').tap(); await page.waitForTimeout(700); await shot('stickers-dupla'); await page.locator('[data-tab="trees"]').tap(); await shot('album'); await page.evaluate(() => scrollTo(0, 9999)); await shot('album-travellers'); await noOverflow(); await page.locator('[data-plant="embauba"]').tap(); await page.waitForSelector('.sticker'); await shot('plant-page'); await noOverflow(); await page.locator('.st-front .st-peel').first().tap(); await page.waitForSelector('.sticker.turned'); await shot('plant-back'); await page.locator('.st-back .st-peel').first().tap(); assert.equal(await page.locator('.sticker.turned').count(), 0);
   await page.locator('#deck').tap(); assert.deepEqual((await F()).deck, ['embauba']); await shot('deck');
 });
+await step('one tap on the camera button opens the camera, from any screen', async () => {
+  const opens = tap => Promise.all([page.waitForEvent('filechooser'), tap()]).then(([c]) => c);
+  for (const from of ['map', 'forest', 'find']) {
+    await page.evaluate(h => { location.hash = '#/' + h; }, from); await page.waitForSelector(from === 'map' ? '#gl canvas, .todo' : from === 'forest' ? '.tray' : '#takebtn'); await page.waitForTimeout(500);
+    await opens(() => page.locator('.tabs a.find').tap()); await page.waitForSelector('#takebtn'); assert.equal(await page.locator('#gl, .tray').count(), 0, 'the heavy screens are gone while the camera is open');
+  }
+  await shot('camera-closed-again');                                        // closed without a photo: the button is still there
+  const c = await opens(() => page.locator('#takebtn').tap()); await c.setFiles('tests/e2e/leaf.png'); await page.waitForSelector('[data-pick]');
+  await page.locator('[data-o="mangueira"]').tap(); await page.waitForSelector('.reveal #more');
+  await (await opens(() => page.locator('#more').tap())).setFiles('tests/e2e/leaf.png'); await page.waitForSelector('[data-pick]');   // "Find another", with the same picture
+});
 await step('a real find with a photo gives seeds', async () => {
   await page.locator('.tabs a.find').tap(); await page.setInputFiles('#cam', 'tests/e2e/leaf.png'); await page.waitForSelector('[data-pick]'); await shot('find-pick'); await page.locator('[data-pick="sibipiruna"]').tap();
   await shot('find-note'); await page.locator('#go').tap(); await page.waitForSelector('.reveal', { timeout: 20000 }); await shot('find-seeds'); await noOverflow();

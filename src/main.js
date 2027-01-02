@@ -11,6 +11,7 @@ import { createForestBackend } from './backend/forest.js';
 import { createLocalBackend } from './backend/local.js';
 import { loadArtManifest } from './art/index.js';
 import { esc, toast, errText, modalOpen } from './ui/dom.js';
+import { openCamera } from './ui/camera.js';
 import { renderAuth } from './screens/auth.js';
 import { renderNewPassword } from './screens/password.js';
 import { renderTutorial } from './screens/tutorial.js';
@@ -107,6 +108,8 @@ export async function route() {
   const main = document.getElementById('main');
   // tapping the tab you are already on restarts that screen (e.g. a new find)
   app.querySelectorAll('.tabs a').forEach(a => a.addEventListener('click', e => { if (a.getAttribute('href') === location.hash) { e.preventDefault(); route(); } }));
+  // the camera button opens the camera itself; the find screen waits behind it
+  app.querySelector('.tabs a.find').addEventListener('click', openCamera);
   bindBanners();
   current = { cleanup: await scr.render(main, arg, sub) };
   window.scrollTo(0, 0);
@@ -131,7 +134,7 @@ document.addEventListener('visibilitychange', async () => {
   const before = S.finds.length + ':' + (S.pairState.pair?.id || '') + ':' + (S.pairState.incoming || []).length;
   try { await refresh(); saveCache(); } catch { return; }
   const after = S.finds.length + ':' + (S.pairState.pair?.id || '') + ':' + (S.pairState.incoming || []).length;
-  if (before !== after && !document.querySelector('.game')) route();
+  if (before !== after && !document.querySelector('.game') && !location.hash.startsWith('#/find')) route();   // never throw away a photo that was just taken
 });
 
 // Service worker: offline app shell + "new version" prompt

@@ -54,7 +54,7 @@ await step('a photo of bark, and a plant without a card, work too', async () => 
 await step('the phone slept behind the camera and the first location try failed: it asks again', async () => {
   await page.evaluate(() => { const g = navigator.geolocation, real = g.getCurrentPosition.bind(g); let n = 0; g.getCurrentPosition = (ok, no, o) => (++n <= 2 ? setTimeout(() => no({ code: 3 }), 50) : real(ok, no, o)); });
   answer = { results: [{ name: 'Eugenia uniflora', score: 0.8 }], organ: 'leaf', native: { native: true } };
-  await page.locator('.tabs a.find').tap(); await page.waitForSelector('#takebtn'); await page.evaluate(() => document.getElementById('takebtn').onclick()); await page.waitForTimeout(400);
+  await page.locator('.tabs a.find').tap(); await page.waitForSelector('#takebtn'); await page.waitForTimeout(400);
   await page.setInputFiles('#cam', 'tests/e2e/leaf.png'); await page.waitForSelector('.reveal .stack');
   assert.equal(db.sql("select count(*) from forest_finds where plant_id = 'pitanga' and lat is not null"), '2');
 });
