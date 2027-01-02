@@ -29,7 +29,8 @@ The same code runs everywhere; `src/config.js` looks at the address. On GitHub P
 | a plant without a card | one line in `src/data/others.js` |
 | an animal | one line in `ANIMALS` and its place in `CHAPTERS` (`src/data/forest.js`), its picture cut with `python3 tools/art/cut-animals.py <folder>`, its place in the forest and its trick in `SPOT`, and its eyes in `EYES` (`src/art/animals.js`), its name in both `src/lang/` files |
 | a seasonal guest | the same, in `GUESTS` with its months |
-| a kind of land, a decoration, a weekly wish, a letter | their lists in `src/data/forest.js` |
+| a kind of land, a weekly wish, a letter | their lists in `src/data/forest.js` |
+| a decoration | its line in `DECOR` (`src/data/forest.js`), its name in both `src/lang/` files, its picture in `art/decor/` (cut with `python3 tools/art/cut-decorations.py <folder>`) |
 
 All numbers are in `src/data/forest.js`. After changing one, run the simulation: a pair that walks twice a week should meet all 24 animals in about 10 to 12 months. Rules: `src/forest/engine.js`. Screen: `src/screens/forest.js`. Test tools (pretend walk, next day): `src/forest/testmode.js`.
 

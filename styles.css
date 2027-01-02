@@ -479,8 +479,8 @@ body.in-forest .toast { top: calc(var(--safe-t) + 124px); }
 /* one-year forest: letters, gifts to choose, stamps, travellers, decorations */
 .wishrow { display: flex; align-items: center; background: var(--paper); border-radius: 24px 24px 0 0; margin-top: -18px; position: relative; z-index: 5; } .wishrow .wish { margin-top: 0; flex: 1; } .wishrow .btn { width: auto; flex: none; margin-right: 12px; background: var(--tonal); } .wishrow .btn[hidden] { display: none; }
 .giftb.nights { width: auto; min-width: 26px; padding: 0 5px 0 3px; display: flex; align-items: center; justify-content: center; gap: 1px; border-radius: 13px; font: 800 13px 'Baloo 2', sans-serif; }
-.decor svg { width: 100%; height: 100%; overflow: visible; }
-.seed.deco { background: #e8eefb; } .seed.deco svg { width: 58px; height: 58px; margin: 6px auto 0; } .seed.shop { background: transparent; box-shadow: none; border: 2px dashed var(--line); }
+.decor img { width: 100%; height: 100%; }
+.seed.deco { background: #e8eefb; } .seed.deco img { width: 58px; height: 58px; margin: 6px auto 0; } .seed.shop { background: transparent; box-shadow: none; border: 2px dashed var(--line); }
 .kind.a { background: #ffd25e; }
 .letterhead { display: flex; align-items: center; gap: 10px; text-align: left; } .letterhead span { flex: none; width: 92px; } .letterhead h2 { flex: 1; }
 .lseeds { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin: 10px 0 4px; } .lseeds > span { width: 92px; text-align: center; font-size: 13px; line-height: 1.15; } .lseeds img { width: 70px; height: 70px; margin: 0 auto; object-fit: contain; } .lseeds b, .lseeds small { display: block; } .lseeds .an { width: 76px; }
