@@ -5,6 +5,7 @@
 Needs: pip install pillow. Each card is two pictures of the same size: "back" is the card with its scene,
 "top" is everything that comes out of the card. Writes them to art/plants/, lists them in manifest.json
 and removes the older painted picture of that card.
+Then run tools/art/small-cards.py and node tools/picture-list.js.
 """
 import json, sys
 from concurrent.futures import ThreadPoolExecutor

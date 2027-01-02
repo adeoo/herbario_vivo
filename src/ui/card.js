@@ -22,7 +22,7 @@ const edge = pic => `<span class="st-shade"></span><span class="st-edge"><span c
 
 const inDeck = id => (S.forest?.deck.includes(id) ? `<span class="indeck">${icon('cards', { label: t('al_deck') })}</span>` : '');
 const place = (id, cls, inner, name, word = '', page = '') => `<a class="spot ${cls}" href="#/album/${id}${page}" data-plant="${id}"${/\bnone\b/.test(cls) ? ` aria-label="${esc(name)}, ${t('card_unknown')}"` : ''}>${inner}<b>${esc(name)}</b>${word ? `<small>${word}</small>` : ''}</a>`;
-const mini = (id, cls) => `<span class="sticker mini ${cls} ${isPhoto(id, cls)}">${artOf(id, cls)}</span>`;
+const mini = (id, cls) => `<span class="sticker mini ${cls} ${isPhoto(id, cls)}">${artOf(id, cls, '', true)}</span>`;
 
 // The sticker of a plant at the level it has now (map).
 export function tile(id) {
@@ -44,8 +44,8 @@ export const hasSticker = (id, kind) => hasKind(id, kind) && (kind === 'dupla' ?
 const artKind = (id, kind) => (kind === 'dupla' && !hasScene(id, 'dupla') ? LEVEL_CLASS[levelOf(id)] : kind);
 const isPhoto = (id, kind) => (photoCard(id, artKind(id, kind)) ? 'photo' : '');
 // A photo card brings its own edge, and its tree comes out of the card: the light and the peeling corner go between its two layers.
-function artOf(id, kind, corner = '') {
-  const k = artKind(id, kind), layers = photoCard(id, k);
+function artOf(id, kind, corner = '', small = false) {
+  const k = artKind(id, kind), layers = photoCard(id, k, small);
   return layers ? `${layers[0]}<i class="st-light"></i>${corner}${layers[1]}` : edge(plantScene(id, k)) + corner;
 }
 export function bookSpot(id, kind, n) {

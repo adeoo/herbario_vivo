@@ -13,7 +13,7 @@ import { treeTile, bookSpot, hasSticker, sticker, plantStory, bigCard, levelName
 import { liveStickers } from '../ui/sticker.js';
 import { stampsOf } from '../data/seasons.js';
 import { otherName } from '../ui/result.js';
-import { plantFile, closeUp } from '../art/index.js';
+import { plantFile, closeUp, fetchAhead } from '../art/index.js';
 import { CLOSEUPS } from '../data/closeups.js';
 import { esc, confirmBox, toast, errText, fmtDate } from '../ui/dom.js';
 
@@ -46,6 +46,8 @@ function book(main, top) {
   main.innerHTML = `${top}<div class="chips views" role="group">${[['found', t('al_found')], ['all', t('album_all')]].map(([k, w]) => `<button class="chip ${show === k ? 'on' : ''}" data-view="${k}" aria-pressed="${show === k}">${w}</button>`).join('')}<span>${t('al_count', have.length, PLANTS.length)}</span></div>
     ${spots.length ? `<div class="grid3 book">${spots.join('')}</div>` : `<p>${t('al_found_none')}</p>`}`;
   main.querySelectorAll('[data-view]').forEach(b => (b.onclick = () => { view = b.dataset.view; try { localStorage.setItem('hv_album', view); } catch { /* private mode */ } render(main); }));
+  // the cards on the first screens are ready before you tap them
+  if (show === 'found') fetchAhead([...main.querySelectorAll('.spot')].slice(0, 12).map(a => a.getAttribute('href').split('/').slice(2)), () => main.isConnected);
 }
 
 function trees(main, top) {

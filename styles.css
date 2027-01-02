@@ -578,6 +578,12 @@ body.in-forest .toast { top: calc(var(--safe-t) + 124px); }
 /* in the album every card is as wide as an empty place. The Bloom pictures have a wider edge, so they are shown a little smaller. */
 .mini.photo.florida { width: 86.8%; --w: 86.8%; margin: 12.5% auto 0; } .spot .mini.photo.florida ~ b { margin-top: calc(9px + 3.4%); } .mini .st-top { transform: none; } .reveal .photo { margin-top: 48px; }
 .photo .st-light { inset: 0; border-radius: 7%; }
+/* a big card moves without being drawn again: its pictures, its name and its light each keep their own layer, and only slide */
+.photo:not(.mini) :is(.st-card, .st-top, .st-name) { will-change: transform; }
+.photo:not(.mini) .st-light { overflow: hidden; background: none; will-change: opacity; }
+.photo:not(.mini) .st-light::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 260%; background: linear-gradient(112deg, #fff0 38%, #ffffff66 49%, #ffffff2e 53%, #fff0 62%); transform: translateX(calc(-30.77% - var(--mx) * 36.92%)); will-change: transform; }
+.photo.ancestral:not(.mini) .st-light::before { background: linear-gradient(112deg, #fff0 30%, #ffe9a099 42%, #ffffffb3 49%, #ffd0e080 56%, #fff0 68%); }
+.photo.dupla:not(.mini) .st-light::before { background: linear-gradient(112deg, #fff0 26%, #ffd98a8c 36%, #a9f0c48c 44%, #9fdcff8c 51%, #e3b8ff8c 58%, #ffc1a68c 64%, #fff0 74%); }
 .photo.ancestral .st-light { background-image: linear-gradient(112deg, #fff0 30%, #ffe9a099 42%, #ffffffb3 49%, #ffd0e080 56%, #fff0 68%); mix-blend-mode: soft-light; opacity: 1; }
 .photo.turns .st-card { clip-path: polygon(0 0, 78.5% 0, 78.5% 14.15%, 87.5% 20.94%, 100% 20.94%, 100% 100%, 0 100%); }
 .photo .st-peel::before { width: 12%; width: calc(var(--w) * .12); height: calc(var(--w) * .12); }

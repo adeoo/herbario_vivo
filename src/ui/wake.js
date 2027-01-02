@@ -41,7 +41,7 @@ export async function wakeThem(list) {
 function asleep(p, count) {
   const finds = [...sleepingFinds(p), ...S.finds.filter(q => q.plant_id === p)].sort(byDay), first = finds[0];
   const thumb = finds.find(q => q.thumb && !q.thumb.startsWith('other:'))?.thumb, shot = thumb?.startsWith('plant:') ? plantFile(thumb.slice(6)) : thumb;
-  for (const k of ['broto', 'florida', 'dupla']) for (const img of photoCard(p, k) || []) new Image().src = /src="([^"]+)"/.exec(img)[1];   // so the card is there when it turns
+  for (const k of ['broto', 'florida', 'dupla']) for (const img of photoCard(p, k) || []) for (const [, url] of img.matchAll(/(?:src|full)="([^"]+)"/g)) new Image().src = url;   // so the card is there when it turns
   return new Promise(res => {
     openModal(`<div class="wake">${count}<h2>${t('wk_t')}</h2>
       <div class="wk-card"><span class="wk-photo ${shot ? '' : 'none'}">${shot ? `<img src="${esc(shot)}" alt="">` : plantImg(p)}</span><span class="wk-moon">${icon('moon')}</span><b>${esc(plantById[p].short)}</b></div>

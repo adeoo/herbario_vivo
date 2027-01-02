@@ -101,5 +101,6 @@ The cards are being replaced, in batches, by cards made from real copyright-free
 2. Same plant, same colours on every level. Sprout stays inside the card, Bloom comes out of it, Ancestral towers over it on a shiny background, Dupla is a real pair seen up close.
 3. Every plant has its own place, weather and time of day. No scene comes back on another plant, and a sun is not the default.
 4. Before a card goes in: full crown, nothing cut off, no holes or loose bits, a trunk that joins the crown and has a believable size, readable at album size.
-5. Never describe or show the Dupla of a new plant to Adel before it is earned, and show only one or two samples of a batch.
+5. A card must move without being drawn again: only `transform` and `opacity` may follow `--mx` and `--my` on a big card (asked for by Adel, 2 Jan 2027: smoother, same look). The album shows the small pictures; a big card shows them until the full ones arrive.
+6. Never describe or show the Dupla of a new plant to Adel before it is earned, and show only one or two samples of a batch.
 

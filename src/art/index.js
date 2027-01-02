@@ -22,10 +22,29 @@ export async function loadArtManifest() {
 export const hasScene = (id, stage) => !!(manifest[`${id}-${stage}-scene`] || manifest[`${id}-${stage}-back`]);
 
 // A card made from a real photo has two layers: the card with its scene, and what comes out of the card.
-export function photoCard(id, stage) {
+// In the album the small pictures do. A big card shows them at once, until its full pictures have arrived.
+export function photoCard(id, stage, mini = false) {
   if (stage === 'ancestral' && !hasScene(id, stage)) stage = 'florida';   // the Bloom picture stands in
   const back = manifest[`${id}-${stage}-back`], top = manifest[`${id}-${stage}-top`];
-  return back && top ? [back, top].map((f, i) => `<img class="${i ? 'st-top' : 'st-card'}" src="${src(f)}" alt="" loading="lazy" draggable="false">`) : null;
+  return back && top ? [back, top].map((f, i) => `<img class="${i ? 'st-top' : 'st-card'}" src="${window.HV_FILES ? src(f) : 'art/plants/small/' + f}"${mini || window.HV_FILES ? '' : ` data-full="${src(f)}"`} alt="" loading="lazy" draggable="false">`) : null;
+}
+// Load events do not bubble, so this listens on the way down. Without internet the small picture stays.
+if (typeof document !== 'undefined') document.addEventListener('load', async e => {
+  const el = e.target, url = el.dataset?.full; if (!url) return;
+  delete el.dataset.full;
+  const full = new Image(); full.src = url;
+  try { await full.decode(); } catch { return; }
+  el.decoding = 'sync'; el.src = url;
+}, true);
+
+// Fetch the full pictures of these cards ahead of time, one by one and only when nothing else is going on.
+export async function fetchAhead(cards, here) {
+  for (const [id, stage] of cards) for (const f of [manifest[`${id}-${stage}-back`], manifest[`${id}-${stage}-top`]]) {
+    if (!f || window.HV_FILES) continue;
+    await new Promise(r => (window.requestIdleCallback || setTimeout)(r));
+    if (!here()) return;
+    try { await (await fetch(src(f), { priority: 'low' })).blob(); } catch { return; }
+  }
 }
 
 export const plantFile = (id, stage = 'florida') => { const file = manifest[`${id}-${stage}`], toy = trees[`${id}-${stage}`]; return file ? src(file) : toy ? treeSrc(toy + '.webp') : ''; };

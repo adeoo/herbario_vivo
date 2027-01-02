@@ -95,7 +95,7 @@ node tests/e2e/run.js --device=android --lang=pt
 
 ## Releasing
 
-Push to `master`: GitHub Pages publishes it in about a minute. Bump `VERSION` in `sw.js` (and `version` in `src/config.js`) so phones fetch the new files; the app shows "A new version is ready".
+Push to `master`: GitHub Pages publishes it in about a minute. Bump `VERSION` in `sw.js` (and `version` in `src/config.js`) so phones fetch the new files; the app shows "A new version is ready". Phones keep the pictures they already have: after adding or changing a picture, run `python3 tools/art/small-cards.py` (small versions of the photo cards) and `node tools/picture-list.js` (so phones notice the change). A unit test checks both.
 
 ## Later
 
