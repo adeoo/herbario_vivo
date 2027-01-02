@@ -129,7 +129,6 @@ export default {
   perk_dupla_no: 'Dupla: find it together to unlock the shiny version',
   perk_eco_no: 'Eco: find it on separate walks to unlock',
   card_unknown: 'Not found yet',
-  card_unknown_p: 'Look for it on your next walk! Hint:',
   months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   in_season: 'In season now!',
   delete_find: 'Delete this find', delete_q: 'Delete this find? This can’t be undone.',
@@ -314,7 +313,7 @@ export default {
   de_mushrooms: 'Mushrooms', de_lantern: 'Lantern', de_bench: 'Bench', de_birdhouse: 'Birdhouse', de_picnic: 'Picnic', de_hammock: 'Hammock',
 
   // map diary, album and finds with seeds
-  di_todo: n => `Not found yet: ${n}`, di_all: 'You found every plant!', di_trees: n => `${n} real ${n === 1 ? 'tree' : 'trees'} found`,
+  di_trees: n => `${n} real ${n === 1 ? 'tree' : 'trees'} found`,
   di_c: n => `Found by ${n}. When you both know this same tree, it gives a strong seed.`, di_s: 'You both found this same tree: a strong seed.', di_t: 'You found it together: twin seeds.',
   di_count: n => `${n} ${n === 1 ? 'tree' : 'trees'} found`, di_seeds_t: (n, p) => `${n} ${p} ${n === 1 ? 'seed' : 'seeds'}!`, di_none_t: 'You know this tree', di_none_p: 'Come back in a month and it gives a seed again. Today, try another tree!',
   di_new: 'A new tree for you two.', di_both: 'You both know this tree now. This seed grows at once.', di_together: 'You found it together!', di_back: 'It remembers you! Old friends give a strong seed.',

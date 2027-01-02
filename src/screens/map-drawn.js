@@ -96,13 +96,8 @@ export function showPin(p) {
   document.getElementById('go').onclick = closeModal;
 }
 
-// Plants nobody has found yet, as shadows. Tap one for a hint on how to spot it.
-// Under the map: the plants nobody found yet, and the invitation when you play alone.
-export function mapSheet() {
-  const todo = PLANTS.filter(p => !foundPlants().includes(p.id));
-  return `<div class="mapsheet"><b>${todo.length ? t('di_todo', todo.length) : t('di_all')}</b>${todo.length ? `<div class="todo">${todo.map(p => `<a href="#/album/${p.id}" aria-label="${t('card_unknown_p')}">${plantImg(p.id)}</a>`).join('')}</div>` : ''}
-    ${!S.pairState.pair ? `<a class="box pink" href="#/settings"><b>${icon('heart')} ${t('pt_invite_btn')}</b><p class="muted">${t('pt_solo_note')}</p></a>` : ''}</div>`;
-}
+// Under the map: only the invitation when you play alone. The map shows what you found; what to look for is in the album.
+export const mapSheet = () => (S.pairState.pair ? '' : `<div class="mapsheet"><a class="box pink" href="#/settings"><b>${icon('heart')} ${t('pt_invite_btn')}</b><p class="muted">${t('pt_solo_note')}</p></a></div>`);
 
 function locate(main) {
   if (!navigator.geolocation) return toast(t('find_gps_off'));

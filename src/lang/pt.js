@@ -121,7 +121,6 @@ export default {
   perk_dupla_no: 'Dupla: achem juntos para liberar a versão brilhante',
   perk_eco_no: 'Eco: achem em passeios separados para liberar',
   card_unknown: 'Ainda não encontrada',
-  card_unknown_p: 'Procure no próximo passeio! Dica:',
   months: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'],
   in_season: 'Na época agora!',
   delete_find: 'Apagar este achado', delete_q: 'Apagar este achado? Não dá para desfazer.',
@@ -308,7 +307,7 @@ export default {
   de_mushrooms: 'Cogumelos', de_lantern: 'Lanterna', de_bench: 'Banco', de_birdhouse: 'Casinha de pássaro', de_picnic: 'Piquenique', de_hammock: 'Rede',
 
   // map diary, album and finds with seeds
-  di_todo: n => `Ainda não achadas: ${n}`, di_all: 'Vocês acharam todas as plantas!', di_trees: n => `${n} ${n === 1 ? 'árvore de verdade achada' : 'árvores de verdade achadas'}`,
+  di_trees: n => `${n} ${n === 1 ? 'árvore de verdade achada' : 'árvores de verdade achadas'}`,
   di_c: n => `Achada por ${n}. Quando vocês dois conhecerem esta mesma árvore, ela dá uma semente forte.`, di_s: 'Vocês dois acharam esta mesma árvore: uma semente forte.', di_t: 'Vocês acharam juntos: sementes gêmeas.',
   di_count: n => `${n} ${n === 1 ? 'árvore achada' : 'árvores achadas'}`, di_seeds_t: (n, p) => `${n} ${n === 1 ? 'semente' : 'sementes'} de ${p}!`, di_none_t: 'Você já conhece esta árvore', di_none_p: 'Volte daqui a um mês e ela dá uma semente de novo. Hoje, procure outra!',
   di_new: 'Uma árvore nova para vocês.', di_both: 'Agora vocês dois conhecem esta árvore. Esta semente cresce na hora.', di_together: 'Vocês acharam juntos!', di_back: 'Ela se lembra de você! Velhas amigas dão uma semente forte.',

@@ -13,7 +13,8 @@ import { treeTile, bookSpot, hasSticker, hasKind, KINDS, kindName, sticker, plan
 import { liveStickers } from '../ui/sticker.js';
 import { stampsOf } from '../data/seasons.js';
 import { otherName } from '../ui/result.js';
-import { plantFile } from '../art/index.js';
+import { plantFile, closeUp } from '../art/index.js';
+import { CLOSEUPS } from '../data/closeups.js';
 import { esc, confirmBox, toast, errText, fmtDate } from '../ui/dom.js';
 
 // pretend finds of the test version show the plant's picture instead of a photo
@@ -80,6 +81,9 @@ function memory(finds) {
   return `${shot ? `<img class="print" src="${esc(photo(shot.thumb))}" alt="">` : ''}<p class="when">${day ? esc([fmtDate(day.day ? day.day + 'T12:00' : day.created_at, getLang()), zoneName(day.zone)].filter(Boolean).join(', ')) : ''}</p><p>${t('du_open_p')}</p>`;
 }
 
+// A plant you have not found yet: what to look for. Without close-ups its tip stands there in words.
+const lookFor = p => (CLOSEUPS[p.id] ? `<section class="closeups">${CLOSEUPS[p.id].map(c => `<figure>${closeUp(p.id, c.at)}<figcaption>${esc(L(c))}</figcaption></figure>`).join('')}</section>` : `<section class="lead"><p>${esc(L(p.hint))}</p></section>`);
+
 // kind = the sticker that was tapped; without it the page opens at the level the plant has now.
 function detail(main, id, kind) {
   const f = S.forest, p = plantById[id], l = E.level(f, id), found = l > 0, inDeck = f.deck.includes(id), rare = isRare(id);
@@ -88,7 +92,7 @@ function detail(main, id, kind) {
   const LV = ['broto', 'florida', 'ancestral'], now = LV[l - 1], shown = [...LV.filter(k => hasSticker(id, k)), 'dupla'];   // every sticker you earned, then the Dupla or its empty place
   const top = `<header class="top"><a class="iconbtn" href="#/album" aria-label="${t('back')}">${icon('caret-left')}</a><h1 class="sr">${esc(L(p.name))}</h1></header>`;
   if (!found) {
-    main.innerHTML = `${top}<div class="plantpage"><div class="shelf one"><div>${bigCard(id)}</div></div><section class="lead"><h2>${esc(p.short)}</h2>${L(p.name) === p.short ? '' : `<p class="b">${esc(L(p.name))}</p>`}<p>${t('card_unknown')}. ${t('card_unknown_p')} ${esc(L(p.hint))}</p></section><section>${year(p)}</section></div>`;
+    main.innerHTML = `${top}<div class="plantpage missing">${bigCard(id)}<h2>${esc(p.short)}</h2>${lookFor(p)}<section>${year(p)}</section></div>`;
     return;
   }
   main.innerHTML = `${top}<div class="plantpage">
