@@ -9,7 +9,7 @@ import * as E from '../forest/engine.js';
 import { loadForest, act, today, cardsToWake } from '../forest/store.js';
 import { wakeThem } from '../ui/wake.js';
 import { header } from '../main.js';
-import { treeTile, bookSpot, hasSticker, hasKind, KINDS, kindName, sticker, plantStory, bigCard, levelName, zoneName } from '../ui/card.js';
+import { treeTile, bookSpot, hasSticker, sticker, plantStory, bigCard, levelName, zoneName } from '../ui/card.js';
 import { liveStickers } from '../ui/sticker.js';
 import { stampsOf } from '../data/seasons.js';
 import { otherName } from '../ui/result.js';
@@ -21,6 +21,7 @@ import { esc, confirmBox, toast, errText, fmtDate } from '../ui/dom.js';
 const photo = s => (s.startsWith('plant:') ? plantFile(s.slice(6)) : s);
 
 let currentSet = 'all', tab = 'stickers', from = 0;   // from = where you were in the album when you opened a plant
+let view = (() => { try { return localStorage.getItem('hv_album'); } catch { return null; } })();   // found or all: the album opens the way you left it
 
 export async function render(main, id, side) {
   await loadForest();
@@ -33,13 +34,18 @@ export async function render(main, id, side) {
   if (from) { const y = from; from = 0; requestAnimationFrame(() => scrollTo(0, y)); }
 }
 
-// Every sticker of the game in one book, by kind: Sprout, Bloom, Dupla, Ancestral.
+// The sticker book in two views. Found: every sticker you earned, the plant you met last first.
+// All: one place per plant, found or not, with the best sticker it has. Its other stickers are on its own page.
+const LEVELS = ['ancestral', 'florida', 'broto'];
 function book(main, top) {
-  let n = 0;
-  const pages = KINDS.map(kind => { const all = PLANTS.filter(p => hasKind(p.id, kind)); return { kind, all, have: all.filter(p => hasSticker(p.id, kind)).length }; });
-  main.innerHTML = `${top}<div class="chips jump">${pages.map(p => `<button class="chip" data-jump="${p.kind}">${kindName(p.kind)} ${p.have}</button>`).join('')}</div>
-    ${pages.map(p => `<section class="leaf" id="book-${p.kind}"><h2>${kindName(p.kind)} <small>${p.have}/${p.all.length}</small></h2><div class="grid3">${p.all.map(q => bookSpot(q.id, p.kind, ++n)).join('')}</div></section>`).join('')}`;
-  main.querySelectorAll('[data-jump]').forEach(b => (b.onclick = () => main.querySelector('#book-' + b.dataset.jump).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })));
+  const f = S.forest, have = PLANTS.filter(p => E.level(f, p.id) > 0), show = view || (have.length ? 'found' : 'all');
+  const met = {}; f.found.forEach((q, i) => { const at = q.last + String(i).padStart(6, '0'); if (!(met[q.p] > at)) met[q.p] = at; });   // the day, then the order of that day
+  const spots = show === 'found'
+    ? have.sort((a, b) => (met[b.id] || '').localeCompare(met[a.id] || '')).flatMap(p => ['dupla', ...LEVELS].filter(k => hasSticker(p.id, k)).map(k => bookSpot(p.id, k)))
+    : PLANTS.map((p, i) => bookSpot(p.id, LEVELS.find(k => hasSticker(p.id, k)) || 'florida', i + 1));
+  main.innerHTML = `${top}<div class="chips views" role="group">${[['found', t('al_found')], ['all', t('album_all')]].map(([k, w]) => `<button class="chip ${show === k ? 'on' : ''}" data-view="${k}" aria-pressed="${show === k}">${w}</button>`).join('')}<span>${t('al_count', have.length, PLANTS.length)}</span></div>
+    ${spots.length ? `<div class="grid3 book">${spots.join('')}</div>` : `<p>${t('al_found_none')}</p>`}`;
+  main.querySelectorAll('[data-view]').forEach(b => (b.onclick = () => { view = b.dataset.view; try { localStorage.setItem('hv_album', view); } catch { /* private mode */ } render(main); }));
 }
 
 function trees(main, top) {

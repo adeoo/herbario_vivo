@@ -37,9 +37,8 @@ export function treeTile(id) {
 }
 
 // Sticker book. A sticker you earned stays in the book when the plant grows. Rare plants start at Bloom, so they have no Sprout.
-export const KINDS = ['broto', 'florida', 'dupla', 'ancestral'];
-export const kindName = kind => (kind === 'dupla' ? t('du_name') : levelName(LEVEL_CLASS.indexOf(kind)));
-export const hasKind = (id, kind) => kind !== 'broto' || !isRare(id);   // does this sticker exist?
+const kindName = kind => (kind === 'dupla' ? t('du_name') : levelName(LEVEL_CLASS.indexOf(kind)));
+const hasKind = (id, kind) => kind !== 'broto' || !isRare(id);   // does this sticker exist?
 export const hasSticker = (id, kind) => hasKind(id, kind) && (kind === 'dupla' ? E.hasDupla(S.forest, id) : levelOf(id) >= LEVEL_CLASS.indexOf(kind));
 // A Dupla that is not painted yet shows the picture of the card you have now, so nothing is given away.
 const artKind = (id, kind) => (kind === 'dupla' && !hasScene(id, 'dupla') ? LEVEL_CLASS[levelOf(id)] : kind);
@@ -52,7 +51,7 @@ function artOf(id, kind, corner = '') {
 export function bookSpot(id, kind, n) {
   const name = plantById[id].short;
   // an empty place shows its number and the plant's name, so you know what to look for, but never the picture
-  return hasSticker(id, kind) ? place(id, kind, mini(id, kind), name, '', '/' + kind) : place(id, 'none', `<span class="st-empty"><i>${n}</i></span>`, name, '', '/' + kind);
+  return hasSticker(id, kind) ? place(id, kind, `${mini(id, kind)}<span class="sr">${kindName(kind)}</span>`, name, '', '/' + kind) : place(id, 'none', `<span class="st-empty"><i>${n}</i></span>`, name, '', '/' + kind);
 }
 
 // The peeling corner is also the button that turns the sticker over.
