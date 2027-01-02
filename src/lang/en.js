@@ -137,7 +137,7 @@ export default {
   // week
   week_title: 'Your week',
   wk_new: 'finds', wk_together: 'together', wk_apart: 'apart',
-  wk_chart: 'Finds per week', wk_this: 'now',
+  wk_chart: 'Finds per week', wk_this: 'now', wk_first: n => `${n} weeks ago`,
   wk_streak: n => n ? `${n} week${n === 1 ? '' : 's'} in a row!` : 'Find a plant this week to start a streak',
   wk_settings: 'Settings',
   set_lang: 'Language', set_name: 'Your name', set_tutorial: 'Show the tutorial again', set_signout: 'Sign out', set_password: 'Change password', set_about: 'About',
@@ -334,7 +334,7 @@ export default {
   wk_awake: n => `${n} is awake!`, wk_seed: n => `1 ${n} seed for your forest`, wk_partner: 'Your partner woke it up too. The seed is in your basket.', wk_next: 'Wake the next one',
   al_sleep: 'Sleeping pages', al_sleep_p: 'Native plants still dreaming. One day their pages may wake up.', al_alien: 'Travellers', al_alien_p: 'Plants from other countries.', al_from: n => `From ${n}`,
   fq_A: 'Everywhere', fq_B: 'Common', fq_C: 'Uncommon', fq_D: 'Rare',
-  wk_forest: (a, b) => `Forest: ${a} trees, ${b} animals`,
+  wk_forest: (a, b) => `Forest: ${a} ${a === 1 ? 'tree' : 'trees'}, ${b} ${b === 1 ? 'animal' : 'animals'}`,
 
   // test version
   te_bar: 'Test version', te_walk: 'Pretend walk', te_day: 'Next day',

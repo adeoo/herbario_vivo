@@ -10,15 +10,15 @@ export const TILES = 'https://tiles.openfreemap.org/planet';
 export const GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
 
 export const COLORS = {
-  ground: '#d3e8ae',     // empty land, warm cream
-  town: '#dcebbd',       // houses area
-  park: '#93cc6c',       // parks and squares
-  wood: '#7dbd5d',       // forests
-  grass: '#bfe09a',
-  water: '#7fd0d6',
+  ground: '#e6e6c6',     // empty land, soft sand, so the trees stand out
+  town: '#ece9cf',       // houses area
+  park: '#a9c98a',       // parks and squares
+  wood: '#97bb78',       // forests
+  grass: '#d3deb0',
+  water: '#9fcdd0',
   ink: '#6c9a55',        // cartoon outlines (same ink as the cards)
   road: '#f7f6e2',
-  roadEdge: '#c3d79e',
+  roadEdge: '#d6d3ab',
   bigRoad: '#fbf5da',    // avenues, soft yellow
   highway: '#f6e3ae',    // highways, soft orange
   building: '#e9e6c9',

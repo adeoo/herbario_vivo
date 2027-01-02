@@ -1,10 +1,10 @@
 // Real street map of São Paulo in our cartoon style (MapLibre + OpenStreetMap).
-// On top: cloudy bairros that clear up, green hotspots, find pins and clues.
+// On top: cloudy bairros that clear up, find pins and clues.
 // Battery-light: the map only redraws when you move it; GPS only when you tap the locate button.
 // If the phone cannot show it (old phone, no WebGL, no internet), the drawn map is used.
 import { icon } from '../ui/icons.js';
 import { t } from '../i18n.js';
-import { ZONES, PARKS, zoneFor, OUTSIDE, distKm } from '../data/zones.js';
+import { ZONES, zoneFor, OUTSIDE, distKm } from '../data/zones.js';
 import { PLANTS } from '../data/plants.js';
 import { revealedZones } from '../core/collection.js';
 import { S, me, partnerName, myName, initial, foundPlants } from '../state.js';
@@ -13,8 +13,8 @@ import { esc, toast } from '../ui/dom.js';
 import { getLang } from '../i18n.js';
 import { mapStyle } from '../map/style.js';
 import * as Drawn from './map-drawn.js';
-import { showPin, todoBox } from './map-drawn.js';
-import { treeLive, parkTree } from '../art/index.js';
+import { showPin, mapSheet } from './map-drawn.js';
+import { treeLive } from '../art/index.js';
 
 const START = { center: [-46.655, -23.565], zoom: 11.3 };
 const LIMITS = [[-47.2, -24.1], [-46.0, -23.1]]; // greater São Paulo
@@ -44,14 +44,13 @@ export function render(main) {
   const species = {};
   finds.forEach(f => { if (f.zone && f.plant_id !== 'other') (species[f.zone] ||= new Set()).add(f.plant_id); });
 
-  main.className = '';
+  main.className = 'fullmap';
   main.innerHTML = `${header('Herbário Vivo', '', `<span class="pill">${icon('leaf')} ${foundPlants().length}/${PLANTS.length}</span>`)}
     <div class="mapwrap real" id="mw"><div id="gl" class="gl"></div>
       <div class="maploading" id="mload"><div class="spinner"></div></div>
       <div class="mapctl"><button class="iconbtn" id="zin" aria-label="${t('map_zoom_in')}">${icon('plus')}</button><button class="iconbtn" id="zout" aria-label="${t('map_zoom_out')}">${icon('minus')}</button><button class="iconbtn" id="loc" aria-label="${t('map_locate')}">${icon('gps-fix')}</button></div>
     </div>
-    ${todoBox()}
-    ${!S.pairState.pair ? `<a class="box pink" href="#/settings" style="display:block;text-decoration:none;color:inherit;margin-top:12px"><b>${icon('heart')} ${t('pt_invite_btn')}</b><p class="muted">${t('pt_solo_note')}</p></a>` : ''}`;
+    ${mapSheet()}`;
 
   const box = main.querySelector('#gl');
   const fallback = () => { if (failed) return; failed = true; if (main.isConnected && main.querySelector('#gl')) Drawn.render(main); };
@@ -109,8 +108,6 @@ function addOverlays(ml, map, finds, rev, species) {
       : `<span class="cloud ${near ? 'near' : ''}">${cloudSvg}</span><span class="zbadge">${esc(z.name)}</span>`;
     add(ml, map, el(html, 'zone' + (open ? ' open' : ''), () => toast(`${z.name}: ${n} ${getLang() === 'pt' ? 'espécie(s)' : 'species'}`)), z.lng, z.lat);
   }
-  // green hotspots
-  for (const p of PARKS) add(ml, map, el(`<span class="parkt" role="img" aria-label="${esc(p.name)}">${parkTree()}</span>`, 'park', () => toast(p.name + ' · ' + t('map_park'))), p.lng, p.lat, 'bottom');
 
   // every real tree you found is a small painted tree, standing where it really is
   const pins = S.trees.filter(p => p.lat != null).map((p, n) => {

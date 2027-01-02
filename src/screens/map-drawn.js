@@ -44,8 +44,7 @@ export function render(main) {
 
   const parkSvg = PARKS.map(p => {
     const { x, y } = project(p.lat, p.lng);
-    return `<g class="park" data-park="${p.id}" style="cursor:pointer"><ellipse cx="${x}" cy="${y + 6}" rx="16" ry="8" fill="#6cbf5c" stroke="#2b2b2b" stroke-width="2"/>
-      <circle cx="${x - 6}" cy="${y - 2}" r="7" fill="#3fa34d" stroke="#2b2b2b" stroke-width="2"/><circle cx="${x + 6}" cy="${y - 4}" r="8" fill="#4caf50" stroke="#2b2b2b" stroke-width="2"/></g>`;
+    return `<g class="park" data-park="${p.id}" style="cursor:pointer"><ellipse cx="${x}" cy="${y + 6}" rx="16" ry="8" fill="#6cbf5c" stroke="#2b2b2b" stroke-width="2"/></g>`;
   }).join('');
 
   const pinSvg = pins.map((p, k) => {
@@ -57,12 +56,12 @@ export function render(main) {
 
   const hereSvg = here ? (() => { const { x, y } = project(here.lat, here.lng); return `<g transform="translate(${x} ${y})"><circle r="14" fill="#8fd3ff55"/><circle r="6" fill="#3d8bff" stroke="#fff" stroke-width="2.5"/></g>`; })() : '';
 
-  main.className = '';
+  main.className = 'fullmap';
   main.innerHTML = `${header('Herbário Vivo', '', `<span class="pill">${icon('leaf')} ${foundPlants().length}/${PLANTS.length}</span>`)}
     <div class="mapwrap" id="mw">
       <svg class="map" id="map" viewBox="0 0 ${MAP_W} ${MAP_H}" role="img" aria-label="${t('map_title')}">
-        <defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#9fd19f"/></pattern></defs>
-        <rect x="-400" y="-400" width="${MAP_W + 800}" height="${MAP_H + 800}" fill="#bfe6c3"/><rect x="-400" y="-400" width="${MAP_W + 800}" height="${MAP_H + 800}" fill="url(#dots)"/>
+        <defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#d3d3a8"/></pattern></defs>
+        <rect x="-400" y="-400" width="${MAP_W + 800}" height="${MAP_H + 800}" fill="#e6e6c6"/><rect x="-400" y="-400" width="${MAP_W + 800}" height="${MAP_H + 800}" fill="url(#dots)"/>
         <path d="M${P(-23.69, -46.78)} q30 -20 60 0 q20 30 -10 50 q-40 10 -50 -50Z" fill="#8fd3ff" stroke="#2b2b2b" stroke-width="2.5"/>
         <path d="M${P(-23.68, -46.64)} q40 -10 70 10 q10 30 -30 40 q-50 0 -40 -50Z" fill="#8fd3ff" stroke="#2b2b2b" stroke-width="2.5"/>
         <path d="${curve(TIETE)}" fill="none" stroke="#2b2b2b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="${curve(TIETE)}" fill="none" stroke="#8fd3ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -71,8 +70,7 @@ export function render(main) {
       </svg>
       <div class="mapctl"><button class="iconbtn" id="zin" aria-label="${t('map_zoom_in')}">${icon('plus')}</button><button class="iconbtn" id="zout" aria-label="${t('map_zoom_out')}">${icon('minus')}</button><button class="iconbtn" id="loc" aria-label="${t('map_locate')}">${icon('gps-fix')}</button></div>
     </div>
-    ${todoBox()}
-    ${!S.pairState.pair ? `<a class="box pink" href="#/settings" style="display:block;text-decoration:none;color:inherit;margin-top:12px"><b>${icon('heart')} ${t('pt_invite_btn')}</b><p class="muted">${t('pt_solo_note')}</p></a>` : ''}`;
+    ${mapSheet()}`;
 
   const svgEl = main.querySelector('#map');
   setupPanZoom(svgEl, main.querySelector('#mw'));
@@ -99,9 +97,11 @@ export function showPin(p) {
 }
 
 // Plants nobody has found yet, as shadows. Tap one for a hint on how to spot it.
-export function todoBox() {
+// Under the map: the plants nobody found yet, and the invitation when you play alone.
+export function mapSheet() {
   const todo = PLANTS.filter(p => !foundPlants().includes(p.id));
-  return `<div class="box" style="margin-top:12px"><b>${todo.length ? t('di_todo', todo.length) : t('di_all')}</b>${todo.length ? `<div class="todo">${todo.map(p => `<a href="#/album/${p.id}" aria-label="${t('card_unknown_p')}">${plantImg(p.id)}</a>`).join('')}</div>` : ''}</div>`;
+  return `<div class="mapsheet"><b>${todo.length ? t('di_todo', todo.length) : t('di_all')}</b>${todo.length ? `<div class="todo">${todo.map(p => `<a href="#/album/${p.id}" aria-label="${t('card_unknown_p')}">${plantImg(p.id)}</a>`).join('')}</div>` : ''}
+    ${!S.pairState.pair ? `<a class="box pink" href="#/settings"><b>${icon('heart')} ${t('pt_invite_btn')}</b><p class="muted">${t('pt_solo_note')}</p></a>` : ''}</div>`;
 }
 
 function locate(main) {

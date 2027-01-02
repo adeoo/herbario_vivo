@@ -68,16 +68,19 @@ These rules come from the standards most app teams follow: Apple's Human Interfa
 Made to match the little toy trees: warm, rounded and chunky, with no dark outlines. All colours are variables at the top of `styles.css`. Use the role, not a raw colour.
 - `--cream` and `--paper`: warm backgrounds and panels. `--ink`: brown text and icons.
 - `--primary` leaf green: the one main action per screen (`.btn.y`) and the camera button, with a darker bottom edge (`--press`).
-- `--tonal` honey: selected chips and highlights, never the main action.
+- `--tonal` honey: selected chips and things, never the main action and not a plain background for information.
+- `--soft` light honey: every other button or tile that sits on a panel, and the track of a two-way switch. A cream button on a cream panel disappears (Adel, 2 Jan 2027).
+- The palette is calm on purpose, to match the photo cards, so the trees stand out (Adel, 2 Jan 2027). No lime green or bright cyan on large areas.
 - `--danger` red: destructive actions only (`.btn.danger`, inside `.danger-zone`).
 - Blue = you, pink = your partner. Always paired with a letter, or a heart when it is both of you.
 - Panels and buttons get their shape from a soft lower edge (`--sh`), not from an outline.
-- The map (`src/map/style.js`) uses the same greens as the forest, so the trees belong in both.
+- The map (`src/map/style.js`) is soft sand with muted greens, so the trees you found stand out. Only found trees are drawn as trees on it.
 
 ## 11. Show only what matters
 1. No permanent notes, legends or explanations on the main screens. If something needs explaining, do it once, at the moment it matters.
-2. Week shows stats only. Settings is its own page, behind the gear on Week.
-3. Trees may sway gently. Movement stops when the phone asks for reduced motion.
+2. The map fills the screen like the forest: pills float on it, and the panel with the plants not found yet sits under it.
+3. Week shows stats only, in three panels. Settings is its own page, behind the gear on Week.
+4. Trees may sway gently. Movement stops when the phone asks for reduced motion.
 
 ## 12. Stickers and the album (asked for by Adel, 23 Dec 2026)
 The album is a book and every card is a sticker in it. References: Panini albums (numbered empty places, special edges), Pokémon TCG Pocket (full picture, leans and catches the light), field guides (the back).
